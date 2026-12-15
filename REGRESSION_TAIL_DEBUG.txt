@@ -1,0 +1,15 @@
+============================= test session starts =============================
+collecting ... collected 9 items
+
+tests/test_wizard_updates_acceptance.py::test_wizard_update_acceptance_three_dpi_scales PASSED [ 11%]
+tests/test_xplor_fast_paths.py::test_header_fast_path_matches_full_parse PASSED [ 22%]
+tests/test_xplor_fast_paths.py::test_voxel_keyword_header_only_agrees_with_full_parse PASSED [ 33%]
+tests/test_xplor_fast_paths.py::test_voxel_keyword_falls_back_when_header_unparseable PASSED [ 44%]
+tests/test_xplor_fast_paths.py::test_tail_mean_sigma_matches_oracle_all_classes PASSED [ 55%]
+tests/test_xplor_fast_paths.py::test_large_map_tail_read_is_fast_and_correct PASSED [ 66%]
+tests/test_xplor_fast_paths.py::test_edma_absolute_plimit_unchanged PASSED [ 77%]
+tests/test_xplor_layout_contract_207.py::test_noncanonical_map_layout_is_explicitly_rejected[XYZ-grid0] PASSED [ 88%]
+tests/test_xplor_layout_contract_207.py::test_noncanonical_map_layout_is_explicitly_rejected[ZYX-grid1] PASSED [100%]
+
+============================= 9 passed in 11.39s ==============================
+rc=0

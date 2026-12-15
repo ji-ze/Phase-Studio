@@ -1,0 +1,173 @@
+**************************************************************
+                           Superflip
+                    Version: 09/21/20 10:33
+Palatinus, L. & Chapuis, G.(2007): J. Appl. Cryst. 40, 786-790
+              http://superspace.epfl.ch/superflip
+**************************************************************
+
+
+-----------------------------------------------
+Start of the calculation: 13.DEC 2026, 14:04:06
+-----------------------------------------------
+
+###################################################################
+# Following data were read from the input file or set as default: #
+###################################################################
+
+Job title: COD 1549066 blind charge flipping (Addendum 3.10.1 par.8)
+
+------------------------
+Information about files:
+------------------------
+Name of the input file: sf1549066.inflip
+Density will be writen in following files:
+   sf1549066.xplor, with type xplor
+   sf1549066.m81, with type jana
+Warning: If the outputfile exists, it will be overwritten by the new density.
+Logfile will contain only basic information about the calculation.
+Logfile will contain information about the data coverage.
+
+-----------------------------
+Crystallographic information:
+-----------------------------
+Superspace dimension:             3
+Dimension of the physical space:  3
+Direct cell parameters:            29.5823     15.1971      7.4303     90.0000     90.0000     90.0000  Volume:      3340.4041
+Reciprocal cell parameters:         0.0338      0.0658      0.1346     90.0000     90.0000     90.0000  Volume:         0.0003
+8 symmetry operations found, their list follows:
+
+   1:   1  0  0   0.0000   2:  -1  0  0   0.5000   3:   1  0  0   0.5000
+        0  1  0   0.0000        0 -1  0   0.5000        0 -1  0   0.0000
+        0  0  1   0.0000        0  0  1   0.0000        0  0 -1   0.5000
+
+   4:  -1  0  0   0.0000   5:  -1  0  0   0.0000   6:   1  0  0   0.5000
+        0  1  0   0.5000        0 -1  0   0.0000        0  1  0   0.5000
+        0  0 -1   0.5000        0  0 -1   0.0000        0  0 -1   0.0000
+
+   7:  -1  0  0   0.5000   8:   1  0  0   0.0000
+        0  1  0   0.0000        0 -1  0   0.5000
+        0  0  1   0.5000        0  0  1   0.5000
+
+The structure is centrosymmetric.
+
+--------------------------
+Settings of the algorithm:
+--------------------------
+Number of voxels:                  110    58    32   Total:    204160
+Number of voxels for polishing:    150    80    40   Total:    480000
+The iteration scheme will be standard charge flipping (CF).
+Delta will be determined automatically.
+The iteration will be stopped when the convergence is detected or after     10000 cycles.
+After the regular iteration  30 cycles of "density polishing" will be applied.
+The random number generator will be initialized automatically.
+
+Random initial phases will be assigned to the structure factors.
+Isotropic Debye-Waller factor:   0.000
+Proportion of reflections to be treated as weak:   0.000
+Reflections read from internal reflection list.
+All reflections with sin(th)/lambda < 0.400 not present in the input data set will be treated a missing.
+The amplitudes of the missing reflections will be left unconstrained.
+
+The resulting density will be shifted and averaged according to the symmetry operations given above.
+Following symmetry operations will be used to locate the origin of symmetry:   6   7   8
+
+##################################
+# Information about reflections: #
+##################################
+
+Number of reflections in the input file:      8563
+
+-------------------------
+Averaging of reflections:
+-------------------------
+Redundancy   : 1.000
+Rint         : -----
+
+Maximum indices in expanded reflection set:  51  25  12
+
+Number of reflections treated as missing:     14
+
+----------------------------------------------------------
+Coverage statistics of the expanded reflections by shells:
+----------------------------------------------------------
+Resolution (sin(th)/l):    0.050    0.100    0.150    0.200    0.250    0.300    0.350    0.400
+Resolution (d_min):       10.000    5.000    3.333    2.500    2.000    1.667    1.429    1.250
+Obs. refl. in shell:           0       16      106      215      392      573      822     1071
+Total refl. in shell:          3       27      106      215      392      573      822     1071
+Coverage in shell:          0.0%    59.3%   100.0%   100.0%   100.0%   100.0%   100.0%   100.0%
+Commulative coverage:       0.0%    53.3%    89.7%    96.0%    98.1%    98.9%    99.3%    99.6%
+
+Resolution (sin(th)/l):    0.450    0.500    0.550    0.600    0.650    0.700    0.750    0.800
+Resolution (d_min):        1.111    1.000    0.909    0.833    0.769    0.714    0.667    0.625
+Obs. refl. in shell:        1476     1761     2236     2655     3118     3707     4230     4797
+Total refl. in shell:       1476     1761     2240     2655     3122     3717     4238     4813
+Coverage in shell:        100.0%   100.0%    99.8%   100.0%    99.9%    99.7%    99.8%    99.7%
+Commulative coverage:      99.7%    99.8%    99.8%    99.8%    99.8%    99.8%    99.8%    99.8%
+
+Resolution (sin(th)/l):    0.850    0.865
+Resolution (d_min):        0.588    0.578
+Obs. refl. in shell:        5110      448
+Total refl. in shell:       5652     1784
+Coverage in shell:         90.4%    25.1%
+Commulative coverage:      98.2%    94.4%
+
+
+#############
+# Iteration #
+#############
+
+Estimated delta:  1.4189
+Random seed:     140406224
+
+Searching for a proper delta:
+Current delta =    1.41886  (k_ed =   1.00000)
+Total/flipped ratio =    1.010. Increasing delta.
+
+Current delta =    1.51818  (k_ed =   1.07000)
+Total/flipped ratio =    0.840.
+Criterion for delta fulfilled, continuing iteration.
+   20  R: 61.441  Charge:    1348.68   Peaks:  1.14   Score:    ---
+   30  R: 61.596  Charge:    1313.20   Peaks:  1.28   Score:    ---
+   40  R: 61.014  Charge:    1273.78   Peaks:  1.38   Score:    ---
+   50  R: 60.997  Charge:    1242.90   Peaks:  1.46   Score:    ---
+   60  R: 60.202  Charge:    1216.45   Peaks:  1.54   Score:    ---
+   70  R: 60.331  Charge:    1198.92   Peaks:  1.64   Score:    ---
+   80  R: 59.759  Charge:    1178.92   Peaks:  1.76   Score:    ---
+   90  R: 59.375  Charge:    1165.90   Peaks:  1.85   Score:    ---
+  100  R: 57.316  Charge:    1124.25   Peaks:  2.22   Score:    ---
+
+Calculation successfully converged after   165 cycles.
+Last iteration record:
+  165  R: 24.795  Charge:     538.56   Peaks:  5.00   Score:  43.33
+
+    30 cycles of noise suppression follow:
+   10  R: 15.774  Charge:       0.00   Peaks:  7.54
+   20  R: 15.876  Charge:       0.00   Peaks:  7.56
+   30  R: 15.988  Charge:       0.00   Peaks:  7.56
+
+############################################
+# Search for the origin of the space group #
+############################################
+
+
+Position of the origin in the CF map: 
+  0.9538  0.8631  0.5722
+Agreement factors of individual generators:
+Number smb agreement
+   6   n        0.02
+   7   c        2.94
+   8   c        0.93
+
+Overall agreement factor:   2.28
+
+You can obtain more information about the reconstructed reflection phases by using 'expandedlog yes'.
+
+Electron density written to file sf1549066.xplor
+
+Electron density written to file sf1549066.m81.
+
+
+---------------------------------------------
+End of the calculation: 13.DEC 2026, 14:04:10
+---------------------------------------------
+Superflip version: 09/21/20 10:33

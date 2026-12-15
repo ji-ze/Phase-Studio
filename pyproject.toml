@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phase-studio"
+dynamic = ["version"]
+description = "Qt application for iterative Superflip, SharpED server deblurring and EDMA crystallographic reconstruction."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Jiří Zelenka", email = "zelenka@fzu.cz" }]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "matplotlib",
+  "gemmi",
+  "cryptography>=43",
+  "truststore>=0.10.4; platform_system == 'Windows'",
+]
+
+[project.optional-dependencies]
+app = [
+  "PySide6",
+  "qtvscodestyle",
+]
+qt = [
+  "PySide6",
+  "qtvscodestyle",
+]
+build = [
+  "pyinstaller",
+]
+dev = [
+  "PySide6",
+  "qtvscodestyle",
+  "pyinstaller",
+  "pytest",
+  "PyYAML",
+  "jsonschema",
+]
+
+[project.scripts]
+phase-studio = "phase_studio.standalone:main"
+phase-studio-jana-installer = "phase_studio.jana_installer:main"
+
+[tool.setuptools]
+packages = ["phase_studio"]
+
+[tool.setuptools.package-data]
+phase_studio = ["assets/*.svg", "assets/*.xpm", "assets/*.ico", "assets/fonts/*.ttf", "assets/fonts/*.txt"]
+
+[tool.setuptools.dynamic]
+# Single source of truth for the package version: phase_studio/version.py
+# (the same file every runtime display -- window titles, splash screen,
+# the Jana2020 integration marker -- already derives from). Previously this
+# file hard-coded its own separate "1.0.8" literal, which had already
+# drifted out of sync with version.py once before.
+version = { attr = "phase_studio.version.VERSION" }

@@ -1,0 +1,9 @@
+ Superflip output summary
+ Converged after 23 cycles
+ Success rate [%] : 87.5
+ Mean cycles per convergence(beta) : 14.2
+ Score: 0.651
+ FOM = 0.734
+ Run  Rvalue  Peaks  Symm.  Der.SG  Ref.match
+   1  0.2341  128  0.912  P-1     0.850
+   2  0.2199  131  0.920  P-1     0.860

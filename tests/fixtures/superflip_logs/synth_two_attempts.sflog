@@ -1,0 +1,15 @@
+   10  R: 50.0  Charge: 100.0  Peaks: 1.2  Score:  ---
+  100  R: 30.0  Charge: 60.0   Peaks: 3.0  Score:  55.5
+Last run from  1 completed.
+Current FOM is the best until now. Saving the density.
+Properties of the saved density:
+  Run  Rvalue   Peaks  Symm.
+   1   17.34    1.09    9.11
+   10  R: 52.0  Charge: 102.0  Peaks: 1.1  Score:  ---
+  100  R: 31.0  Charge: 61.0   Peaks: 2.9  Score:  61.2
+Last run from  2 completed.
+Summary of all runs:
+Number of attempts          :      2
+Number of successes         :      1
+Success rate [%]            :   50.0
+Average cycles per solution :  10001 or more.

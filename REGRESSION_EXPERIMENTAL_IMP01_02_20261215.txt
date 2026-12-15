@@ -1,0 +1,6 @@
+FAILED tests/test_split_distribution.py::SplitDistributionTests::test_scientific_functions_match_integrated_baseline
+FAILED tests/test_terminology_archive_207.py::test_historical_evidence_is_byte_exact_and_deterministic
+FAILED tests/test_update_release_workflow.py::test_release_signing_and_publication_boundaries
+FAILED tests/test_wizard_scientific_icons.py::test_workflow_svg_contract - Fi...
+39 failed, 1026 passed, 19 skipped, 37 subtests passed in 1846.03s (0:30:46)
+rc=0

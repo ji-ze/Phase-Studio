@@ -1,0 +1,149 @@
+Obtaining file:///C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio_source
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting numpy (from phase-studio==2.0.7)
+  Using cached numpy-2.5.5-cp314-cp314-win_amd64.whl.metadata (6.6 kB)
+Collecting matplotlib (from phase-studio==2.0.7)
+  Using cached matplotlib-3.11.2-cp314-cp314-win_amd64.whl.metadata (80 kB)
+Collecting gemmi (from phase-studio==2.0.7)
+  Using cached gemmi-0.7.5-cp314-cp314-win_amd64.whl.metadata (2.3 kB)
+Collecting cryptography>=43 (from phase-studio==2.0.7)
+  Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl.metadata (4.5 kB)
+Collecting truststore>=0.10.4 (from phase-studio==2.0.7)
+  Using cached truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting PySide6 (from phase-studio==2.0.7)
+  Downloading pyside6-6.12.1-cp310-abi3-win_amd64.whl.metadata (5.7 kB)
+Collecting qtvscodestyle (from phase-studio==2.0.7)
+  Downloading QtVSCodeStyle-0.1.1-py3-none-any.whl.metadata (13 kB)
+Collecting pyinstaller (from phase-studio==2.0.7)
+  Downloading pyinstaller-6.22.3-py3-none-win_amd64.whl.metadata (8.5 kB)
+Collecting pytest (from phase-studio==2.0.7)
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting PyYAML (from phase-studio==2.0.7)
+  Using cached pyyaml-6.0.4-cp314-cp314-win_amd64.whl.metadata (2.4 kB)
+Collecting jsonschema (from phase-studio==2.0.7)
+  Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Collecting cffi>=2.0.0 (from cryptography>=43->phase-studio==2.0.7)
+  Using cached cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography>=43->phase-studio==2.0.7)
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Collecting attrs>=22.2.0 (from jsonschema->phase-studio==2.0.7)
+  Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting jsonschema-specifications>=2023.03.6 (from jsonschema->phase-studio==2.0.7)
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Collecting referencing>=0.28.4 (from jsonschema->phase-studio==2.0.7)
+  Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Collecting rpds-py>=0.25.0 (from jsonschema->phase-studio==2.0.7)
+  Downloading rpds_py-2026.9.1-cp314-cp314-win_amd64.whl.metadata (4.2 kB)
+Collecting contourpy>=1.0.1 (from matplotlib->phase-studio==2.0.7)
+  Using cached contourpy-1.4.0-cp314-cp314-win_amd64.whl.metadata (3.8 kB)
+Collecting cycler>=0.10 (from matplotlib->phase-studio==2.0.7)
+  Using cached cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+Collecting fonttools>=4.28.2 (from matplotlib->phase-studio==2.0.7)
+  Using cached fonttools-4.69.1-cp314-cp314-win_amd64.whl.metadata (150 kB)
+Collecting kiwisolver>=1.3.1 (from matplotlib->phase-studio==2.0.7)
+  Using cached kiwisolver-1.5.1-cp314-cp314-win_amd64.whl.metadata (5.2 kB)
+Collecting packaging>=20.0 (from matplotlib->phase-studio==2.0.7)
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pillow>=9 (from matplotlib->phase-studio==2.0.7)
+  Using cached pillow-13.0.0-cp314-cp314-win_amd64.whl.metadata (9.3 kB)
+Collecting pyparsing>=3 (from matplotlib->phase-studio==2.0.7)
+  Using cached pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+Collecting python-dateutil>=2.7 (from matplotlib->phase-studio==2.0.7)
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil>=2.7->matplotlib->phase-studio==2.0.7)
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Collecting altgraph (from pyinstaller->phase-studio==2.0.7)
+  Downloading altgraph-0.17.5-py2.py3-none-any.whl.metadata (7.5 kB)
+Collecting pefile>=2022.5.30 (from pyinstaller->phase-studio==2.0.7)
+  Downloading pefile-2024.8.26-py3-none-any.whl.metadata (1.4 kB)
+Collecting pyinstaller-hooks-contrib>=2026.7 (from pyinstaller->phase-studio==2.0.7)
+  Downloading pyinstaller_hooks_contrib-2026.11-py3-none-any.whl.metadata (16 kB)
+Collecting pywin32-ctypes>=0.2.1 (from pyinstaller->phase-studio==2.0.7)
+  Downloading pywin32_ctypes-0.2.3-py3-none-any.whl.metadata (3.9 kB)
+Collecting setuptools>=42.0.0 (from pyinstaller->phase-studio==2.0.7)
+  Using cached setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting PySide6_Essentials==6.12.1 (from PySide6->phase-studio==2.0.7)
+  Downloading pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl.metadata (3.9 kB)
+Collecting PySide6_Addons==6.12.1 (from PySide6->phase-studio==2.0.7)
+  Downloading pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl.metadata (4.4 kB)
+Collecting PySide6_WebEngine==6.12.1.140 (from PySide6->phase-studio==2.0.7)
+  Downloading pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl.metadata (3.7 kB)
+Collecting PySide6_Pdf==6.12.1.140 (from PySide6->phase-studio==2.0.7)
+  Downloading pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl.metadata (3.6 kB)
+Collecting shiboken6==6.12.1 (from PySide6_Essentials==6.12.1->PySide6->phase-studio==2.0.7)
+  Downloading shiboken6-6.12.1-cp310-abi3-win_amd64.whl.metadata (2.6 kB)
+Collecting colorama>=0.4 (from pytest->phase-studio==2.0.7)
+  Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting iniconfig>=2 (from pytest->phase-studio==2.0.7)
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting pluggy<2,>=1.6 (from pytest->phase-studio==2.0.7)
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest->phase-studio==2.0.7)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+   ---------------------------------------- 4.0/4.0 MB 81.3 MB/s  0:00:00
+Using cached cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+Using cached truststore-0.10.5-py3-none-any.whl (19 kB)
+Using cached gemmi-0.7.5-cp314-cp314-win_amd64.whl (2.3 MB)
+Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Downloading rpds_py-2026.9.1-cp314-cp314-win_amd64.whl (222 kB)
+Using cached matplotlib-3.11.2-cp314-cp314-win_amd64.whl (9.5 MB)
+Using cached contourpy-1.4.0-cp314-cp314-win_amd64.whl (240 kB)
+Using cached cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Using cached fonttools-4.69.1-cp314-cp314-win_amd64.whl (3.0 MB)
+Using cached kiwisolver-1.5.1-cp314-cp314-win_amd64.whl (72 kB)
+Using cached numpy-2.5.5-cp314-cp314-win_amd64.whl (12.7 MB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pillow-13.0.0-cp314-cp314-win_amd64.whl (7.3 MB)
+Using cached pyparsing-3.3.3-py3-none-any.whl (126 kB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Downloading pyinstaller-6.22.3-py3-none-win_amd64.whl (1.5 MB)
+   ---------------------------------------- 1.5/1.5 MB 71.5 MB/s  0:00:00
+Downloading pefile-2024.8.26-py3-none-any.whl (74 kB)
+Downloading pyinstaller_hooks_contrib-2026.11-py3-none-any.whl (469 kB)
+Downloading pywin32_ctypes-0.2.3-py3-none-any.whl (30 kB)
+Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+Downloading altgraph-0.17.5-py2.py3-none-any.whl (21 kB)
+Downloading pyside6-6.12.1-cp310-abi3-win_amd64.whl (3.6 kB)
+Downloading pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl (40.5 MB)
+   ---------------------------------------- 40.5/40.5 MB 93.1 MB/s  0:00:00
+Downloading pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl (81.9 MB)
+   ---------------------------------------- 81.9/81.9 MB 96.6 MB/s  0:00:00
+Downloading pyside6_pdf-6.12.1.140-cp310-abi3-win_amd64.whl (3.0 MB)
+   ---------------------------------------- 3.0/3.0 MB 69.7 MB/s  0:00:00
+Downloading pyside6_webengine-6.12.1.140-cp310-abi3-win_amd64.whl (132.0 MB)
+   ---------------------------------------- 132.0/132.0 MB 85.0 MB/s  0:00:01
+Downloading shiboken6-6.12.1-cp310-abi3-win_amd64.whl (1.3 MB)
+   ---------------------------------------- 1.3/1.3 MB 56.1 MB/s  0:00:00
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached pyyaml-6.0.4-cp314-cp314-win_amd64.whl (157 kB)
+Downloading QtVSCodeStyle-0.1.1-py3-none-any.whl (526 kB)
+   ---------------------------------------- 526.4/526.4 kB 30.1 MB/s  0:00:00
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Building wheels for collected packages: phase-studio
+  Building editable for phase-studio (pyproject.toml): started
+  Building editable for phase-studio (pyproject.toml): finished with status 'done'
+  Created wheel for phase-studio: filename=phase_studio-2.0.7-0.editable-py3-none-any.whl size=9978 sha256=d7f41ca11da211a29f64370a50397671d3623de590f6b7fc353e1c38924ef504
+  Stored in directory: C:\Users\GolemDev\AppData\Local\Temp\pip-ephem-wheel-cache-4oqgbemd\wheels\b9\12\49\bdd3bbdda8263e24d469746303a05ebeecacbf4245fe7fb9e3
+Successfully built phase-studio
+Installing collected packages: altgraph, tzdata, truststore, shiboken6, setuptools, rpds-py, qtvscodestyle, PyYAML, pywin32-ctypes, pyparsing, pygments, pycparser, pluggy, pillow, pefile, packaging, numpy, kiwisolver, iniconfig, gemmi, fonttools, cycler, colorama, attrs, referencing, python-dateutil, pytest, PySide6_Essentials, pyinstaller-hooks-contrib, contourpy, cffi, PySide6_Pdf, PySide6_Addons, pyinstaller, matplotlib, jsonschema-specifications, cryptography, PySide6_WebEngine, phase-studio, jsonschema, PySide6
+
+Successfully installed PySide6-6.12.1 PySide6_Addons-6.12.1 PySide6_Essentials-6.12.1 PySide6_Pdf-6.12.1.140 PySide6_WebEngine-6.12.1.140 PyYAML-6.0.4 altgraph-0.17.5 attrs-26.1.0 cffi-2.1.1 colorama-0.4.6 contourpy-1.4.0 cryptography-51.0.1 cycler-0.12.1 fonttools-4.69.1 gemmi-0.7.5 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.1 matplotlib-3.11.2 numpy-2.5.5 packaging-26.4 pefile-2024.8.26 phase-studio-2.0.7 pillow-13.0.0 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pyinstaller-6.22.3 pyinstaller-hooks-contrib-2026.11 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 pywin32-ctypes-0.2.3 qtvscodestyle-0.1.1 referencing-0.37.0 rpds-py-2026.9.1 setuptools-84.2.1 shiboken6-6.12.1 truststore-0.10.5 tzdata-2026.6
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\.venv\Scripts\python.exe -m pip install --upgrade pip

@@ -1,0 +1,299 @@
+F..FFFFF..F...FFF....................FF.....FFF......................... [  6%]
+....................................................F................... [ 13%]
+...................................F.................................... [ 20%]
+......F...........................F..F....s.........ssssssssssssss...... [ 26%]
+.............................................................F.FFFF..... [ 33%]
+..............F...................F.s.............................. [ 39%]
+........................................FFF............................. [ 46%]
+........................................ [ 50%]
+................................F.......F............................... [ 57%]
+..............................F......................................... [ 63%]
+F....................................................................... [ 70%]
+.................................................................F.F.... [ 77%]
+................F....................................................... [ 83%]
+........................................................................ [ 90%]
+........F.................................s.s...........s............... [ 97%]
+.................F..........                                             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'Jiří Zelenka — author and developer' in '<style>p { margin:0 0 5px 0; }</style><p>Cite the components actually used: Phase Studio, Superflip, EDMA or SharpED.</p>'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_cards_207.py:20: AssertionError: assert 'Jiří Zelenka — author and developer' in '<style>p { margin:0 0 5px 0; }</style><p>Cite the components actually used: Phase Studio, Superflip, EDMA or SharpED.</p>'
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 25, in run
+          return run_about_ui(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\about_ui_acceptance.py", line 136, in run
+          html_notice = next(i for i, path in enumerate(viewer.paths)
+                             if path.name == 'Qt-third-party-notices.html')
+      StopIteration
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\... in enumerate(viewer.paths)\n                       if path.name == \'Qt-third-party-notices.html\')\nStopIteration\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:18: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 25, in run
+          return run_about_ui(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\about_ui_acceptance.py", line 136, in run
+          html_notice = next(i for i, path in enumerate(viewer.paths)
+                             if path.name == 'Qt-third-party-notices.html')
+      StopIteration
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\... in enumerate(viewer.paths)\n                       if path.name == \'Qt-third-party-notices.html\')\nStopIteration\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:18: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 25, in run
+          return run_about_ui(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\about_ui_acceptance.py", line 136, in run
+          html_notice = next(i for i, path in enumerate(viewer.paths)
+                             if path.name == 'Qt-third-party-notices.html')
+      StopIteration
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\... in enumerate(viewer.paths)\n                       if path.name == \'Qt-third-party-notices.html\')\nStopIteration\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:18: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 25, in run
+          return run_about_ui(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\about_ui_acceptance.py", line 136, in run
+          html_notice = next(i for i, path in enumerate(viewer.paths)
+                             if path.name == 'Qt-third-party-notices.html')
+      StopIteration
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\... in enumerate(viewer.paths)\n                       if path.name == \'Qt-third-party-notices.html\')\nStopIteration\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:18: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 25, in run
+          return run_about_ui(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\about_ui_acceptance.py", line 136, in run
+          html_notice = next(i for i, path in enumerate(viewer.paths)
+                             if path.name == 'Qt-third-party-notices.html')
+      StopIteration
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\... in enumerate(viewer.paths)\n                       if path.name == \'Qt-third-party-notices.html\')\nStopIteration\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:37: AssertionError: Traceback (most recent call last):
+E   StopIteration
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_about_correction_207.py:73: StopIteration
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_application_menu_205.py", line 133, in <module>
+          assert observed==[True]
+                 ^^^^^^^^^^^^^^^^
+      AssertionError
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...ation_menu_205.py", line 133, in <module>\n    assert observed==[True]\n           ^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_application_menu.py:15: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_application_menu_205.py", line 133, in <module>
+          assert observed==[True]
+                 ^^^^^^^^^^^^^^^^
+      AssertionError
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...ation_menu_205.py", line 133, in <module>\n    assert observed==[True]\n           ^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_application_menu.py:15: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_application_menu_205.py", line 133, in <module>
+          assert observed==[True]
+                 ^^^^^^^^^^^^^^^^
+      AssertionError
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...ation_menu_205.py", line 133, in <module>\n    assert observed==[True]\n           ^^^^^^^^^^^^^^^^\nAssertionError\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_application_menu.py:15: AssertionError: Traceback (most recent call last):
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\.github\\workflows\\windows-release.yml'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\.github\\workflows\\windows-release.yml'
+E   subprocess.CalledProcessError: Command '['git', 'show', 'v2.0.6:phase_studio/update_trust.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', 'v2.0.6:phase_studio/update_trust.py']' returned non-zero exit status 128.
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\app.py:16285: AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\app.py:16298: AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\app.py:16298: AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+E   subprocess.CalledProcessError: Command '['git', 'show', '2aa74fa:phase_studio/app.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', '2aa74fa:phase_studio/app.py']' returned non-zero exit status 128.
+E   subprocess.CalledProcessError: Command '['git', 'show', '62582d2:phase_studio/map_quality.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', '62582d2:phase_studio/map_quality.py']' returned non-zero exit status 128.
+E   AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\app.py:16298: AttributeError: 'types.SimpleNamespace' object has no attribute '_jana_handoff_in_progress'
+E   AssertionError: Traceback (most recent call last):
+        File "<frozen runpy>", line 203, in _run_module_as_main
+        File "<frozen runpy>", line 88, in _run_code
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\__main__.py", line 5, in <module>
+          main()
+          ~~~~^^
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\standalone.py", line 54, in main
+          return run(sys.argv[sys.argv.index('--packaging-acceptance')+1])
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\packaging_acceptance.py", line 22, in run
+          return run_gui_polish(directory)
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\phase_studio\gui_polish_acceptance.py", line 50, in run
+          for index,name in enumerate(('authors','license','third-party','citation')):about.cards[index].click();snap('about-'+name,about)
+                                                                                      ^^^^^^^^^^^
+      AttributeError: 'AboutDialog' object has no attribute 'cards'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...                                     ^^^^^^^^^^^\nAttributeError: \'AboutDialog\' object has no attribute \'cards\'\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_gui_finish_207.py:26: AssertionError: Traceback (most recent call last):
+E   AttributeError: 'AboutDialog' object has no attribute 'cards'
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_gui_finish_207.py:88: AttributeError: 'AboutDialog' object has no attribute 'cards'
+E   subprocess.CalledProcessError: Command '['git', 'show', '2eae1ecd0c83dc6e19d9a99b302d3f479282fc70:phase_studio/app.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', '2eae1ecd0c83dc6e19d9a99b302d3f479282fc70:phase_studio/app.py']' returned non-zero exit status 128.
+E   AssertionError: 
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...\Local\\Temp\\pytest-of-GolemDev\\pytest-60\\test_input_about_and_splash_ac0\\ui'], returncode=1, stdout='', stderr='').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_input_ui_207.py:18: AssertionError:
+E   AssertionError: 
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...\Local\\Temp\\pytest-of-GolemDev\\pytest-60\\test_input_about_and_splash_ac1\\ui'], returncode=1, stdout='', stderr='').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_input_ui_207.py:18: AssertionError:
+E   AssertionError: 
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...\Local\\Temp\\pytest-of-GolemDev\\pytest-60\\test_input_about_and_splash_ac2\\ui'], returncode=1, stdout='', stderr='').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_input_ui_207.py:18: AssertionError:
+E   AssertionError: 
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...\Local\\Temp\\pytest-of-GolemDev\\pytest-60\\test_input_about_and_splash_ac3\\ui'], returncode=1, stdout='', stderr='').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_input_ui_207.py:18: AssertionError:
+E   subprocess.CalledProcessError: Command '['git', 'show', '2eae1ecd0c83dc6e19d9a99b302d3f479282fc70:LICENSE']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', '2eae1ecd0c83dc6e19d9a99b302d3f479282fc70:LICENSE']' returned non-zero exit status 128.
+E   subprocess.CalledProcessError: Command '['git', 'show', 'b628eb9da8b66f9b91b34ab87a6d67eebf0da78c:phase_studio/app.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', 'b628eb9da8b66f9b91b34ab87a6d67eebf0da78c:phase_studio/app.py']' returned non-zero exit status 128.
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_navigation_about_205.py", line 199, in <module>
+          about.cards[1].click();settle()
+          ^^^^^^^^^^^
+      AttributeError: 'AboutDialog' object has no attribute 'cards'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...about.cards[1].click();settle()\n    ^^^^^^^^^^^\nAttributeError: \'AboutDialog\' object has no attribute \'cards\'\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_navigation_about.py:52: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_navigation_about_205.py", line 199, in <module>
+          about.cards[1].click();settle()
+          ^^^^^^^^^^^
+      AttributeError: 'AboutDialog' object has no attribute 'cards'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...about.cards[1].click();settle()\n    ^^^^^^^^^^^\nAttributeError: \'AboutDialog\' object has no attribute \'cards\'\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_navigation_about.py:52: AssertionError: Traceback (most recent call last):
+E   AssertionError: Traceback (most recent call last):
+        File "C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\packaging\tools\capture_navigation_about_205.py", line 199, in <module>
+          about.cards[1].click();settle()
+          ^^^^^^^^^^^
+      AttributeError: 'AboutDialog' object has no attribute 'cards'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\...about.cards[1].click();settle()\n    ^^^^^^^^^^^\nAttributeError: \'AboutDialog\' object has no attribute \'cards\'\n').returncode
+C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_source\tests\test_navigation_about.py:52: AssertionError: Traceback (most recent call last):
+E   AssertionError: True is not false
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\unittest\case.py:756: AssertionError: True is not false
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\RELEASE_NOTES_2_0_7.md'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\shutil.py:313: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\RELEASE_NOTES_2_0_7.md'
+E   subprocess.CalledProcessError: Command '['git', 'show', 'a91d129:phase_studio/sharped_server_client.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['git', 'show', 'a91d129:phase_studio/sharped_server_client.py']' returned non-zero exit status 128.
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+E   subprocess.CalledProcessError: Command '['C:\\Program Files\\Git\\cmd\\git.exe', 'show', 'v2.0.3:phase_studio/app.py']' returned non-zero exit status 128.
+---------------------------- Captured stderr call -----------------------------
+fatal: not a git repository (or any of the parent directories): .git
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\subprocess.py:578: subprocess.CalledProcessError: Command '['C:\\Program Files\\Git\\cmd\\git.exe', 'show', 'v2.0.3:phase_studio/app.py']' returned non-zero exit status 128.
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\docs\\reviews\\2.0.7-ui-terminology\\ARCHIVED_EVIDENCE.json'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\docs\\reviews\\2.0.7-ui-terminology\\ARCHIVED_EVIDENCE.json'
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\.github\\workflows\\windows-release.yml'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\.github\\workflows\\windows-release.yml'
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+C:\Users\GolemDev\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\pathlib\__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_source\\packaging\\pyinstaller\\PhaseStudio.spec'
+=========================== short test summary info ===========================
+FAILED tests/test_about_cards_207.py::test_four_tabs_viewers_and_stable_geometry
+FAILED tests/test_about_correction_207.py::test_about_font_and_reader_matrix[1]
+FAILED tests/test_about_correction_207.py::test_about_font_and_reader_matrix[1.25]
+FAILED tests/test_about_correction_207.py::test_about_font_and_reader_matrix[1.5]
+FAILED tests/test_about_correction_207.py::test_about_font_and_reader_matrix[2]
+FAILED tests/test_about_correction_207.py::test_about_resolves_ui_font_without_application_styles
+FAILED tests/test_about_correction_207.py::test_reader_renders_bundled_html_and_avoids_duplicate_mit_heading
+FAILED tests/test_application_menu.py::test_application_menu[1] - AssertionEr...
+FAILED tests/test_application_menu.py::test_application_menu[1.25] - Assertio...
+FAILED tests/test_application_menu.py::test_application_menu[1.5] - Assertion...
+FAILED tests/test_authenticode_pipeline_207.py::test_workflow_orders_helper_signing_before_embedding_and_final_manifest
+FAILED tests/test_authenticode_pipeline_207.py::test_existing_ed25519_key_and_verifier_are_not_rotated
+FAILED tests/test_autosolve_remediation_205.py::test_duplicate_start_is_ignored
+FAILED tests/test_autosolve_remediation_205.py::test_failed_preflight_never_allocates_or_launches_science[False]
+FAILED tests/test_autosolve_remediation_205.py::test_failed_preflight_never_allocates_or_launches_science[True]
+FAILED tests/test_feedback_diagnostics_207.py::test_numerical_implementations_remain_identical_to_starting_source
+FAILED tests/test_final_review_207.py::test_metric_bodies_only_change_reviewed_holdout_scale
+FAILED tests/test_functional_regressions_207.py::test_large_run_preflight_does_not_parse_on_gui_thread
+FAILED tests/test_gui_finish_207.py::test_opt_in_visual_fixture_parses_input_and_isolates_settings
+FAILED tests/test_gui_finish_207.py::test_short_about_scroll_and_exclusive_keyboard_selection
+FAILED tests/test_input_analysis_207.py::test_existing_analysis_math_unchanged_except_new_strict_coverage
+FAILED tests/test_input_ui_207.py::test_input_about_and_splash_acceptance[1]
+FAILED tests/test_input_ui_207.py::test_input_about_and_splash_acceptance[1.25]
+FAILED tests/test_input_ui_207.py::test_input_about_and_splash_acceptance[1.5]
+FAILED tests/test_input_ui_207.py::test_input_about_and_splash_acceptance[2]
+FAILED tests/test_legal_content_207.py::test_authoritative_license_and_existing_notices_are_byte_preserved
+FAILED tests/test_map_feedback_applicability.py::FeedbackTests::test_only_positive_significance_gate_changes_from_scientific_baseline
+FAILED tests/test_navigation_about.py::test_navigation_about_acceptance[1] - ...
+FAILED tests/test_navigation_about.py::test_navigation_about_acceptance[1.25]
+FAILED tests/test_navigation_about.py::test_navigation_about_acceptance[1.5]
+FAILED tests/test_oauth_ui.py::OAuthUITests::test_running_worker_stop_cancels_owned_reauthorization
+FAILED tests/test_packaging_optimization.py::test_matplotlib_fonts_and_public_image_formats_remain
+FAILED tests/test_public_release_package.py::PublicReleaseTests::test_complete_runtime_archive_and_hashes
+FAILED tests/test_run_provenance_207.py::test_remote_client_method_bodies_only_add_read_only_observers
+FAILED tests/test_split_distribution.py::SplitDistributionTests::test_public_release_contract_is_standalone_and_developer_archive
+FAILED tests/test_split_distribution.py::SplitDistributionTests::test_scientific_functions_match_integrated_baseline
+FAILED tests/test_terminology_archive_207.py::test_historical_evidence_is_byte_exact_and_deterministic
+FAILED tests/test_update_release_workflow.py::test_release_signing_and_publication_boundaries
+FAILED tests/test_wizard_scientific_icons.py::test_workflow_svg_contract - Fi...
+39 failed, 1013 passed, 19 skipped, 37 subtests passed in 1880.72s (0:31:20)
+rc=1
