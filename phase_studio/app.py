@@ -1539,6 +1539,42 @@ def validate_composition_text(value: str) -> str:
     return text
 
 
+def drop_zero_count_composition_tokens(composition: str) -> str:
+    """Drop zero-count element tokens from a Jana2020 composition line.
+
+    Jana2020 writes the Run-Superflip formula scaled by Z into the .inflip
+    composition keyword and keeps elements whose declared count is zero (for
+    example "N0 H0"). A zero-count element is not part of the unit cell:
+    rejecting the whole input would discard a valid Jana2020 file, and
+    counting it as one atom would corrupt the composition, so the token pair
+    is removed with its exact scientific meaning preserved.
+    """
+    tokens = [token for token in re.split(r"[\s,;]+", str(composition or "").strip()) if token]
+    kept: List[str] = []
+    pending_symbol: Optional[str] = None
+    for token in tokens:
+        match = re.fullmatch(r"([A-Z][a-z]?|D)([0-9]+(?:\.[0-9]+)?)?", token)
+        if match:
+            if pending_symbol is not None:
+                kept.append(pending_symbol)
+            pending_symbol = match.group(1)
+            if match.group(2) is not None:
+                if float(match.group(2)) > 0:
+                    kept.append(token)
+                pending_symbol = None
+            continue
+        if pending_symbol is not None and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", token):
+            if float(token) > 0:
+                kept.append(pending_symbol)
+                kept.append(token)
+            pending_symbol = None
+            continue
+        kept.append(token)  # unknown token: leave for the authoritative validator
+    if pending_symbol is not None:
+        kept.append(pending_symbol)
+    return " ".join(kept)
+
+
 def parse_composition_counts(composition: str) -> List[Tuple[str, int]]:
     """Parse the existing whitespace-separated Superflip composition syntax
     (e.g. "Zn8 I8 C8 H8 N8" or "Ag 196 S 108") into ordered (element, count)
@@ -4756,7 +4792,7 @@ def parse_inflip_crystallography(inflip_path: Path) -> Tuple[gemmi.UnitCell, gem
         except Exception:
             hm_out = hm
     cell = validate_crystal_cell(gemmi.UnitCell(*cell_values))
-    return cell, sg, hm_out, validate_composition_text(composition)
+    return cell, sg, hm_out, validate_composition_text(drop_zero_count_composition_tokens(composition))
 
 
 def resolve_crystal_metadata(
