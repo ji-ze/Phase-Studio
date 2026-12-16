@@ -1,0 +1,24 @@
+{
+ "shots": {
+  "09_execution_pending_superflip_real.png": {
+   "saved": true,
+   "bytes": 46302
+  },
+  "dialog_01_ResultSelectionDialog.png": {
+   "saved": true,
+   "bytes": 36796
+  },
+  "11_execution_completed_real_sharped.png": {
+   "saved": true,
+   "bytes": 51292
+  }
+ },
+ "final_status": "COMPLETE",
+ "results": 1,
+ "dialogs": [
+  {
+   "class": "ResultSelectionDialog",
+   "shot": "dialog_01_ResultSelectionDialog.png"
+  }
+ ]
+}

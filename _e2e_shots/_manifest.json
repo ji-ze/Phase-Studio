@@ -1,6 +1,6 @@
 {
  "bundle": "BUNDLE_E2E_JANA_20261216.zip",
- "created_utc": "2026-12-16T16:08:15.456685+00:00",
+ "created_utc": "2026-12-16T16:41:23.320330+00:00",
  "product": "Phase Studio 2.0.8 (development/2.0.8-jana-wizard)",
  "e2e_run": {
   "data": "JanaExamples/Zn (real single-crystal data, fresh copy)",
@@ -8,6 +8,14 @@
   "edma": "C:\\Jana2020\\SUPERFLIP\\EDMA.exe (real execution, 14 sites)",
   "sharped": "DISABLED (no paid inference; map is a copy of the Superflip map)",
   "final_status": "COMPLETE, 1 of 1 rounds, results=1"
+ },
+ "inference_run": {
+  "authorized_by_user": "Telegram 2026-12-16 ('Chci, abys pou\u017eil API inferenci')",
+  "auth": "OAuth PKCE sign-in, token stored in Windows Credential Manager",
+  "sharped_api": "REAL paid inference: model UNIVERSAL, server job ID 3026",
+  "data": "JanaExamples/Zn fresh copy (phase_studio_full_run_Zn_sharped)",
+  "final_status": "COMPLETE, 1 of 1 rounds, results=1",
+  "metrics": "sharped R=0.267, amplitude CC=0.940, 9 EDMA sites (Zn3Cl2N2C2)"
  },
  "files": [
   {
@@ -71,6 +79,30 @@
    "sha256": "4acee1c7f9e7079a47a4ae724bb0a7b9a0c8b1b5ffb8af744951954d844544d6"
   },
   {
+   "name": "e2e_shots/09_execution_pending_superflip_real.png",
+   "bytes": 46302,
+   "crc32": "92CDED24",
+   "sha256": "4388ba71a51daf393d03b751be7a5e5263316517e0511c5b5b6d10d11745b820"
+  },
+  {
+   "name": "e2e_shots/11_execution_completed_real_sharped.png",
+   "bytes": 51292,
+   "crc32": "E9773A15",
+   "sha256": "440eef0c7b0589e097b50a6010d88dde56dba0ed5eaf5a5ed8e9a556e3a0ffb0"
+  },
+  {
+   "name": "e2e_shots/11b_execution_completed_real_sharped_hires.png",
+   "bytes": 50809,
+   "crc32": "DA98F920",
+   "sha256": "59dc2cc641d6e3e40c65d31811edf5a923950be36073b9784f2f748b74e87f39"
+  },
+  {
+   "name": "e2e_shots/12_jana_result_selector_real_sharped.png",
+   "bytes": 36796,
+   "crc32": "864BFCF1",
+   "sha256": "c28a74530e900c42c4e39d15cd410540b751bbf3d81b0555660d290730eebe4a"
+  },
+  {
    "name": "tests/test_208_single_viewer_and_version.py",
    "bytes": 10158,
    "crc32": "E0A36053",
@@ -78,9 +110,21 @@
   },
   {
    "name": "tools/_e2e_capture.py",
-   "bytes": 12233,
-   "crc32": "2F76D130",
-   "sha256": "a00354b1aa5f0a441559c17833bbff6ddc6f572a564698a6012dd3fc7ddb5368"
+   "bytes": 12517,
+   "crc32": "4230477D",
+   "sha256": "2875b3c4f2818378c7384247e90d8d4eefe5adb3d44bd07c9d18944cad3be170"
+  },
+  {
+   "name": "run_evidence/cycle_001_deblurred.sharped.log",
+   "bytes": 625,
+   "crc32": "7E23D0F8",
+   "sha256": "1db03c7d3f4c1c4f144711179f5473d7fdb65c6e077435dd3e4082f0b6610658"
+  },
+  {
+   "name": "run_evidence/summary.json",
+   "bytes": 456,
+   "crc32": "67A4E760",
+   "sha256": "5e379bafbc30624c4ecd75b5047f0b32a97dbc80a65dcd0b6ea8d214aa414a85"
   }
  ]
 }

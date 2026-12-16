@@ -1,5 +1,5 @@
 Phase Studio 2.0.8 -- Jana Wizard end-to-end evidence
-Generated (UTC): 2026-12-16T16:08:15.456685+00:00
+Generated (UTC): 2026-12-16T16:41:23.320330+00:00
 Branch: development/2.0.8-jana-wizard (local)
 Targeted tests: 37 passed / 0 failed (test_execution_redesign, test_autosolve_window, test_208_single_viewer_and_version,
   test_result_selection_viewer, test_208_single_viewer_and_stats, test_208_superflip_preference)
@@ -16,8 +16,14 @@ e2e_shots/06_execution_fullscreen_fixture.png                          62280 D3F
 e2e_shots/07_standalone_result_selector_superflip_real.png            119343 B2077EAA  4ccb3bc3c6ca74e74f0a8bdac7ec4939ff8abb833da996a5f0ab18a31473c135
 e2e_shots/07b_standalone_result_selector_sharped_fixture.png          107188 889F2AA3  f643b5983361a6cdc1dd47a8c744ee2ccf0c1aeb166c578b3089d5651f411189
 e2e_shots/08_about_dialog.png                                          41464 0F794C78  4acee1c7f9e7079a47a4ae724bb0a7b9a0c8b1b5ffb8af744951954d844544d6
+e2e_shots/09_execution_pending_superflip_real.png                      46302 92CDED24  4388ba71a51daf393d03b751be7a5e5263316517e0511c5b5b6d10d11745b820
+e2e_shots/11_execution_completed_real_sharped.png                      51292 E9773A15  440eef0c7b0589e097b50a6010d88dde56dba0ed5eaf5a5ed8e9a556e3a0ffb0
+e2e_shots/11b_execution_completed_real_sharped_hires.png               50809 DA98F920  59dc2cc641d6e3e40c65d31811edf5a923950be36073b9784f2f748b74e87f39
+e2e_shots/12_jana_result_selector_real_sharped.png                     36796 864BFCF1  c28a74530e900c42c4e39d15cd410540b751bbf3d81b0555660d290730eebe4a
 tests/test_208_single_viewer_and_version.py                            10158 E0A36053  508edb5183957f6afbdca3d72ce101a04fc2cac1dab5f4066b82fbfb17700b20
-tools/_e2e_capture.py                                                  12233 2F76D130  a00354b1aa5f0a441559c17833bbff6ddc6f572a564698a6012dd3fc7ddb5368
+tools/_e2e_capture.py                                                  12517 4230477D  2875b3c4f2818378c7384247e90d8d4eefe5adb3d44bd07c9d18944cad3be170
+run_evidence/cycle_001_deblurred.sharped.log                             625 7E23D0F8  1db03c7d3f4c1c4f144711179f5473d7fdb65c6e077435dd3e4082f0b6610658
+run_evidence/summary.json                                                456 67A4E760  5e379bafbc30624c4ecd75b5047f0b32a97dbc80a65dcd0b6ea8d214aa414a85
 
-BUNDLE: BUNDLE_E2E_JANA_20261216.zip  838441 bytes  CRC32 8A3D4029
-SHA-256: 11aabb57a1ca2c4b089eab52257a27b6451da709b2a63908e255b05d6bee3c70
+BUNDLE: BUNDLE_E2E_JANA_20261216.zip  1017353 bytes  CRC32 14ED85E4
+SHA-256: f54cc2f441ce07a03ab5c689ed5ebcbbfcd9e39cb2fe91f9e61d8857fa54e261
