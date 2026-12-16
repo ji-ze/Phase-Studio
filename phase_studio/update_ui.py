@@ -13,9 +13,10 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, QLabel,
                               QPushButton, QCheckBox, QToolButton, QMenu, QWidget)
 
-from .update_checker import (Release, VERSION, RELEASES_URL, CHECK_INTERVAL, parse_version,
+from .update_checker import (Release, VERSION, RELEASES_URL, CHECK_INTERVAL, parse_version, numeric_version,
                              is_newer, fetch_latest_release, fetch_release_check, CheckResult,
                              RETRY_INTERVAL, validated_release_url)
+from .version import display_version  # central user-facing version authority
 
 
 class UpdateState:
@@ -136,7 +137,8 @@ class UpdateNotice(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 16)
         layout.setSpacing(12)
-        ahead = bool(latest_stable and parse_version(VERSION) and latest_stable.version < parse_version(VERSION))
+        installed = numeric_version(VERSION)
+        ahead = bool(latest_stable and installed and latest_stable.version < installed)
         title = QLabel('A new Phase Studio version is available' if release else 'Unable to check for updates' if failed else 'Development version installed' if ahead else 'Phase Studio is up to date')
         self.title = title
         title.setWordWrap(True)
@@ -490,13 +492,14 @@ def install_application_header_menu(header, window, *, about, mode='jana', autom
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(8)
     row.setAlignment(Qt.AlignVCenter)
-    label = QLabel('v' + VERSION)
+    label = QLabel('v' + display_version())
     label.setObjectName('applicationVersionLabel')
     label.setFont(QApplication.font())
     label.setStyleSheet('color:#52658b; background:transparent; border:0; padding:0; font-size:13px; font-weight:400;')
     label.setFocusPolicy(Qt.NoFocus)
     label.setTextInteractionFlags(Qt.NoTextInteraction)
     label.setAccessibleName('Phase Studio version ' + VERSION)
+    label.setToolTip(f'Phase Studio {display_version()} (build provenance: {VERSION})')
     button = wizard_update_menu(window, mode=mode, automatic=automatic)
     button.setObjectName('applicationMenuButton')
     button.menu().addSeparator()

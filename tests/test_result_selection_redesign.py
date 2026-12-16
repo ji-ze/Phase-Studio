@@ -82,17 +82,20 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         d.resize(1400,800);self.events()
         self.assertEqual(d._preview_figure.axes[0].get_xlim3d(),before)
     def test_family_selection_warning_and_authoritative_model_count(self):
+        # 2.0.8 (Addendum 3.15.12 P0.2): the Jana selector shows the single
+        # SharpED family only; charge-flipping tabs are gone. The scientific
+        # invariants (authoritative native-EDMA model count vs preview CIF
+        # sites) are unchanged.
         d=self.dialog
-        d._superflip_btn.setChecked(True);self.events()
-        d._views['superflip'].table.selectRow(0);self.events()
+        self.assertEqual(set(d._views),{'deblurred'})
+        self.assertIsNone(d._superflip_btn);self.assertIsNone(d._sharped_btn)
+        d._views['deblurred'].table.selectRow(0);self.events()
         selected=d.selected_candidate
-        self.assertEqual(d._views['superflip'].table.horizontalHeaderItem(0).text(),'★')
-        self.assertEqual(d._views['superflip'].table.columnWidth(0),40)
-        before=d._preview_canvas.geometry()
-        d._sharped_btn.setChecked(True);self.events()
+        self.assertEqual(d._views['deblurred'].table.horizontalHeaderItem(0).text(),'★')
+        self.assertEqual(d._views['deblurred'].table.columnWidth(0),40)
+        before=d._preview_canvas.geometry();self.events()
         after=d._preview_canvas.geometry()
         self.assertEqual(before,after)
-        d._superflip_btn.setChecked(True);self.events()
         self.assertEqual(selected,d.selected_candidate)
         self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text())
         from test_result_selection_viewer import large_cif
@@ -180,7 +183,7 @@ class ResultSelectionRedesignTests(unittest.TestCase):
             self.assertEqual(candidate,dialog.active_recommendation.recommended_candidate)
             self.assertEqual(dialog.preview_candidate_id,candidate.candidate_id)
             self.assertIn('Structure prediction',dialog._selected_output_summary.text())
-            self.assertIn(f'Cycle {candidate.cycle}',dialog._selected_output_summary.text())
+            self.assertIn(f'Round {candidate.cycle}',dialog._selected_output_summary.text())
             selected.append(candidate)
             return QDialog.Accepted
         with patch.object(engine.ResultSelectionDialog,'exec',accept), patch.object(backend,'_start_jana_handoff') as handoff:
@@ -192,15 +195,16 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         backend=self.backend
         opened=[]
         def manual(dialog):
-            dialog._superflip_btn.setChecked(True)
-            dialog._views['superflip'].table.selectRow(0)
+            # 2.0.8 (Addendum 3.15.12 P0.2): manual override selects a
+            # non-recommended SharpED row in the single-family selector.
+            dialog._views['deblurred'].table.selectRow(0)
             opened.append(dialog.selected_candidate)
             return QDialog.Rejected
         with patch.object(engine.ResultSelectionDialog,'exec',manual):
             backend.open_result_selector('jana')
         def inspect(dialog):
             self.assertEqual(dialog.selected_candidate,opened[0])
-            self.assertEqual(dialog.active_source,'superflip')
+            self.assertEqual(dialog.active_source,'deblurred')
             return QDialog.Rejected
         with patch.object(engine.ResultSelectionDialog,'exec',inspect):
             backend.open_result_selector('jana')
@@ -226,8 +230,10 @@ class ResultSelectionRedesignTests(unittest.TestCase):
 
     def test_single_line_tabs_and_default_sigma(self):
         d=self.dialog
-        self.assertEqual(d._sharped_btn.title_label.text(),'STRUCTURE PREDICTION')
-        self.assertTrue(d._sharped_btn.subtitle_label.isHidden())
+        # 2.0.8 (Addendum 3.15.12 P0.2): single SharpED family -- no family
+        # tab bar exists in Jana mode.
+        self.assertIsNone(d._sharped_btn)
+        self.assertIsNone(d._superflip_btn)
         self.assertEqual(engine.NORMAL_EDMA_THRESHOLD_SIGMA,.5)
         self.assertEqual(d.selected_candidate.edma_sigma,.5)
 
@@ -236,9 +242,13 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         backend.results=[replace(r,deblur_map=Path(r.deblur_map).with_name('missing.xplor'),
                                  deblur_edma_cif=Path(r.deblur_edma_cif).with_name('missing.cif')) for r in backend.results]
         def inspect(dialog):
-            self.assertEqual(dialog.active_source,'superflip')
-            self.assertIn('No completed SharpED structure is available',dialog._warning_callout.text())
-            self.assertTrue(dialog._action_button.isEnabled())
+            # 2.0.8 (Addendum 3.15.12 P0.2/P0.4): no charge-flipping fallback
+            # in a Jana session; the selector stays on the single SharpED
+            # family with the honest not-ready state and a disabled handoff.
+            self.assertEqual(dialog.active_source,'deblurred')
+            self.assertNotIn('superflip',dialog._views)
+            self.assertIn('No result is ready to pass to Jana2020',dialog._selected_output_summary.text())
+            self.assertFalse(dialog._action_button.isEnabled())
             return QDialog.Rejected
         backend._result_selection_session=None
         with patch.object(engine.ResultSelectionDialog,'exec',inspect):
@@ -289,8 +299,8 @@ class ResultSelectionRedesignTests(unittest.TestCase):
             self.assertTrue(np.all(pixels.min(axis=0)>[viewport.x0,viewport.y0]))
             self.assertTrue(np.all(pixels.max(axis=0)<[viewport.x1,viewport.y1]))
             view.table.selectRow(2);self.events()
-            self.assertIn('Cycle 3',d._metadata_label.text())
-            self.assertIn('Cycle 3',d._detached_viewer.title_label.text())
+            self.assertIn('Round 3',d._metadata_label.text())
+            self.assertIn('Round 3',d._detached_viewer.title_label.text())
         finally:
             d._detached_viewer.close()
 
@@ -316,7 +326,9 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         def request(c,add,callback):
             r=SimpleNamespace(threshold=.4 if add else .5);pending.append((c,callback,r));return r
         d._adjust_threshold_async=request
-        for source in ('superflip','deblurred'):
+        # 2.0.8 (Addendum 3.15.12 P0.2): Jana context exposes only the
+        # SharpED family; the exercise covers all its rounds.
+        for source in ('deblurred',):
             d._apply_source(source);view=d._views[source]
             for row in (1,0,2):
                 view.table.selectRow(row);self.events();c=d.selected_candidate
@@ -385,15 +397,20 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         backend=self.backend
         for result in backend.results:
             result.deblur_edma_cif=Path(result.deblur_edma_cif).with_name('missing-model.cif')
+        # 2.0.8 (Addendum 3.15.12 P0.2): with no completed SharpED model the
+        # Jana selector reports the same honest not-ready state on first
+        # open and on return, without a charge-flipping fallback.
         def first(d):
-            self.assertEqual(d.active_source,'superflip')
-            self.assertIn('selected instead',d._warning_callout.text())
-            self.assertTrue(d.selection_snapshot.ready)
+            self.assertEqual(d.active_source,'deblurred')
+            self.assertIn('No result is ready to pass to Jana2020',d._selected_output_summary.text())
+            self.assertFalse(d._action_button.isEnabled())
             return QDialog.Rejected
         with patch.object(engine.ResultSelectionDialog,'exec',first):backend.open_result_selector('jana')
         def returned(d):
-            self.assertIn('selected charge-flipping solution can be passed',d._warning_callout.text())
-            self.assertNotIn('Select a completed',d._warning_callout.text())
+            self.assertEqual(d.active_source,'deblurred')
+            self.assertIn('No result is ready to pass to Jana2020',d._selected_output_summary.text())
+            self.assertNotIn('Select a completed',d._selected_output_summary.text())
+            self.assertNotIn('charge-flipping',d._selected_output_summary.text())
             return QDialog.Rejected
         with patch.object(engine.ResultSelectionDialog,'exec',returned):backend.open_result_selector('jana')
 

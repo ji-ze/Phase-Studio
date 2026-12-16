@@ -16,7 +16,7 @@ import time
 from urllib.parse import quote,urlsplit
 
 from .version import VERSION
-from .update_checker import REPOSITORY,parse_version
+from .update_checker import REPOSITORY,parse_version,numeric_version
 from .update_manifest import TRUSTED_KEYS,verify_manifest,UpdateVerificationError,MAX_MANIFEST_BYTES
 from .update_download import download,DownloadCancelled,validate_download_url
 from .update_transaction import digest,reject_links,verify_inventory
@@ -128,7 +128,7 @@ class UpdateSession:
         self.version=version;self.jana=bool(jana);self.cancel=threading.Event()
         self.current=installation();self.workspace=None;self.offer=None;self.manifest=None
         if not TRUSTED_KEYS:raise UpdateVerificationError('No public release verification key is configured. Installation is disabled.')
-        if parse_version(version) is None or parse_version(version)<=parse_version(VERSION):
+        if parse_version(version) is None or parse_version(version)<=numeric_version(VERSION):
             raise UpdateVerificationError('No newer supported release is available.')
 
     def stop(self):

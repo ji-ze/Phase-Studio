@@ -44,7 +44,6 @@ def probe(scale):
         w.dialog.show()
         for _ in range(20):
             app.processEvents()
-        w.superflip_sharped_tile._trigger()
         for _ in range(20):
             app.processEvents()
             w.refresh_timer.timeout.emit()
@@ -89,7 +88,7 @@ def probe(scale):
                 from phase_studio.ui_style import PHASE_STUDIO_SPACING
                 assert PHASE_STUDIO_SPACING['heading_gap'] <= gap <= 24, (gap, height, expanded)
                 assert box(w.validation_group).bottom() < 650, "extra height must stay below the compact form"
-                assert w.primary_button.isVisible() and w.back_button.isVisible()
+                assert w.primary_button.isVisible() and not w.back_button.isVisibleTo(w.dialog)
                 assert w.warning_text.height() >= w.warning_text.heightForWidth(w.warning_text.width())
                 assert w.dialog.devicePixelRatioF() == float(scale)
         w.sharped_toggle.setChecked(False)
@@ -99,7 +98,7 @@ def probe(scale):
             (4, "Extended iterative processing · Longer runtime", "SEED (cyclic CF)"),
         ):
             w.cycles.setValue(value)
-            assert w.cycles_recommendation.text() == 'Each cycle processes a charge-flipping map with SharpED. Additional cycles increase processing time and may improve the iterative solution.'
+            assert w.cycles_recommendation.text() == 'Each round is one Superflip → SharpED processing sequence. Additional rounds increase processing time and may improve the iterative solution.'
             assert w.model.currentText() == model
         w.cycles.setValue(3)
         w.model.activated.emit(w.model.currentIndex())
@@ -123,25 +122,18 @@ def probe(scale):
         w.model.activated.emit(w.model.currentIndex())
         preflight = []
         w._ensure_workflow_requirements = lambda **kw: preflight.append(kw) or False
+        # 2.0.8: the single Run button reaches the native preflight directly
+        # (the old Next -> Map Feedback -> Run two-stage flow is gone); the
+        # dialog stays open while the preflight refuses.
         w.primary_button.click()
-        assert w.stack.currentWidget() is w.page3
-        assert preflight == []
-        assert w._check_page3_validity() is None, w._check_page3_validity()
-        w.primary_button.click()
-        assert w.stack.currentWidget() is w.page3
-        assert preflight == [{'needs_sharped': True}], repr(preflight)
-        w.back_button.click()
         assert w.stack.currentWidget() is w.page2
+        assert w._check_run_validity() is None, w._check_run_validity()
+        assert preflight == [{'needs_sharped': True}], repr(preflight)
         w.cycles.setValue(3)
         w.primary_button.click()
-        assert w.stack.currentWidget() is w.page3
-        w.back_button.click()
         assert w.stack.currentWidget() is w.page2
+        assert preflight == [{'needs_sharped': True}, {'needs_sharped': True}], repr(preflight)
         assert w.model_user_picked["value"] and w.model.currentText() == "Extra API model"
-        w.back_button.click()
-        assert w.stack.currentWidget() is w.page1
-        w.superflip_sharped_tile._trigger()
-        assert w.model.currentText() == "Extra API model" and w.model_user_picked["value"]
         w.cancel_button.click()
         assert w.result["action"] == "cancel"
         assert not w.dialog.isVisible()

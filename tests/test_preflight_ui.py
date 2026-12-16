@@ -336,9 +336,9 @@ def main():
         wizard = build_wizard(jana.WORKFLOW_SUPERFLIP_SHARPED)
         wizard.cycles.setValue(cycles)
         wizard.api_token.setText("configured-token")
-        wizard.primary_button.click()  # workflow page -> SharpED settings page
-        if cycles > 1:
-            wizard.primary_button.click()  # SharpED settings -> Map Feedback
+        # 2.0.8: the Wizard is single-page; the primary button runs the
+        # preflight (requirements remediation) directly, so a single click
+        # with the capture helper is the whole navigation.
         title = capture_wizard_dialog(wizard, wizard.primary_button.click)
         check(f"Superflip + SharpED ({cycles} cycles) reaches preflight before execution",
               "Set up Superflip" in title and wizard.result["action"] == "cancel")
@@ -349,8 +349,8 @@ def main():
     wizard.shared_settings.setValue("inputs/superflip_exe", str(superflip))
     wizard.shared_settings.sync()
     wizard.api_token.clear()
-    wizard._check_page3_validity = lambda: ""
-    wizard.stack.setCurrentWidget(wizard.page3)
+    wizard._check_run_validity = lambda: ""
+    wizard.stack.setCurrentWidget(wizard.page2)
     wizard.primary_button.setText("Run phasing")
     title = capture_wizard_dialog(wizard, wizard.primary_button.click)
     check("Phase recycling Wizard button reaches preflight before auto-start",
@@ -363,8 +363,8 @@ def main():
     wizard._ensure_workflow_requirements = lambda **_kwargs: called.__setitem__("value", True)
     # "Open full configuration" was removed (2.0.0): Professional mode is now
     # the one authoritative entry to the full Phase Studio GUI.
-    wizard.professional_mode_button.click()
-    check("Professional mode does not run Wizard preflight",
+    wizard.edit_button.click()
+    check("Full configuration does not run Wizard preflight",
           not called["value"] and wizard.result["action"] == "edit")
     wizard.refresh_timer.stop()
     wizard.dialog.deleteLater()

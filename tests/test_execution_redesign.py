@@ -128,7 +128,7 @@ class ExecutionRedesign(unittest.TestCase):
         b._apply_cycle_progress_state(self.engine.CycleProgressState(3,3,'Finalizing cycle',7,7,
             detail='calculating metrics',busy=True))
         self.window._refresh_tick()
-        self.assertIn('Cycle 3 of 3 · Finalizing',self.window.status_headline.text())
+        self.assertIn('Round 3 of 3 · Finalizing',self.window.status_headline.text())
         state=SimpleNamespace(completed_cycles=2,cfg=SimpleNamespace(cycles=3),run_id='current-test-run')
         seen=[]
         with patch.object(b,'log',side_effect=lambda *args,**kw:seen.append(('log',state.completed_cycles))), \
@@ -141,18 +141,18 @@ class ExecutionRedesign(unittest.TestCase):
     def test_completed_panel_edma_controls_are_independent_and_explain_missing_resources(self):
         from phase_studio import autosolve_review as guided
         self.structures();b=self.backend;b._set_run_status('RUNNING')
-        self.window._refresh_tick()
-        observed=self.window.review_columns[guided.ROLE_OBSERVED]
-        self.assertFalse(observed['add'].isEnabled())
-        self.assertIn('execution context',observed['add'].toolTip())
+        # 2.0.8: single SharpED viewer -- its controls track the predicted
+        # candidate's own job state, never the Superflip candidate's.
+        predicted=self.window.review_columns[guided.ROLE_PREDICTED]
+        self.assertFalse(predicted['add'].isEnabled())
+        self.assertIn('execution context',predicted['add'].toolTip())
         executable=self.root/'EDMA.exe';executable.write_bytes(b'UI fixture, never executed')
         b._resume_state=SimpleNamespace(run_id='current-test-run',cfg=SimpleNamespace(work_dir=self.root,edma_exe=str(executable)))
         with patch.object(b.review_edma_executor,'is_busy',side_effect=lambda key:key[1]=='superflip'), \
              patch.object(b.review_edma_executor,'requested_threshold',return_value=.4):
             self.window._refresh_tick()
-            self.assertFalse(observed['add'].isEnabled())
             self.assertTrue(self.window.review_columns[guided.ROLE_PREDICTED]['add'].isEnabled())
-            self.assertIn('recalculation',observed['add'].toolTip())
+            self.assertIn('Lower the EDMA threshold',predicted['add'].toolTip())
 
     def test_fullscreen_scientific_details_preserve_units(self):
         from phase_studio import autosolve_review as guided
@@ -196,36 +196,41 @@ class ExecutionRedesign(unittest.TestCase):
         dbpath = result.deblur_edma_cif
         result.deblur_edma_cif = self.root / "pending.cif"
         self.window._refresh_tick();self.settle()
-        self.assertTrue(self.window.review_columns["observed"]["fullscreen"].isEnabled())
+        # 2.0.8: ONE SharpED viewer with a centered pending state; no
+        # Superflip panel is rendered as a placeholder.
+        self.assertNotIn("observed",self.window.review_columns)
+        self.assertEqual(len(self.window.structure_axes),1)
+        self.assertEqual(len(self.window._structure_interactive_axes),0)
         self.assertFalse(self.window.review_columns["predicted"]["fullscreen"].isEnabled())
+        self.assertIn("Waiting for","".join(text.get_text() for text in self.window.structure_axes[0].texts))
         result.deblur_edma_cif = dbpath
         self.window._refresh_tick();self.settle()
-        self.assertEqual(len(self.window._structure_interactive_axes),2)
+        self.assertEqual(len(self.window._structure_interactive_axes),1)
+        self.assertTrue(self.window.review_columns["predicted"]["fullscreen"].isEnabled())
         self.assertTrue(self.window.pass_now_button.isEnabled())
 
     def test_camera_independent_and_survives_other_candidate_and_resize(self):
         from phase_studio import autosolve_review as guided
         from dataclasses import replace
         result = self.structures()
-        first,second = self.window.structure_axes
-        self.window._camera.active_axis = first
-        second_limits = self.window._structure_axis_limits(second)
-        self.window._camera_orientation_changed(54,80,first)
-        self.window._camera._scroll(SimpleNamespace(inaxes=first,step=1))
-        first_limits = self.window._structure_axis_limits(first)
-        self.assertEqual(second_limits,self.window._structure_axis_limits(second))
-        self.assertEqual(second.elev,20)
-        self.window._cycle_combos[guided.ROLE_OBSERVED].setCurrentIndex(1)
+        # 2.0.8: one viewer, one shared camera -- orientation survives
+        # candidate changes and resizes; pinning a round keeps its identity.
+        (axis,) = self.window.structure_axes
+        self.window._camera.active_axis = axis
+        self.window._camera_orientation_changed(54,80,axis)
+        self.window._camera._scroll(SimpleNamespace(inaxes=axis,step=1))
+        self.assertEqual((axis.elev,axis.azim),(54,80))
+        self.window._cycle_combos[guided.ROLE_PREDICTED].setCurrentIndex(1)
         self.backend.results.append(replace(result,cycle=2))
         self.window._refresh_tick();self.settle()
-        first,second = self.window.structure_axes
-        self.assertEqual(first_limits,self.window._structure_axis_limits(first))
-        self.assertEqual((first.elev,first.azim),(54,80))
+        (axis,) = self.window.structure_axes
+        self.assertEqual((axis.elev,axis.azim),(54,80))
+        self.assertEqual(self.window._last_panels[guided.ROLE_PREDICTED].cycle,1)
         self.window.resize(1200,800);self.settle()
-        self.assertEqual(first_limits,self.window._structure_axis_limits(first))
-        untouched = self.window._structure_axis_limits(second)
-        self.window._fit_panel(guided.ROLE_OBSERVED)
-        self.assertEqual(untouched,self.window._structure_axis_limits(second))
+        (axis,) = self.window.structure_axes
+        self.assertEqual((axis.elev,axis.azim),(54,80))
+        self.window._fit_panel(guided.ROLE_PREDICTED);self.settle()
+        self.assertEqual(self.window._view_zoom,1.0)
 
     def test_representation_preserves_edma_count_composition_and_files(self):
         result = self.structures()
@@ -313,23 +318,23 @@ class ExecutionRedesign(unittest.TestCase):
         with patch.object(self.backend,"_run_configured_edma_stage",extract), \
              patch.object(self.engine,"run_sharped_deblur",side_effect=AssertionError("must not run SharpED")), \
              patch.object(self.engine,"run_superflip_cycle",side_effect=AssertionError("must not run Superflip")):
-            self.window._adjust_panel_threshold(guided.ROLE_OBSERVED,True)
+            self.window._adjust_panel_threshold(guided.ROLE_PREDICTED,True)
             self.assertTrue(entered.wait(2))
             self.backend._poll_queue();self.window._refresh_tick();self.settle()
             self.assertTrue(self.window.edma_threshold_labels[0].text().startswith("EDMA 0.50"))
-            self.assertIn("0.40",self.window.review_columns[guided.ROLE_OBSERVED]["status"].text())
+            self.assertIn("0.40",self.window.review_columns[guided.ROLE_PREDICTED]["status"].text())
             self.assertEqual(result.superflip_edma_cif,original_model)
             self.assertEqual(result.deblur_edma_cif,other_model)
             self.assertFalse(self.window.pass_now_button.isEnabled())
             gate.set()
             deadline = time.monotonic()+5
-            while result.superflip_edma_sigma != .4 and time.monotonic()<deadline:
+            while result.deblur_edma_sigma != .4 and time.monotonic()<deadline:
                 self.backend._poll_queue();self.qtapp.processEvents();time.sleep(.01)
             self.window._refresh_tick();self.settle()
-            self.assertEqual(calls,[(result.superflip_map,.4)])
-            self.assertEqual(result.superflip_edma_sigma,.4)
+            self.assertEqual(calls,[(result.deblur_map,.4)])
+            self.assertEqual(result.deblur_edma_sigma,.4)
             self.assertTrue(self.window.edma_threshold_labels[0].text().startswith("EDMA 0.40"))
-            self.assertEqual(result.deblur_edma_cif,other_model)
+            self.assertEqual(result.superflip_edma_cif,original_model)
             self.assertEqual(result.superflip_map.read_bytes(),original_map)
             self.assertFalse(self.window.pass_now_button.isEnabled())
             self.backend._set_run_status('STOPPED')
@@ -339,17 +344,17 @@ class ExecutionRedesign(unittest.TestCase):
         # A failed next extraction must also end its job lifetime, preserve the
         # completed .40 candidate, and leave an actionable failure message.
         with patch.object(self.backend,"_run_configured_edma_stage",side_effect=OSError("synthetic EDMA failure")):
-            self.window._adjust_panel_threshold(guided.ROLE_OBSERVED,True)
+            self.window._adjust_panel_threshold(guided.ROLE_PREDICTED,True)
             deadline = time.monotonic()+5
-            candidate = self.backend.autosolve_observed_candidates()[0]
+            candidate = self.backend.autosolve_predicted_candidates()[0]
             key = self.backend._review_candidate_key(candidate)
             while self.backend.review_edma_executor.is_busy(key) and time.monotonic()<deadline:
                 self.backend._poll_queue();self.qtapp.processEvents();time.sleep(.01)
             self.backend._poll_queue();self.window._refresh_tick();self.settle()
-            self.assertEqual(result.superflip_edma_sigma,.4)
-            self.assertEqual(self.backend._structure_jobs[("superflip",1)].status,"failed")
+            self.assertEqual(result.deblur_edma_sigma,.4)
+            self.assertEqual(self.backend._structure_jobs[("deblurred",1)].status,"failed")
             self.assertEqual(self.backend.active_workflow_operations(),[])
-            self.assertIn("failed",self.window.review_columns[guided.ROLE_OBSERVED]["status"].text())
+            self.assertIn("failed",self.window.review_columns[guided.ROLE_PREDICTED]["status"].text())
             self.assertTrue(self.window.pass_now_button.isEnabled())
 
     def test_invalid_review_output_preserves_completed_candidates(self):
@@ -397,11 +402,14 @@ class ExecutionRedesign(unittest.TestCase):
         self.assertEqual(self.backend.active_workflow_operations(),[])
 
     def test_runtime_geometry_at_three_scales(self):
+        from phase_studio import autosolve_review as guided
         for scale in ("1","1.25","1.5"):
             env = dict(os.environ,QT_QPA_PLATFORM="offscreen",QT_SCALE_FACTOR=scale)
             child = subprocess.run([sys.executable,__file__,"--geometry"],env=env,
                                    text=True,capture_output=True,timeout=60)
             self.assertEqual(child.returncode,0,child.stdout+child.stderr)
+        self.assertIn(guided.ROLE_PREDICTED,self.window.review_columns)
+        self.assertNotIn(guided.ROLE_OBSERVED,self.window.review_columns)
 
     def test_completed_captions_distinguish_running_cycle_and_manual_selection(self):
         from phase_studio import autosolve_review as guided
@@ -412,12 +420,11 @@ class ExecutionRedesign(unittest.TestCase):
         self.window._refresh_tick()
         self.assertTrue(any('Completed result' in text.get_text() and 'Cycle 3' in text.get_text()
                             for text in self.window._panel_captions))
-        combo = self.window._cycle_combos[guided.ROLE_OBSERVED]
+        combo = self.window._cycle_combos[guided.ROLE_PREDICTED]
         combo.setCurrentIndex(combo.findData(1))
         self.backend.results.append(replace(result,cycle=2))
         self.window._refresh_tick()
-        self.assertEqual(self.window._last_panels[guided.ROLE_OBSERVED].cycle,1)
-        self.assertEqual(self.window._last_panels[guided.ROLE_PREDICTED].cycle,2)
+        self.assertEqual(self.window._last_panels[guided.ROLE_PREDICTED].cycle,1)
         self.assertFalse(self.window.pass_now_button.isEnabled())
 
     def test_sharped_phases_are_actual_progress_and_unknown_duration(self):
@@ -435,27 +442,27 @@ class ExecutionRedesign(unittest.TestCase):
         self.backend.results.clear()
         self.backend._set_run_status('RUNNING')
         state = SimpleNamespace(run_id='current-test-run')
-        job = self.backend._new_structure_job(state,'superflip',1,result.superflip_map,.5)
-        self.backend._structure_job_status(job,'complete',result.superflip_edma_cif)
+        job = self.backend._new_structure_job(state,'deblurred',1,result.deblur_map,.5)
+        self.backend._structure_job_status(job,'complete',result.deblur_edma_cif)
         self.backend._poll_queue()
         self.window._refresh_tick()
-        combo = self.window._cycle_combos[guided.ROLE_OBSERVED]
+        combo = self.window._cycle_combos[guided.ROLE_PREDICTED]
         self.assertTrue(combo.isEnabled())
         self.assertGreater(combo.findData(1),0)
         combo.setCurrentIndex(combo.findData(1))
-        newer = self.backend._new_structure_job(state,'superflip',2,result.superflip_map,.4)
-        self.backend._structure_job_status(newer,'complete',result.superflip_edma_cif)
+        newer = self.backend._new_structure_job(state,'deblurred',2,result.deblur_map,.4)
+        self.backend._structure_job_status(newer,'complete',result.deblur_edma_cif)
         self.backend._poll_queue()
         self.window._refresh_tick()
-        self.assertEqual(self.window._last_panels[guided.ROLE_OBSERVED].cycle,1)
+        self.assertEqual(self.window._last_panels[guided.ROLE_PREDICTED].cycle,1)
         combo.setCurrentIndex(0)
-        self.assertEqual(self.window._last_panels[guided.ROLE_OBSERVED].cycle,2)
+        self.assertEqual(self.window._last_panels[guided.ROLE_PREDICTED].cycle,2)
         self.backend._active_run_id = 'next-run'
         self.backend._live_structures.clear()
         self.backend._structure_jobs.clear()
         self.window._refresh_tick()
         self.assertEqual(combo.count(),1)
-        self.assertIsNone(self.window._last_panels[guided.ROLE_OBSERVED])
+        self.assertIsNone(self.window._last_panels[guided.ROLE_PREDICTED])
 
     def _write_handoff_metadata_fixture(self,result):
         # File-backed UI eligibility fixture only. Actual m40 publication is
@@ -491,12 +498,19 @@ def geometry_probe():
             for width,height in ((1280,720),(1500,850),(1920,1080),(2560,1440)):
                 window.resize(width,height)
                 test.settle()
-                assert window.size().toTuple()==(width,height),window.size().toTuple()
-                assert box(window.cancel_button).bottom()<height
+                # 2.0.8: the single SharpED viewer keeps a taller canvas
+                # minimum (210 px); Qt may round a 720 px request up to the
+                # layout minimum by a pixel or two.
+                size=window.size().toTuple()
+                assert size[0]==width and height<=size[1]<=height+2,size
+                assert box(window.cancel_button).bottom()<size[1]
                 assert box(test.backend.run_status_panel).bottom()<box(window.cancel_button).top()
                 assert box(window.validation_note).bottom()<box(test.backend.log_text).top()
                 columns=list(window.review_columns.values())
-                assert abs(columns[0]["column"].width()-columns[1]["column"].width())<=1
+                # 2.0.8: single SharpED viewer -- exactly one review column,
+                # spanning the full formula-row width.
+                assert len(columns)==1, [c.objectName() for c in columns]
+                assert columns[0]["column"].width()>0
                 for column in columns:
                     assert box(column["actions"]).bottom()<box(window.validation_note).top()
                 if completed:

@@ -8,6 +8,7 @@ from PySide6.QtCore import Qt, QSize, QRect, QPoint, QTimer
 from PySide6.QtGui import QPixmap, QPainter, QColor, QPen, QIcon, QGuiApplication, QFont, QFontDatabase, QFontInfo
 from PySide6.QtWidgets import QWidget, QApplication, QDialog, QHBoxLayout, QVBoxLayout, QLabel, QSizePolicy
 from phase_studio.version import VERSION as __version__
+from phase_studio.version import display_version
 
 
 SCIENCE_GOTHIC_FAMILY = "Science Gothic"
@@ -704,9 +705,12 @@ def create_phase_studio_brand_header() -> QWidget:
     # Put the calculated absolute spacing in that same rendering authority.
     brand_title.setStyleSheet(f"letter-spacing: {title_font.letterSpacing():.6f}px;")
     brand_title.setProperty("resolvedBrandFontFamily", QFontInfo(brand_title.font()).family())
-    version_badge = QLabel(__version__)
+    version_badge = QLabel(display_version())
     version_badge.setObjectName("versionBadge")
     version_badge.setAlignment(Qt.AlignCenter)
+    # User-facing badge shows the display version; hovering reveals the
+    # full runtime provenance (kept internal per Addendum 3.15.13).
+    version_badge.setToolTip(f"Phase Studio {__version__}")
     brand_title_row.addWidget(brand_title, 1)
     brand_title_row.addWidget(version_badge)
     brand_subtitle = QLabel(

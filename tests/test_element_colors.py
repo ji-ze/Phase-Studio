@@ -142,15 +142,29 @@ def main():
     check("legend colour == renderer colour for every legend entry", all(c == colors[e] for e, c in win.legend_entries()))
     win.close()
 
-    # No per-element colour table anywhere in the package.
+    # No per-element colour table anywhere in the package. The single
+    # authority element_color() itself may embed the conventional CPK
+    # palette (2.0.8); the invariant targets dicts scattered outside it.
+    import ast as _ast
+    def _authority_ranges(module_path):
+        tree = _ast.parse(module_path.read_text(encoding="utf-8"))
+        ranges = []
+        for node in _ast.walk(tree):
+            if isinstance(node, _ast.FunctionDef) and node.name == "element_color":
+                ranges.append((node.lineno, node.end_lineno or node.lineno))
+        return ranges
+
+    authority = {}
     offenders = []
     for module in sorted((ROOT / "phase_studio").glob("*.py")):
+        authority[module.name] = _authority_ranges(module)
         for node in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Dict) and len(node.keys) >= 5:
                 keys = [k.value for k in node.keys if isinstance(k, ast.Constant) and isinstance(k.value, str)]
                 values = [v.value for v in node.values if isinstance(v, ast.Constant) and isinstance(v.value, str)]
                 if sum(bool(re.fullmatch(r"[A-Z][a-z]?", k)) for k in keys) >= 5 and sum(bool(re.fullmatch(r"#[0-9A-Fa-f]{6}", v)) for v in values) >= 5:
-                    offenders.append(f"{module.name}:{node.lineno}")
+                    if not any(start <= node.lineno <= end for start, end in authority.get(module.name, [])):
+                        offenders.append(f"{module.name}:{node.lineno}")
     check(f"no element->colour dictionary remains in the package ({offenders or 'none'})", offenders == [])
 
     failures = [name for name, ok in results_log if not ok]

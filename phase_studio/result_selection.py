@@ -16,6 +16,7 @@ from typing import Callable, Optional, Sequence
 import html
 import json
 import math
+import re
 import gemmi
 import numpy as np
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
@@ -112,7 +113,7 @@ class _MetricHeader(QHeaderView):
 _MAP_FEEDBACK_COLUMN_LABEL = "Feedback"
 _MAP_FEEDBACK_COLUMN_TOOLTIP = (
     "Status of the recorded feedback step feeding this cycle, including powder and intensity operations. "
-    "N/A means detailed history is unavailable, never zero change. Cycle-level diagnostic, not a recommendation metric."
+    "N/A means detailed history is unavailable, never zero change. Round-level diagnostic, not a recommendation metric."
 )
 CAMERA_HELP_TEXT = (
     "Left-drag: rotate · Right/Middle/Shift-left-drag: pan · "
@@ -216,8 +217,9 @@ class ResultFamilySegment(QPushButton):
         self.setAccessibleName(title)
         margins = layout.contentsMargins()
         self.setMinimumHeight(
-            self.title_label.fontMetrics().lineSpacing()
-            + margins.top() + margins.bottom() + layout.spacing()
+            max(34,
+                self.title_label.fontMetrics().lineSpacing()
+                + margins.top() + margins.bottom() + layout.spacing())
         )
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.toggled.connect(self._sync_label_colors)
@@ -260,6 +262,20 @@ def recorded_edma_site_lineage(candidate: ResultCandidate) -> dict:
         return counts if all(value >= 0 for value in counts.values()) else {}
     except (OSError, ValueError, TypeError, KeyError):
         return {}
+
+
+def composition_site_count(composition: str) -> int:
+    """Count independent sites encoded in a composition string like 'C48 H32 O16'.
+
+    Used to express EDMA maxima without presenting placeholder element
+    labels as confirmed chemistry (Addendum 3.15.10 §6).
+    """
+    total = 0
+    for token in str(composition or "").split():
+        match = re.fullmatch(r"([A-Z][a-z]?)(\d+)", token.strip())
+        if match:
+            total += int(match.group(2))
+    return total
 
 
 def format_map_feedback_change_column(value: Optional[float]) -> str:
@@ -328,7 +344,7 @@ def _build_candidate_table(
     metric_columns: tuple[tuple[str, str, str], ...],
     show_feedback_column: bool,
 ) -> QTableWidget:
-    headers = ["★", "Cycle"] + [compact for compact, _full, _key in metric_columns]
+    headers = ["★", "Round"] + [compact for compact, _full, _key in metric_columns]
     if show_feedback_column:
         headers.append(_MAP_FEEDBACK_COLUMN_LABEL)
     table = QTableWidget(len(ordered), len(headers))
@@ -356,7 +372,7 @@ def _build_candidate_table(
     table.horizontalHeaderItem(0).setToolTip("Recommended candidate; the highlighted row is your selection.")
     longest_cycle = max((str(candidate.cycle) for candidate in ordered), key=len, default="1")
     header.resizeSection(
-        1, max(header_metrics.horizontalAdvance("Cycle"),
+        1, max(header_metrics.horizontalAdvance("Round"),
                table.fontMetrics().horizontalAdvance(longest_cycle)) + 20,
     )
     metric_start = 2
@@ -407,7 +423,7 @@ def _build_candidate_table(
             )
             item.setData(Qt.UserRole, row)
             if column == 1:
-                item.setToolTip(f"Cycle {cycle_text}")
+                item.setToolTip(f"Round {cycle_text}")
             elif 2 <= column < 2 + len(metric_columns):
                 _heading, definition, key = metric_columns[column - 2]
                 raw = candidate.metrics.value(key)
@@ -453,7 +469,7 @@ class _SourceView:
         self.selected = best_ready or recommendation.recommended_candidate or (self.ordered[0] if self.ordered else None)
         for row, candidate in enumerate(self.ordered):
             status = candidate_selection(candidate, jana=jana_context)
-            self.table.item(row, 1).setToolTip(f"Cycle {candidate.cycle} · {status.reason}")
+            self.table.item(row, 1).setToolTip(f"Round {candidate.cycle} · {status.reason}")
 
         self.container = QWidget()
         container_layout = QVBoxLayout(self.container)
@@ -595,7 +611,12 @@ class ResultSelectionDialog(QDialog):
         outer_layout.addWidget(self._content_scroll, 1)
 
         metric_columns = result_selection_metric_columns(definition)
-        show_feedback_column = self._feedback_configured or bool(self._feedback_history.reports())
+        # 2.0.8 (Addendum 3.15.10 §5): no generic Map Feedback column in the
+        # Jana Result Selection -- Map Feedback is permanently disabled for
+        # Wizard runs, so the column would only show placeholder dashes.
+        show_feedback_column = (not self._jana_context) and (
+            self._feedback_configured or bool(self._feedback_history.reports())
+        )
 
         # --- Primary handoff decision, shown only when there is a
         # genuine choice to make; a single-source workflow opens directly on
@@ -644,7 +665,7 @@ class ResultSelectionDialog(QDialog):
         summary_form.setVerticalSpacing(1)
         content_layout.addLayout(summary_form)
         self._summary_value_labels: dict[str, QLabel] = {}
-        for index, label_text in enumerate(("Assessment", "Source", "Available cycles", "Recommended cycle", "Reference", "Holdout")):
+        for index, label_text in enumerate(("Assessment", "Source", "Available rounds", "Recommended round", "Reference", "Holdout")):
             value_label = QLabel("")
             font = value_label.font()
             font.setBold(True)
@@ -729,6 +750,7 @@ class ResultSelectionDialog(QDialog):
 
         action_button = QPushButton("Pass to Jana2020" if jana_context else "Save map and model")
         action_button.setObjectName("primaryButton")
+        action_button.setMinimumWidth(action_button.sizeHint().width())
         self._action_button = action_button
 
         preview_section = QWidget()
@@ -948,6 +970,9 @@ class ResultSelectionDialog(QDialog):
         footer_layout.addWidget(self._selected_output_summary)
         button_row = QHBoxLayout()
         close_button = QPushButton("Return to Phase Studio")
+        # Action labels must never be clipped: keep each button at least as
+        # wide as its text so narrow footers cannot squeeze the glyphs.
+        close_button.setMinimumWidth(close_button.sizeHint().width())
         button_row.addWidget(close_button)
         button_row.addWidget(self._why_cycle_button)
         button_row.addWidget(self._execution_log_button)
@@ -1092,7 +1117,7 @@ class ResultSelectionDialog(QDialog):
         self._fullscreen_button.setVisible(False)
         previous = self._detached_viewer
         self._detached_viewer = show_detached_viewer(
-            self, self._preview_section, f"{family} — Cycle {self.selected_candidate.cycle}" if self.selected_candidate else family, self._detached_viewer,
+            self, self._preview_section, f"{family} — Round {self.selected_candidate.cycle}" if self.selected_candidate else family, self._detached_viewer,
         )
         if self._detached_viewer is not previous:
             self._detached_viewer.finished.connect(self._restore_fullscreen_action)
@@ -1371,11 +1396,11 @@ class ResultSelectionDialog(QDialog):
         self._stack.setCurrentWidget(view.container)
         self._summary_value_labels["Assessment"].setText(self._definition.assessment_label)
         self._summary_value_labels["Source"].setText(self._source_title(source))
-        self._summary_value_labels["Available cycles"].setText(str(sum(
+        self._summary_value_labels["Available rounds"].setText(str(sum(
             c.usable_map and Path(c.map_path).is_file() for c in view.ordered)))
-        self._summary_value_labels["Available cycles"].setToolTip("Available completed source maps, not the overall workflow cycle count. Metrics-only rows remain available for inspection.")
+        self._summary_value_labels["Available rounds"].setToolTip("Available completed source maps, not the overall workflow round count. Metrics-only rows remain available for inspection.")
         recommended = view.recommendation.recommended_candidate
-        self._summary_value_labels["Recommended cycle"].setText(
+        self._summary_value_labels["Recommended round"].setText(
             str(recommended.cycle) if recommended is not None else "Unavailable"
         )
         self._summary_value_labels["Reference"].setText(
@@ -1400,7 +1425,7 @@ class ResultSelectionDialog(QDialog):
             + " → ".join(metric.label for metric in self._definition.primary_metrics)
             + ". Each later metric breaks ties only (tolerance 1e-12). Missing tie-breakers are skipped. "
               "Remaining ties prefer a complete result, then the earliest cycle. Values shown are rounded; hover for precision.")
-        self._summary_value_labels["Recommended cycle"].setToolTip(explanation)
+        self._summary_value_labels["Recommended round"].setToolTip(explanation)
         view.table.setToolTip("★ marks the recommendation; the highlighted row is selected. " + explanation)
         warning_text = result_warning_callout_text(source, self._map_feedback_intensity_enabled)
         self._warning_callout.setVisible(True)
@@ -1477,7 +1502,7 @@ class ResultSelectionDialog(QDialog):
             )
             self._selected_output_summary.setText(
                 f"<b>Selected for {'Jana2020' if self._jana_context else 'export'}:</b> "
-                f"{family} · Cycle {candidate.cycle}{threshold}"
+                f"{family} · Round {candidate.cycle}{threshold}"
                 f"{provenance} · Preview: {candidate.detected_atom_count if candidate.detected_atom_count is not None else 'unavailable'} CIF sites"
                 f" · Jana model: {candidate.jana_model_site_count if candidate.jana_model_site_count is not None else 'unavailable'} atomic sites (native EDMA selection){transfer}"
             )
@@ -1489,7 +1514,7 @@ class ResultSelectionDialog(QDialog):
             view = self._views[self._active_source]
             row = view.table.currentRow()
             if row >= 0:
-                view.table.item(row, 1).setToolTip(f"Cycle {candidate.cycle} · {snapshot.reason}")
+                view.table.item(row, 1).setToolTip(f"Round {candidate.cycle} · {snapshot.reason}")
             if candidate.source == 'superflip' and snapshot.ready:
                 sharped = self._views.get('deblurred')
                 if self._sharped_expected and not any(candidate_selection(c, jana=self._jana_context).ready for c in (sharped.ordered if sharped else [])):
@@ -1498,9 +1523,9 @@ class ResultSelectionDialog(QDialog):
                     self.set_fallback_message(message)
             recommended = view.recommendation.recommended_candidate
             if snapshot.ready and recommended is not None and candidate != recommended and not candidate_selection(recommended, jana=self._jana_context).ready:
-                explanation = f"Scientific recommendation Cycle {recommended.cycle} is not handoff-ready. " + (
-                    f"Selected the highest-ranked ready candidate, Cycle {candidate.cycle}."
-                    if not view.manually_selected else f"Your selected Cycle {candidate.cycle} is ready.")
+                explanation = f"Scientific recommendation Round {recommended.cycle} is not handoff-ready. " + (
+                    f"Selected the highest-ranked ready candidate, Round {candidate.cycle}."
+                    if not view.manually_selected else f"Your selected Round {candidate.cycle} is ready.")
                 self._selected_output_summary.setToolTip(explanation)
                 self._selected_output_summary.setText(self._selected_output_summary.text() + "<br>" + explanation)
             else:
@@ -1633,6 +1658,23 @@ class ResultSelectionDialog(QDialog):
             self._preview_host._apply_structure_axis_limits(other, tuple(limits))
         self._preview_canvas.draw_idle()
 
+    def _composition_display(self, composition: str):
+        """Choose an honest composition label for the current preview.
+
+        2.0.8 (Addendum 3.15.10 §6): EDMA element labels are composition
+        assignments only when the run supplied an authoritative composition.
+        Without one, they are density-ranked placeholders and must not be
+        presented as confirmed chemistry -- detected independent sites are
+        reported instead.
+        """
+        authoritative = str(self._authoritative_composition or "").strip()
+        if authoritative and authoritative.upper() != "C N O":
+            return "EDMA asymmetric-unit composition", str(composition or "")
+        sites = composition_site_count(composition)
+        if sites:
+            return "Detected independent sites", f"{sites} independent sites (element types not assigned)"
+        return "Composition", str(composition or "")
+
     def _candidate_presentation(self, candidate: ResultCandidate):
         from phase_studio.viewer_alignment import present_structure,comparison_policy,panel_summary
 
@@ -1649,8 +1691,7 @@ class ResultSelectionDialog(QDialog):
         if cache_key in self._presentation_cache:
             self._set_comparison_data(self._comparison_data_cache[cache_key])
             return self._presentation_cache[cache_key]
-        composition_label = "EDMA asymmetric-unit composition"
-        composition = candidate.edma_asu_composition
+        composition_label, composition = self._composition_display(candidate.edma_asu_composition)
         data = present_structure(
             path if candidate.usable_structure else None, self._view_mode,
             composition, composition_label,
@@ -1670,7 +1711,7 @@ class ResultSelectionDialog(QDialog):
         detached = getattr(self, '_detached_viewer', None)
         if detached is not None and not detached._restored:
             family = ('Charge-flipping solution' if candidate.source == 'superflip' else 'Structure prediction') if candidate else 'Structure unavailable'
-            title = f'{family} — Cycle {candidate.cycle}' if candidate else family
+            title = f'{family} — Round {candidate.cycle}' if candidate else family
             detached.setWindowTitle(title)
             detached.title_label.setText(title)
             detached.candidate_identity = CandidateSelection(candidate,False,False,'').identity
@@ -1726,7 +1767,7 @@ class ResultSelectionDialog(QDialog):
                 tuple((str(a.label),str(a.element),tuple(float(v) for v in a.frac)) for a in atoms),
                 tuple(tuple(float(v) for v in row) for row in coords),tuple(tuple(b) for b in bonds),
                 composition,int(detected_count),tuple(tuple(tuple(float(v) for v in row) for row in segment) for segment in cell_segments))
-            composition_label = "EDMA asymmetric-unit composition"
+            composition_label, composition = self._composition_display(composition)
         except Exception:
             self._resolved_preview = None
             atoms, coords, bonds, composition, detected_count, fit, cell_segments = [], np.zeros((0, 3)), [], "", 0, None, []
@@ -1779,7 +1820,7 @@ class ResultSelectionDialog(QDialog):
             if candidate.source == "superflip" and candidate.superflip_initialization else ""
         )
         self._candidate_detail_rows=(
-            ('Source',source),('Cycle',candidate.cycle),
+            ('Source',source),('Round',candidate.cycle),
             ('Superflip initialization',candidate.superflip_initialization or 'Not available'),
             ('SharpED model',candidate.sharped_model or 'Not applicable'),
             ('EDMA threshold',f'{candidate.edma_sigma} σ' if candidate.edma_sigma is not None else 'Not available'),
@@ -1797,15 +1838,18 @@ class ResultSelectionDialog(QDialog):
             ('Jana model SHA-256',candidate.jana_model_sha256),
         )
         self._candidate_info.setEnabled(True)
+        subscripts = (composition or 'Unavailable').translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
         self._metadata_label.setText(
-            f"<b>ASU:</b> {html.escape((composition or 'Unavailable').translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')))}"
-            f" · Jana model: {candidate.jana_model_site_count if candidate.jana_model_site_count is not None else 'unavailable'} atomic sites (native EDMA selection)<br>"
-            f"{html.escape(source)} · Cycle {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
+            f"<b>{html.escape(composition_label)}:</b> {html.escape(subscripts)}"
+            f" · Jana model: {candidate.jana_model_site_count if candidate.jana_model_site_count is not None else 'unavailable'} atomic sites<br>"
+            f"{html.escape(source)} · Round {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
         )
         self._metadata_label.setToolTip(
             "EDMA ASU composition\n\nComposition is determined from EDMA sites in the "
             "crystallographic asymmetric unit. It may differ from the "
-            "composition-constrained Jana model.")
+            "composition-constrained Jana model. Without an authoritative run "
+            "composition, EDMA element labels are density-ranked placeholders; "
+            "independent sites are reported instead of confirmed chemistry.")
         self._threshold_status.setText(
             f"EDMA {candidate.edma_sigma:.2f} σ · {detected_count:,} EDMA sites"
             if candidate.edma_enabled and candidate.edma_sigma is not None else "EDMA disabled"

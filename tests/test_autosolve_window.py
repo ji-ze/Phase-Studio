@@ -477,7 +477,7 @@ def main():
         appmod.CycleProgressState(cycle_index=1, cycle_total=10, stage_name="Superflip", stage_index=1, stage_total=5, detail="running", busy=True)
     )
     win._refresh_tick()
-    check("after the cycle-1 Superflip event: the header shows Cycle 1", "Cycle 1" in win.status_headline.text())
+    check("after the round-1 Superflip event: the header shows Round 1", "Round 1" in win.status_headline.text())
     check("after the cycle-1 Superflip event: 'Cycle 0' is absent", "Cycle 0" not in win.status_headline.text())
     win.close()
 
@@ -891,8 +891,8 @@ def main():
     )
     check(
         "header and bottom row show the same authoritative text",
-        backend.current_cycle_detail.text() == "Cycle 3 of 10 · Superflip · Running"
-        and win.status_headline.text().endswith("Cycle 3 of 10 · Superflip · Running"),
+        backend.current_cycle_detail.text() == "Round 3 of 10 · Superflip · Running"
+        and win.status_headline.text().endswith("Round 3 of 10 · Superflip · Running"),
     )
     visible_captions = {label.text() for label in backend.run_status_panel.findChildren(QLabel) if label.isVisibleTo(win)}
     check("no redundant 'RUN STATUS' / 'Current cycle' captions", not ({"RUN STATUS", "Current cycle"} & visible_captions))

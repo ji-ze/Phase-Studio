@@ -75,16 +75,28 @@ def main():
     check("a missing .m90 file returns 0.0 rather than raising", appmod.parse_m90_wavelength(tmp / "does_not_exist.m90") == 0.0)
 
     # --- resolve_powder_wavelength: m90 sits between manual and .inflip lambda ---
+    # 2.0.7+ safety: an explicitly supplied .m90 must belong to this exact
+    # input stem; a foreign job's .m90 is never honored.
     inflip_with_lambda = tmp / "with_lambda.inflip"
     inflip_with_lambda.write_text("title fixture\nlambda 0.71073\n", encoding="utf-8")
-    value, source = appmod.resolve_powder_wavelength(0.0, inflip_with_lambda, None, jana_m90_path=m90)
+    rejected_value, rejected_source = appmod.resolve_powder_wavelength(0.0, inflip_with_lambda, None, jana_m90_path=m90)
+    check("resolve_powder_wavelength: a foreign-stem .m90 is never honored",
+          abs(rejected_value - 0.71073) < 1e-9 and "m90" not in rejected_source.lower())
+    m90_sibling = tmp / "with_lambda.m90"
+    m90_sibling.write_text(SAMPLE_M90, encoding="utf-8")
+    value, source = appmod.resolve_powder_wavelength(0.0, inflip_with_lambda, None, jana_m90_path=m90_sibling)
     check("resolve_powder_wavelength: .m90 wins over the .inflip lambda line", abs(value - 1.54184) < 1e-9)
     check("resolve_powder_wavelength: source names the .m90 file", "m90" in source.lower())
 
-    manual_value, manual_source = appmod.resolve_powder_wavelength(2.0, inflip_with_lambda, None, jana_m90_path=m90)
-    check("resolve_powder_wavelength: manual entry still wins over .m90", manual_value == 2.0 and manual_source == "manual entry")
+    manual_value, manual_source = appmod.resolve_powder_wavelength(2.0, inflip_with_lambda, None, jana_m90_path=m90_sibling)
+    # 2.0.7+ transparency: conflicting lower-priority wavelengths are
+    # appended to the source string; the manual value still wins.
+    check("resolve_powder_wavelength: manual entry still wins over .m90",
+          manual_value == 2.0 and manual_source.startswith("manual entry"))
 
-    fallback_value, fallback_source = appmod.resolve_powder_wavelength(0.0, inflip_with_lambda, None, jana_m90_path=None)
+    inflip_no_m90 = tmp / "no_m90.inflip"
+    inflip_no_m90.write_text("title fixture\nlambda 0.71073\n", encoding="utf-8")
+    fallback_value, fallback_source = appmod.resolve_powder_wavelength(0.0, inflip_no_m90, None, jana_m90_path=None)
     check(
         "resolve_powder_wavelength: falls back to the .inflip lambda line when no .m90 is given",
         abs(fallback_value - 0.71073) < 1e-9,

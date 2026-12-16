@@ -71,28 +71,28 @@ def main() -> int:
         wizard._ensure_models_loaded = lambda: None
         wizard.model_cache["loaded"] = True
         wizard.model_catalog["provenance"] = "offline"
-        wizard.superflip_sharped_tile._on_click()
+        # 2.0.8: the Wizard opens directly on the Superflip + SharpED
+        # processing page; the workflow tiles no longer exist.
         app.processEvents()
-        check("Superflip + SharpED configuration does not construct Professional mode", not constructed)
+        check("processing page does not construct Professional mode", not constructed)
         wizard.primary_button.click()
         app.processEvents()
-        check("Map Feedback transition does not construct Professional mode", not constructed)
+        check("Run dispatch does not construct Professional mode", not constructed)
         wizard.dialog.reject()
         wizard.dialog.close()
 
-        for tile_name in ("original_superflip_tile", "autosolve_tile"):
+        for gone_tile in ("original_superflip_tile", "autosolve_tile",
+                          "professional_mode_tile", "superflip_sharped_tile"):
             wizard = js._JanaWorkflowWizard([], None)
             wizard.run()
-            wizard._ensure_workflow_requirements = lambda **_kwargs: True
-            getattr(wizard, tile_name)._on_click()
-            app.processEvents()
-            check(f"{tile_name}: direct dispatch does not construct Professional mode", not constructed)
+            check(f"{gone_tile}: removed from the simplified Wizard",
+                  not hasattr(wizard, gone_tile))
             wizard.dialog.close()
 
         wizard = js._JanaWorkflowWizard([], None)
         wizard.run()
-        wizard.professional_mode_tile._on_click()
-        check("Professional selection is explicit before the full GUI route is entered", wizard.result["action"] == "edit" and not constructed)
+        wizard.edit_button.click()
+        check("full-configuration selection is explicit before the full GUI route is entered", wizard.result["action"] == "edit" and not constructed)
         wizard.dialog.close()
     finally:
         appmod.IterativeSuperflipPipelineQtGUI.__init__ = original_init

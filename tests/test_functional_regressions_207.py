@@ -38,11 +38,9 @@ def test_feedback_step_is_always_discoverable(window,tmp_path,monkeypatch,cycles
     monkeypatch.setattr(QDialog,'exec',lambda self:QDialog.Rejected)
     wizard=js._JanaWorkflowWizard([],None)
     wizard._ensure_models_loaded=lambda **kwargs:None
-    wizard.run();wizard.dialog.show();wizard.superflip_sharped_tile._trigger();wizard.cycles.setValue(cycles)
+    wizard.run();wizard.dialog.show();wizard.cycles.setValue(cycles)
     for _ in range(10):QApplication.processEvents()
-    assert 'Map feedback' in wizard.primary_button.text()
-    wizard.primary_button.click()
-    assert wizard.stack.currentWidget() is wizard.page3
+    assert wizard.stack.currentWidget() is wizard.page2
     assert 'Run phasing'==wizard.primary_button.text()
     wizard.dialog.close()
 
@@ -162,7 +160,7 @@ def test_large_run_preflight_does_not_parse_on_gui_thread(tmp_path):
         validation_threads.append(threading.get_ident())
         return [], ''
     host = SimpleNamespace(worker=None, hkl_task_worker=None, inputs={}, get_config=lambda:cfg,
-        _validate_run_config=validate,
+        _validate_run_config=validate, _jana_handoff_in_progress=False,
         _start_hkl_background_task=lambda label, job, kind:queued.append((job,kind)))
     a.IterativeSuperflipPipelineQtGUI._start_run_checked(host)
     assert not validation_threads and len(queued) == 1

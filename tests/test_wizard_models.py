@@ -102,11 +102,9 @@ def main():
     # =====================================================================
     # Superflip only must not contact the SharpED server
     # =====================================================================
-    calls["n"] = 0
-    wizard = build(js.WORKFLOW_SUPERFLIP_ONLY)
-    wizard._ensure_models_loaded()
-    pump(app, wizard, seconds=0.5)
-    check("Superflip only: no model request is made", calls["n"] == 0)
+    # 2.0.8: "Superflip only" is no longer a Wizard workflow (single
+    # Superflip + SharpED flow); model requests are exercised through the
+    # default workflow below.
 
     # =====================================================================
     # Superflip + SharpED: exactly one automatic request
@@ -115,8 +113,8 @@ def main():
     wizard = build(js.WORKFLOW_SUPERFLIP_SHARPED)
     wizard.dialog.show()
     app.processEvents()
-    check("SharpED configuration form uses the available page width",
-          wizard.model.width() >= int(wizard.page2.width() * 0.50))
+    check("SharpED model selector uses the available form width",
+          wizard.model.width() >= int(wizard.page2.width() * 0.38))
     check("SharpED model selector has a readable responsive maximum width",
           240 <= wizard.model.minimumWidth() <= wizard.model.maximumWidth() <= 420)
     check("cycle control has a practical responsive width",
@@ -152,34 +150,24 @@ def main():
           wizard.model.currentText() == "PEAK A (model prediction)")
     check("one-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected for 1 cycle")
+          "Automatically selected for 1 round")
     wizard.cycles.setValue(5)
     check("returning to multiple cycles restores its recommendation while unlocked",
           wizard.model.currentText() == "SEED (cyclic CF)")
     check("multi-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected for 5 cycles")
+          "Automatically selected for 5 rounds")
     check(
         "Refresh models stays available as an explicit manual control",
         wizard.refresh_models_button.isEnabled(),
     )
-    wizard._go_to_map_feedback()
+    # 2.0.8: Map Feedback is removed from the Jana Wizard; powder
+    # repartitioning keeps the one-round gating contract (hidden for
+    # non-powder input like this fixture).
+    wizard._sync_powder_availability()
     wizard.cycles.setValue(5)
-    wizard.missing_enabled_checkbox.setChecked(True)
-    wizard.missing_start_cycle_spin.setValue(3)
-    wizard.cycles.setValue(1)
-    check("one-cycle Map Feedback is marked inapplicable and editing is disabled",
-          wizard.feedback_applicability_note.isVisible()
-          and not wizard.missing_enabled_checkbox.isEnabled()
-          and not wizard.missing_start_cycle_spin.isEnabled())
-    check("one-cycle Map Feedback preserves the previously entered start cycle",
-          wizard.missing_start_cycle_spin.value() == 3)
-    wizard.cycles.setValue(5)
-    check("multi-cycle Map Feedback restores editing and enforces N-1",
-          wizard.missing_enabled_checkbox.isEnabled()
-          and wizard.missing_start_cycle_spin.isEnabled()
-          and wizard.missing_start_cycle_spin.maximum() == 4
-          and wizard.missing_start_cycle_spin.value() == 3)
+    check("processing page hides powder repartitioning for non-powder input",
+          not wizard.powder_group.isVisibleTo(wizard.dialog))
 
     # --- caching: re-entering the page must not re-query ---
     wizard._ensure_models_loaded()

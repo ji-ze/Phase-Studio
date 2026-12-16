@@ -1,0 +1,86 @@
+{
+ "bundle": "BUNDLE_E2E_JANA_20261216.zip",
+ "created_utc": "2026-12-16T16:08:15.456685+00:00",
+ "product": "Phase Studio 2.0.8 (development/2.0.8-jana-wizard)",
+ "e2e_run": {
+  "data": "JanaExamples/Zn (real single-crystal data, fresh copy)",
+  "superflip": "C:\\Jana2020\\SUPERFLIP\\superflip.exe (real execution)",
+  "edma": "C:\\Jana2020\\SUPERFLIP\\EDMA.exe (real execution, 14 sites)",
+  "sharped": "DISABLED (no paid inference; map is a copy of the Superflip map)",
+  "final_status": "COMPLETE, 1 of 1 rounds, results=1"
+ },
+ "files": [
+  {
+   "name": "e2e_shots/01_wizard_dialog_processing_page.png",
+   "bytes": 82302,
+   "crc32": "C8A33B9C",
+   "sha256": "d3db84b14736b606e2e8a4adcbc8ca1661fec0cb6e8a2de0d78af3d67346ad13"
+  },
+  {
+   "name": "e2e_shots/02_execution_pending_superflip_running.png",
+   "bytes": 90181,
+   "crc32": "B1E1AFAD",
+   "sha256": "37f4a22700979de6fbffad119f303b866ef38e1168472603272346281480c4b2"
+  },
+  {
+   "name": "e2e_shots/03_execution_after_superflip_round.png",
+   "bytes": 98533,
+   "crc32": "26B6F6EA",
+   "sha256": "9089a1e269cf1e3c88f7ed7f34f8a396cdb460b0cb27ad12d6f49db61bdaa3fb"
+  },
+  {
+   "name": "e2e_shots/04b_jana_result_selector_sharped_fixture.png",
+   "bytes": 109416,
+   "crc32": "0637C9E6",
+   "sha256": "00994f7b181b2f6da98bae247da3ddb562d28a543a50305af8fcb861f46ad532"
+  },
+  {
+   "name": "e2e_shots/04_jana_result_selector_superflip_real.png",
+   "bytes": 109412,
+   "crc32": "4023A07C",
+   "sha256": "195435d952861db36daff5923c416339f79037a50333ebc71a032f9f679b556f"
+  },
+  {
+   "name": "e2e_shots/05_execution_completed_round_fixture.png",
+   "bytes": 94963,
+   "crc32": "C92E6E7A",
+   "sha256": "1bbab574ff26aa74d63d0801bdb0228aa5f7c9c7ca3daf904211bbb8d51c917e"
+  },
+  {
+   "name": "e2e_shots/06_execution_fullscreen_fixture.png",
+   "bytes": 62280,
+   "crc32": "D3F78D45",
+   "sha256": "1c0ce089d13104dd4f23f361b3733855d37dc86a9a18b13244fc5d26c0d3db09"
+  },
+  {
+   "name": "e2e_shots/07_standalone_result_selector_superflip_real.png",
+   "bytes": 119343,
+   "crc32": "B2077EAA",
+   "sha256": "4ccb3bc3c6ca74e74f0a8bdac7ec4939ff8abb833da996a5f0ab18a31473c135"
+  },
+  {
+   "name": "e2e_shots/07b_standalone_result_selector_sharped_fixture.png",
+   "bytes": 107188,
+   "crc32": "889F2AA3",
+   "sha256": "f643b5983361a6cdc1dd47a8c744ee2ccf0c1aeb166c578b3089d5651f411189"
+  },
+  {
+   "name": "e2e_shots/08_about_dialog.png",
+   "bytes": 41464,
+   "crc32": "0F794C78",
+   "sha256": "4acee1c7f9e7079a47a4ae724bb0a7b9a0c8b1b5ffb8af744951954d844544d6"
+  },
+  {
+   "name": "tests/test_208_single_viewer_and_version.py",
+   "bytes": 10158,
+   "crc32": "E0A36053",
+   "sha256": "508edb5183957f6afbdca3d72ce101a04fc2cac1dab5f4066b82fbfb17700b20"
+  },
+  {
+   "name": "tools/_e2e_capture.py",
+   "bytes": 12233,
+   "crc32": "2F76D130",
+   "sha256": "a00354b1aa5f0a441559c17833bbff6ddc6f572a564698a6012dd3fc7ddb5368"
+  }
+ ]
+}

@@ -54,11 +54,11 @@ def analyze_data_dialog(win, analysis):
     d_full = strict_full_resolution(analysis)
     powder = report.data_type.startswith('Powder')
     dialog = QDialog(win)
-    dialog.setWindowTitle('Analyze data')
+    dialog.setWindowTitle('Advanced Analysis')
     dialog.setWindowFlag(Qt.WindowMaximizeButtonHint,True)
     root = QVBoxLayout(dialog)
     integrity = 'Warnings' if any(severity=='WARNING' for severity,_ in report.warnings) else 'Parsed'
-    root.addWidget(win._diagnostic_header('ANALYZE DATA',
+    root.addWidget(win._diagnostic_header('ADVANCED ANALYSIS',
         f'{Path(analysis.hkl_path).name} · {report.data_type} · {analysis.spacegroup_hm}', integrity, compact=True))
     overlap = dict(report.overlap)
     metadata = QLabel('Wavelength: ' + (f'{overlap["wavelength"]:.8g} Å · {Path(overlap.get("wavelength_source", "input metadata")).name}'
@@ -117,10 +117,18 @@ def analyze_data_dialog(win, analysis):
         ('d98 · cumulative ≥98%', f'{analysis.d_full_98:.6g} Å' if analysis.d_full_98 else 'Not reached'),
         ('d_full · cumulative 100%', f'{d_full:.6g} Å' if d_full else 'Not reached'),
         ('Domain', 'Theoretical symmetry-allowed reciprocal sphere to input d_min; Friedel mates combined')], 1)
+    computed_cc_overview = report.statistic('cc_half')
+    if computed_cc_overview is not None:
+        computed_groups_overview = report.statistic('cc_half_reflection_groups')
+        cc_overview_text = f'{computed_cc_overview:.4f} — computed from {computed_groups_overview} repeated-observation reflection groups (alternating halves, covariance form)'
+    else:
+        cc_overview_text = next(
+            (c.reason for c in report.capabilities if c.name == 'merging_statistics'),
+            CC_UNAVAILABLE)
     group('Quality and coverage', [
         ('Measured uncertainty', 'Available' if report.available('significance') else 'Unavailable; FWHM and dummy fields are not measured σ'),
         ('Experimental completeness', 'Not established by indexed-domain coverage'),
-        ('CC1/2', 'Unavailable without unmerged observations or supplied half-dataset statistics'),
+        ('CC1/2', cc_overview_text),
         ('Diagnostics', f'{len(report.warnings)} categories; not a count of invalid records')], 2)
     if powder:
         group('Powder information', [('FWHM', number(report.statistic('median_auxiliary')) + ' · ' + report.fwhm_units),
@@ -177,7 +185,13 @@ def analyze_data_dialog(win, analysis):
         if limit:
             upper = str(limit['d_high']) if limit['d_high'] is not None else '∞'
             note(1,f'Mean I/σ(I) = {threshold}: {limit["d"]:.7g} Å; adjacent-shell bracket {limit["d_low"]} to {upper} Å (not a confidence interval).')
-    note(1,CC_UNAVAILABLE)
+    computed_cc = report.statistic('cc_half')
+    if computed_cc is not None:
+        computed_groups = report.statistic('cc_half_reflection_groups')
+        note(1, f'CC1/2 = {computed_cc:.4f} — computed from {computed_groups} repeated-observation reflection groups (alternating halves by record order, covariance form; Friedel mates combined). Assumes repeats are independent, consistently scaled measurements; duplicated identical records are excluded.')
+    else:
+        cc_reason = next((c.reason for c in report.capabilities if c.name == 'merging_statistics'), None)
+        note(1, cc_reason if cc_reason is not None else CC_UNAVAILABLE)
     external_status = note(6,'External half-dataset statistics may be imported with source, method and independence evidence. The application validates the interchange, not the truth of the producer’s provenance claim.')
     import_cc = QPushButton('Import external CC1/2 statistics')
     pages[6].addWidget(import_cc)

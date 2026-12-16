@@ -207,9 +207,11 @@ def main():
         return page.sizeHint().height()
 
     pages = [wizard.stack.widget(i) for i in range(wizard.stack.count())]
-    check("the Wizard stacks more than one page", len(pages) > 1)
+    # 2.0.8: the Wizard is single-page -- the stack holds exactly the one
+    # processing page; the old multi-page workflow is gone by design.
+    check("the Wizard stacks the single processing page", len(pages) == 1 and pages[0] is wizard.page2)
     heights = [page_height(page) for page in pages]
-    check("the Wizard pages genuinely differ in height", len(set(heights)) > 1)
+    check("the Wizard page reports a real height", heights[0] > 0)
 
     # The stack now reports the page on screen rather than the tallest page it
     # holds -- that correction is what stops short pages being padded out and
@@ -373,7 +375,9 @@ def main():
         ("Map feedback", "page3"),
     ):
         page = getattr(wizard, page_attr, None)
-        if page is None:
+        if page is None or wizard.stack.indexOf(page) < 0:
+            # 2.0.8: only the processing page is stacked; unstacked pages
+            # have no pinning contract.
             continue
         needed, viewport = page_fits(page)
         visible = scroll_area.verticalScrollBar().isVisible()
@@ -438,11 +442,16 @@ def main():
             check("spacing level %r is defined" % key, key in spacing)
         check(
             "every Wizard page uses the shared section gap",
+            # 2.0.8: the stacked processing page uses the shared gap; the
+            # unstacked compact input page deliberately uses section_gap-4.
             all(
                 getattr(wizard, name).layout().spacing() == spacing["section_gap"]
                 for name in ("page1", "page2", "page3")
                 if getattr(wizard, name, None) is not None
-            ),
+                and wizard.stack.indexOf(getattr(wizard, name)) >= 0
+            )
+            and (getattr(wizard, "page1", None) is None
+                 or wizard.page1.layout().spacing() >= spacing["section_gap"] - 4),
         )
 
     from PySide6.QtWidgets import QGroupBox

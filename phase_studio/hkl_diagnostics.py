@@ -306,6 +306,58 @@ def build_diagnostics(result, *, observation_kind='unknown', friedel_policy='mer
             if not math.isfinite(float(threshold)) or threshold<=0:
                 raise ValueError('Significance thresholds must be finite and positive.')
             stats[f'weak_fraction_below_{threshold:g}'] = float(np.mean(significance[np.isfinite(significance)]<threshold))
+    # 2.0.8 (Addendum 3.15.10 §7): CC1/2 from repeated observations of
+    # symmetry-equivalent reflections, split into alternating halves by
+    # record order (covariance form, Diederichs–Karplus 1997). Computed ONLY
+    # for verified non-powder input with genuine uncertainties, and NEVER
+    # when repeated records carry identical values -- those are duplicated
+    # merged records, not independent measurements, and would give an
+    # artificial CC1/2 of 1.
+    cc_half = None
+    cc_half_groups = None
+    cc_half_reason = 'CC1/2 requires verified column semantics, genuine uncertainties, and repeated independent observations of equivalent reflections.'
+    if uncertainty and verified and not powder:
+        ok = nonzero & finite & good_aux
+        orbit_records = {}
+        for idx in np.flatnonzero(ok):
+            orbit_records.setdefault(tuple(int(x) for x in asu[idx]), []).append(int(idx))
+        half1, half2 = [], []
+        genuine_groups = copy_groups = 0
+        for key, members in orbit_records.items():
+            if len(members) < 2:
+                continue
+            member_values = values[members]
+            if len(member_values) > 1 and np.allclose(member_values, member_values[0], rtol=1e-7, atol=1e-12):
+                copy_groups += 1
+                continue
+            genuine_groups += 1
+            half1.append(float(np.mean(member_values[0::2])))
+            half2.append(float(np.mean(member_values[1::2])))
+        if genuine_groups >= 2:
+            h1 = np.asarray(half1, dtype=float)
+            h2 = np.asarray(half2, dtype=float)
+            v1 = h1 - h1.mean()
+            v2 = h2 - h2.mean()
+            denominator = math.sqrt(float(np.dot(v1, v1)) * float(np.dot(v2, v2)))
+            if denominator > 0.0:
+                cc_half = float(np.dot(v1, v2) / denominator)
+                cc_half_groups = genuine_groups
+                cc_half_reason = (f'CC1/2 from {genuine_groups} reflections with repeated observations split '
+                    'into alternating halves by record order (covariance form); assumes repeats are '
+                    'independent, consistently scaled measurements.')
+            else:
+                cc_half_reason = 'CC1/2 undefined: zero variance in half-set means.'
+        elif copy_groups:
+            cc_half_reason = ('Repeated records have identical values — duplicated merged records, not '
+                'independent repeated observations; CC1/2 would be artificial.')
+    stats['cc_half'] = cc_half
+    stats['cc_half_reflection_groups'] = cc_half_groups
+    cc_half_method = None
+    if cc_half is not None:
+        cc_half_method = (f'CC1/2 = {cc_half:.4f}: correlation of half-set mean intensities across '
+            f'{cc_half_groups} repeated-observation reflection groups (Friedel mates combined by the '
+            'existing coverage convention). Repeated records with identical values are excluded as '
+            'duplicates, not measurements.')
     phase_status = ('Phases not supplied — expected for this input format' if not phase_column else
                     f'Phase fields: {counts["phase_finite"]} finite (0° is populated); provenance unverified, not evidence of experimentally solved phases.')
     if not verified:
@@ -355,7 +407,7 @@ def build_diagnostics(result, *, observation_kind='unknown', friedel_policy='mer
         Capability('column_semantics',verified,'Declared Jana dataformat or explicitly selected external column layout required; AUTO filename/default guesses are not measurement provenance.'),
         Capability('significance',uncertainty,'Finite positive genuine uncertainty column required; FWHM and dummy sigmas excluded.'),
         Capability('overlap',bool(overlap['available']),overlap['reason']),
-        Capability('merging_statistics',False,'CC1/2, R_int, R_merge, R_meas, R_pim and measurement multiplicity require verified unmerged, consistently scaled repeated observations; duplicate text HKL alone is insufficient.'),
+        Capability('merging_statistics',cc_half is not None,cc_half_reason if cc_half is None else f'CC1/2 = {cc_half:.4f} ({cc_half_groups} repeated-observation groups). R_int, R_merge, R_meas, R_pim and multiplicity remain uncomputed without verified scaling provenance.'),
         Capability('profile_statistics',False,'Rp, Rwp, Rexp and goodness of fit require observed/calculated profiles, weights and refinement degrees of freedom.'),
         Capability('anomalous_completeness',False,'Requires an explicit anomalous/Friedel policy and verified observation provenance; current coverage combines Friedel mates.'),
         Capability('wilson',False,'Requires suitable scaled intensities, composition and model assumptions; no physical B estimate from arbitrary values.'),
@@ -370,6 +422,8 @@ def build_diagnostics(result, *, observation_kind='unknown', friedel_policy='mer
     return Diagnostics(str(result.hkl_path),result.source_note,
         ('HKL list — inferred columns, measurement type unverified' if not verified else 'Powder peak list' if powder else 'Amplitude HKL list' if amplitude else 'Intensity HKL list'),mode,fwhm_units or 'input units',
         observation_kind,phase_status,label,capabilities,tuple(result.cell.parameters),result.spacegroup.xhm(),tuple(counts.items()),tuple(stats.items()),tuple(warnings),
+        (COVERAGE_DEFINITION,D98_DEFINITION,'Statistics use finite non-000 original per-record values. FWHM units: '+(fwhm_units or 'input units')+'.',
+         'Presence of duplicates does not prove unmerged observations. Current text input merging/scaling provenance is unknown.')+(cc_half_method,) if cc_half_method is not None else
         (COVERAGE_DEFINITION,D98_DEFINITION,'Statistics use finite non-000 original per-record values. FWHM units: '+(fwhm_units or 'input units')+'.',
          'Presence of duplicates does not prove unmerged observations. Current text input merging/scaling provenance is unknown.'),
         tuple(tuple(int(x) for x in row) for row in hkls[absent][:8]),tuple(conflicting[:8]),tuple(overlap.items()))
@@ -413,6 +467,50 @@ def shell_statistics(analysis, report=None):
             mean_significance=_finite_stat(significance[mask],np.mean),median_significance=_finite_stat(significance[mask],np.median),
             overlap_fraction=float(np.mean(affected[mask])) if overlap.get('available') and np.any(mask) else None))
     return tuple(tuple(row.items()) for row in rows)
+
+
+def resolution_at_mean_significance(analysis, threshold, report=None):
+    """2.0.8 (Addendum 3.15.10 §7): the highest-resolution boundary (d in Å)
+    up to which the shell-wise mean I/σ(I) stays strictly above `threshold`
+    for every shell from the low-resolution end to that boundary. Returns
+    (d, None) on success or (None, reason) when the metric is unavailable.
+    Powder FWHM and dummy sigmas are never treated as experimental
+    intensity uncertainties."""
+    from . import app as a
+    if analysis.data_mode == a.REFLECTION_DATA_MODE_AMPLITUDE_DUMMY_SIGMA:
+        return None, 'Dummy sigmas are not experimental intensity uncertainties.'
+    if a.reflection_mode_has_fwhm(analysis.data_mode):
+        return None, 'FWHM peak widths are not experimental intensity uncertainties.'
+    if report is not None and not report.available('significance'):
+        return None, next(c.reason for c in report.capabilities if c.name == 'significance')
+    raw = analysis.reflections_raw
+    significance = np.array([a.reflection_primary_signal_to_noise(r, analysis.data_mode) for r in raw], dtype=float)
+    if not np.any(np.isfinite(significance)):
+        return None, 'No finite I/σ(I) values — genuine uncertainty column absent.'
+    hkls = np.asarray([(r.h, r.k, r.l) for r in raw], dtype=np.int32)
+    stl = a.hkl_stl_array_from_metric(a.reciprocal_metric_tensor(analysis.cell), hkls)
+    bins = list(analysis.bins)
+    last_satisfied_hi = None
+    for item in bins:
+        mask = (stl > item['lo']) & (stl <= item['hi']) & np.any(hkls != 0, axis=1)
+        mean = _finite_stat(significance[mask], np.mean)
+        if mean is None:
+            # Empty or significance-free shell: no evidence either way.
+            continue
+        if mean > threshold:
+            last_satisfied_hi = float(item['hi'])
+            continue
+        # First populated shell at or below the threshold: the crossing is
+        # this shell's low-resolution boundary.
+        if last_satisfied_hi is None:
+            return None, f'mean I/σ(I) ≤ {threshold:g} from the lowest-resolution populated shell'
+        boundary = float(item['lo'])
+        if boundary > 0.0:
+            return 1.0 / (2.0 * boundary), None
+        return None, 'Invalid resolution boundary'
+    if last_satisfied_hi is not None:
+        return float(analysis.d_min), None
+    return None, f'mean I/σ(I) ≤ {threshold:g} from the lowest-resolution populated shell'
 
 
 def export_shell_csv(path, report):

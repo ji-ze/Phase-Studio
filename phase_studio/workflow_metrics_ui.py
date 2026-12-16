@@ -417,3 +417,7 @@ def update_metrics_plot(self) -> None:
                 raw=True,
                 raw_ylabel="Legacy operation-specific change (%) · input cycle",
             )
+        else:
+            # A hidden tab must not keep stale content: render it empty so
+            # no legend or series from a previous run survives.
+            self._render_metrics_tab(feedback_key, [], raw=True, raw_ylabel="")

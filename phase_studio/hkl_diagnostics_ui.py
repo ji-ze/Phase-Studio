@@ -96,7 +96,7 @@ def _top(win, dialog, result, report, completeness=False):
     subtitle = report.data_type
     if 'synthetic' in report.source_note.lower():
         subtitle += ' · SYNTHETIC CONTROLLED FIXTURE'
-    layout.addWidget(win._diagnostic_header('ANALYZE DATA' if completeness else 'VIEW DATA',subtitle,status,compact=True))
+    layout.addWidget(win._diagnostic_header('ADVANCED ANALYSIS' if completeness else 'VIEW DATA',subtitle,status,compact=True))
     top = QWidget()
     body = QVBoxLayout(top)
     body.setContentsMargins(0,0,0,0)
@@ -224,7 +224,7 @@ def _details(layout, dialog, report, result=None):
                 except ValueError as error:
                     dialog.hkl_resolution_summary = [('Resolution summary', 'N/A — '+str(error))]
                 else:
-                    dialog.hkl_resolution_summary = _resolution_summary(analyzed)
+                    dialog.hkl_resolution_summary = _resolution_summary(analyzed, report)
                     dialog.hkl_inspection_analysis = analyzed
             dialog.hkl_advanced = _detail_dialog(dialog, report)
             dialog.hkl_advanced.finished.connect(lambda _result: button.setChecked(False))
@@ -1358,16 +1358,33 @@ def overlap_bin_rows(analysis, report):
     return result
 
 
-def _resolution_summary(analysis):
+def _resolution_summary(analysis, report=None):
     from . import app as a
+    from .hkl_diagnostics import resolution_at_mean_significance
     rows = analysis.bins
     denominator = sum(row['theory'] for row in rows)
     numerator = sum(row['observed'] for row in rows)
     minimum = a.format_resolution_d(analysis.d_min).replace(' A',' Å')
-    return [('d_min', minimum),
-        ('d98', a.format_resolution_d(analysis.d_full_98).replace(' A',' Å') if analysis.d_full_98 is not None else 'N/A — '+D98_NOT_REACHED),
+    entries = [('d_min', minimum),
+        ('d_full (d98, cumulative ≥98%)', a.format_resolution_d(analysis.d_full_98).replace(' A',' Å') if analysis.d_full_98 is not None else 'N/A — '+D98_NOT_REACHED),
         ('Indexed HKL coverage' if a.reflection_mode_has_fwhm(analysis.data_mode) else 'HKL coverage', number(100*numerator/denominator)+'%' if denominator else 'N/A — no theoretical reflections'),
         ('Analyzed resolution range', 'd ≥ '+minimum)]
+    # 2.0.8 (Addendum 3.15.10 §7): resolution at mean I/σ(I) thresholds,
+    # with an explicit N/A reason whenever the metric cannot be computed.
+    for threshold in (2, 3):
+        boundary, reason = resolution_at_mean_significance(analysis, threshold, report)
+        entries.append((f'Resolution at mean I/σ(I) > {threshold:g}',
+            a.format_resolution_d(boundary).replace(' A',' Å') if boundary is not None
+            else 'N/A — '+(reason or 'unavailable')))
+    if report is not None:
+        cc_half = report.statistic('cc_half')
+        if cc_half is not None:
+            groups = report.statistic('cc_half_reflection_groups')
+            entries.append(('CC1/2', f'{cc_half:.4f} ({groups} repeated-observation groups)'))
+        else:
+            reason = next((c.reason for c in report.capabilities if c.name=='merging_statistics'), 'unavailable')
+            entries.append(('CC1/2', 'N/A — '+reason))
+    return entries
 
 
 def _overlap_metadata(report):
@@ -2023,7 +2040,7 @@ def completeness_dialog(win, analysis):
     splitter.setStretchFactor(0,4)
     splitter.setStretchFactor(1,1)
     layout.addWidget(splitter,1)
-    dialog.hkl_resolution_summary = _resolution_summary(analysis)
+    dialog.hkl_resolution_summary = _resolution_summary(analysis, report)
     dialog.hkl_plot_figures = figures
     dialog.hkl_plot_tabs = tabs
     dialog.summary_text = 'HKL COMPLETENESS\n'+report.summary()+f'\nd_min: {analysis.d_min}\nd98: {analysis.d_full_98}'

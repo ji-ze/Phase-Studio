@@ -85,20 +85,16 @@ def test_simple_wizard_ignores_stale_global_and_legacy_significance(wizard):
 
 @pytest.mark.parametrize('cycles',[1,2,5])
 def test_next_signal_advances_with_missing_credentials_and_preserves_state(wizard,cycles):
-    wizard.superflip_sharped_tile._trigger()
     wizard.cycles.setValue(cycles);wizard.api_token.clear()
     snapshot=(wizard.model.currentText(),wizard.reference_file.text(),wizard.model_file.text(),wizard.inflip_path)
-    assert 'Map feedback' in wizard.primary_button.text()
+    assert 'Run phasing'==wizard.primary_button.text()
     wizard.primary_button.click()
-    assert wizard.stack.currentWidget() is wizard.page3
-    assert 'MAP FEEDBACK' in wizard.context_title_label.text()
-    assert wizard.primary_button.text()=='Run phasing'
+    assert wizard.stack.currentWidget() is wizard.page2
+    assert 'Run phasing'==wizard.primary_button.text()
     assert snapshot==(wizard.model.currentText(),wizard.reference_file.text(),wizard.model_file.text(),wizard.inflip_path)
     assert wizard.cycles.value()==cycles
-    wizard.back_button.click()
-    assert wizard.stack.currentWidget() is wizard.page2
     wizard.primary_button.click()
-    assert wizard.stack.currentWidget() is wizard.page3
+    assert wizard.stack.currentWidget() is wizard.page2
 
 
 def test_invalid_then_corrected_input_recovers_real_buttons(wizard):

@@ -994,6 +994,21 @@ class AutosolveWindow(QMainWindow):
         self._displayed_elements: List[str] = []
         self.workflow_name = str(workflow_name or "SharpED Autosolve")
         self._ordinary_dual_workflow = self.workflow_name.casefold() == "superflip + sharped"
+        # 2.0.8 (Addendum 3.15.13): Jana-origin execution shows ONE
+        # full-width SharpED structure viewer. The Superflip
+        # "Charge-flipping solution" atomic-viewer panel -- with it the
+        # two-column viewer layout, the "Both viewers" camera label and the
+        # duplicate per-panel Fit/Fullscreen/threshold controls -- is
+        # removed from the execution window. Internal Superflip
+        # computation, XPLOR/EDMA artifacts and the source map handed to
+        # SharpED are untouched; the standalone main window keeps its full
+        # Reference/Superflip/SharpED comparison. Every AutosolveWindow
+        # launch is Jana-origin (both construction sites hand over a Jana
+        # .inflip), so the dual layout is disabled unconditionally. The
+        # per-panel camera/fit machinery stays on _ordinary_dual_workflow
+        # and degenerates correctly to the single SharpED axis, preserving
+        # the projected fit, viewport clipping and depth cue.
+        self._dual_panel_layout = False
         # This window is shared by the ordinary recommended workflow and the
         # separate experimental Autosolve workflow.  Keep their preparation
         # language instance-local so the experimental name cannot leak into
@@ -1001,7 +1016,10 @@ class AutosolveWindow(QMainWindow):
         self._preparing_text = (
             "Preparing workflow…" if self._ordinary_dual_workflow else PREPARING_TEXT
         )
-        self.setWindowTitle(f"Phase Studio {__version__} — {self.workflow_name}")
+        # User-facing window title carries the display version (no
+        # development suffix); full provenance stays in About/diagnostics.
+        from phase_studio.version import display_version
+        self.setWindowTitle(f"Phase Studio {display_version()} — {self.workflow_name}")
         self.setWindowIcon(create_phase_studio_app_icon(64))
         # The shared Result Selection dialog opened at Autosolve's end point
         # belongs to this visible window, not to the hidden backend.
@@ -1082,7 +1100,9 @@ class AutosolveWindow(QMainWindow):
         self.structure_canvas.setObjectName("autosolveStructureCanvas")
         # The canvas absorbs height reductions before scientific metadata,
         # the bounded log, progress, or the fixed action footer are clipped.
-        self.structure_canvas.setMinimumHeight(140 if self._ordinary_dual_workflow else 210)
+        # 140 px keeps the whole window inside a 720 p work area in both the
+        # legacy dual layout and the 2.0.8 single SharpED viewer.
+        self.structure_canvas.setMinimumHeight(140)
         self.structure_canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.structure_canvas.mpl_connect("resize_event", self._on_structure_resize)
         self.structure_canvas.setToolTip("")
@@ -1237,14 +1257,14 @@ class AutosolveWindow(QMainWindow):
         self.auto_rotate_button.toggled.connect(self._on_auto_rotate_toggled)
         self.fit_button = fit_button
         self.reset_button = reset_button
-        camera_label = QLabel("Both viewers" if self._ordinary_dual_workflow else "Camera")
+        camera_label = QLabel("Both viewers" if self._dual_panel_layout else "Camera")
         camera_label.setObjectName("progressSectionLabel")
         layout.addWidget(camera_label)
         layout.addWidget(fit_button)
         layout.addWidget(reset_button)
         layout.addWidget(self.auto_rotate_button)
         layout.addWidget(camera_settings_button(self))
-        if self._ordinary_dual_workflow:
+        if self._dual_panel_layout:
             fit_button.setToolTip("Fit both displayed structures. Use the panel Fit action to fit only one.")
             reset_button.setToolTip("Reset both viewers. Press R over the active viewer to reset only that view.")
             self.auto_rotate_button.setToolTip("Rotate both viewers while idle. Manual rotation stops automatic rotation.")
@@ -1462,8 +1482,8 @@ class AutosolveWindow(QMainWindow):
             previous_cycle=(lambda r=role: self._step_panel_cycle(r, -1)) if combo is not None else None,
             next_cycle=(lambda r=role: self._step_panel_cycle(r, 1)) if combo is not None else None,
             latest_cycle=(lambda c=combo: c.setCurrentIndex(0)) if combo is not None else None,
-            elev=panel_axis.elev if self._ordinary_dual_workflow and panel_axis is not None else self.structure_elev,
-            azim=panel_axis.azim if self._ordinary_dual_workflow and panel_axis is not None else self.structure_azim,
+            elev=panel_axis.elev if self._dual_panel_layout and panel_axis is not None else self.structure_elev,
+            azim=panel_axis.azim if self._dual_panel_layout and panel_axis is not None else self.structure_azim,
             roll=panel_axis.roll if panel_axis is not None else 0.,
             camera_limits=(panel_axis.get_xlim3d(),panel_axis.get_ylim3d(),panel_axis.get_zlim3d()) if panel_axis is not None else None,
             camera_zoom=getattr(panel_axis,'_phase_fit_zoom',None) if panel_axis is not None else None,
@@ -1650,7 +1670,16 @@ class AutosolveWindow(QMainWindow):
         self.formula_row.addWidget(self.reference_column, 1)
         self.review_columns: dict = {}
         self._panel_detached_viewers: dict = {}
-        for role in (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED):
+        # 2.0.8: single-viewer Jana execution builds only the SharpED
+        # (predicted) review column; the Superflip/observed column with its
+        # navigation, Fit/Fullscreen and EDMA-threshold controls is not
+        # created at all, so no duplicate or orphaned controls remain.
+        viewer_roles = (
+            (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED)
+            if self._dual_panel_layout
+            else (guided.ROLE_PREDICTED,)
+        )
+        for role in viewer_roles:
             column = QWidget()
             column.setObjectName(f"autosolveReviewColumn_{role}")
             layout = QVBoxLayout(column)
@@ -1762,8 +1791,8 @@ class AutosolveWindow(QMainWindow):
                 status=status, warning=warning,
             )
             self.formula_row.addWidget(column, 1)
-        self.formula_labels: List[QLabel] = [self.review_columns[r]["formula"] for r in (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED)]
-        self.edma_threshold_labels: List[QLabel] = [self.review_columns[r]["threshold"] for r in (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED)]
+        self.formula_labels: List[QLabel] = [self.review_columns[r]["formula"] for r in (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED) if r in self.review_columns]
+        self.edma_threshold_labels: List[QLabel] = [self.review_columns[r]["threshold"] for r in (guided.ROLE_OBSERVED, guided.ROLE_PREDICTED) if r in self.review_columns]
         return self.formula_row_widget
 
     def _build_correction_row(self) -> QWidget:
@@ -2111,7 +2140,7 @@ class AutosolveWindow(QMainWindow):
         text = prefix + name
         if self.status_secondary.text() != text:
             self.status_secondary.setText(text)
-        self.status_secondary.setToolTip('Right-click to copy the full input path.')
+        self.status_secondary.setToolTip(str(path))
         self.status_secondary.setVisible(True)
 
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
@@ -2565,10 +2594,10 @@ class AutosolveWindow(QMainWindow):
             operations = backend.active_workflow_operations()
             if run_status in {'RUNNING', 'COMPLETE', 'COMPLETED'} and backend.progress_bar.maximum() > 0:
                 backend._set_overall_progress_text(
-                    f'{max(0, backend.progress_bar.value())} of {backend.progress_bar.maximum()} cycles completed'
+                    f'{max(0, backend.progress_bar.value())} of {backend.progress_bar.maximum()} rounds completed'
                 )
             cycle_text = (
-                f"Cycle {progress_state.cycle_index} of {progress_state.cycle_total}"
+                f"Round {progress_state.cycle_index} of {progress_state.cycle_total}"
                 if progress_state is not None else self._preparing_text
             )
             cycle_stage_text = (f"{cycle_text} · {run_status.title() or 'Preparing'}"
@@ -2599,7 +2628,7 @@ class AutosolveWindow(QMainWindow):
                 backend.current_cycle_progress.setRange(0, 1)
                 backend.current_cycle_progress.setValue(0)
                 if run_status in {'COMPLETE','COMPLETED'} and progress_state is not None:
-                    cycle_stage_text=f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} cycles'
+                    cycle_stage_text=f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} rounds'
                     backend.current_cycle_detail.setText(cycle_stage_text)
                     backend.current_cycle_stage_counter.setText('Completed')
         self.status_headline.setText(f"{self.workflow_name} · {cycle_stage_text}")
@@ -3032,18 +3061,23 @@ class AutosolveWindow(QMainWindow):
         superflip_best = best_caption(guided.ROLE_OBSERVED, observed_panel)
         deblurred_best = best_caption(guided.ROLE_PREDICTED, predicted_panel)
         panels: List[Tuple[str, Sequence[AtomSite], str, str, Optional[Path], str, Optional[int]]] = []
-        if reference_atoms:
+        # 2.0.8: Jana-origin execution renders the SharpED structure viewer
+        # only -- no Reference and no Superflip "Charge-flipping solution"
+        # panel, and never a Superflip structure as a placeholder for the
+        # pending SharpED round.
+        if reference_atoms and self._dual_panel_layout:
             panels.append((
                 "Reference", reference_atoms, "Reference structure unavailable", "Input structure",
                 self._reference_path(), "reference", None,
             ))
-        panels.append((
-            observed_title, superflip_atoms,
-            (observed_waiting if self._ordinary_dual_workflow
-             else "Waiting for the first Charge-flipping solution result…"),
-            superflip_best, self._panel_path(observed_panel), guided.ROLE_OBSERVED,
-            observed_panel.cycle if observed_panel is not None else None,
-        ))
+        if self._dual_panel_layout:
+            panels.append((
+                observed_title, superflip_atoms,
+                (observed_waiting if self._ordinary_dual_workflow
+                 else "Waiting for the first Charge-flipping solution result…"),
+                superflip_best, self._panel_path(observed_panel), guided.ROLE_OBSERVED,
+                observed_panel.cycle if observed_panel is not None else None,
+            ))
         panels.append((
             predicted_title, deblurred_atoms,
             (("Generating Structure prediction…" if predicting else predicted_waiting)
@@ -3196,11 +3230,14 @@ class AutosolveWindow(QMainWindow):
         # (equal stretch, matching the equal-width subplot grid above).
         # Chemical formula of the structure actually shown -- updated after
         # every threshold change. Reference's slot stays blank.
-        self.reference_column.setVisible(bool(reference_atoms))
+        self.reference_column.setVisible(bool(reference_atoms) and self._dual_panel_layout)
         for role, atoms, panel in (
             (guided.ROLE_OBSERVED, superflip_atoms, observed_panel),
             (guided.ROLE_PREDICTED, deblurred_atoms, predicted_panel),
         ):
+            # 2.0.8: single-viewer execution builds no observed column.
+            if role not in self.review_columns:
+                continue
             column = self.review_columns[role]
             column["column"].setVisible(
                 self._ordinary_dual_workflow or role != guided.ROLE_PREDICTED

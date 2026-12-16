@@ -250,7 +250,7 @@ def main():
         table = dialog._views[dialog.active_source].table
         headers = [table.horizontalHeaderItem(i).text() for i in range(table.columnCount())]
         columns = result_selection_metric_columns(definition)
-        expected = ["★", "Cycle"] + [column[0] for column in columns]
+        expected = ["★", "Round"] + [column[0] for column in columns]
         check(f"{profile.value}: selector columns follow profile", headers == expected)
         check(f"{profile.value}: selector has no Source column", "Source" not in headers)
         check(
@@ -509,7 +509,7 @@ def main():
     check(
         "preview selection updates to the manually selected result",
         selector.preview_candidate_id == manual_candidate.candidate_id
-        and f"Cycle {manual_candidate.cycle}" in selector._metadata_label.text()
+        and f"Round {manual_candidate.cycle}" in selector._metadata_label.text()
         and not selector._preview_figure.texts,
     )
     recommendation_markers = [
@@ -731,8 +731,8 @@ def main():
     csv_lines = (report_dir / "metrics.csv").read_text(encoding="utf-8").splitlines()
     check("metrics CSV writes one row per cycle/source", len(csv_lines) == 3)
     check("metrics CSV contains all stable quality columns", all(column in csv_lines[0].split(",") for column in appmod.QUALITY_CSV_COLUMNS))
-    expected_csv_header = "cycle,source,validation_profile,map_path,structure_path,reference_f05,reference_precision,reference_recall,reference_tp,reference_fp,reference_rmsd,reference_phase_agreement,amplitude_rf,amplitude_cc,amplitude_scale,r_work,r_free,cc_work,cc_free,omit_map_correlation,triplet_c3,entropy_normalized,map_concentration,standardized_peakiness,negative_density_mass,n_measured_reflections,n_work_reflections,n_free_reflections,n_triplets,unavailable_reason,model_source,model_in,model_rmsd_A,superflip_map,superflip_edma_cif,superflip_rmsd_A,deblur_map,deblur_edma_cif,deblur_rmsd_A,superflip_saved_run,superflip_rvalue,superflip_peaks,superflip_symm,superflip_derived_sg,superflip_ref_match,superflip_fom,superflip_success_rate_percent,superflip_mean_cycles,recycle_map_correlation,omit_superflip_correlation,omit_superflip_rfree,omit_deblur_correlation,omit_deblur_rfree,superflip_recall,superflip_precision,superflip_heavy_atom_count,deblur_recall,deblur_precision,deblur_heavy_atom_count,powder_repartition_avg_change_percent,intensity_correction_avg_change_percent"
-    check("metrics CSV schema and column order match the pinned 1.0.9 contract",
+    expected_csv_header = "cycle,source,validation_profile,map_path,structure_path,reference_f05,reference_precision,reference_recall,reference_tp,reference_fp,reference_rmsd,reference_phase_agreement,amplitude_rf,amplitude_cc,amplitude_scale,r_work,r_free,cc_work,cc_free,omit_map_correlation,triplet_c3,entropy_normalized,map_concentration,standardized_peakiness,negative_density_mass,n_measured_reflections,n_work_reflections,n_free_reflections,n_triplets,unavailable_reason,model_source,model_in,model_rmsd_A,superflip_map,superflip_edma_cif,superflip_rmsd_A,deblur_map,deblur_edma_cif,deblur_rmsd_A,superflip_saved_run,superflip_rvalue,superflip_peaks,superflip_symm,superflip_derived_sg,superflip_ref_match,superflip_fom,superflip_success_rate_percent,superflip_mean_cycles,superflip_score_final,superflip_score_saved_run,superflip_fom_explicit,superflip_mean_cycles_uncapped,recycle_map_correlation,omit_superflip_correlation,omit_superflip_rfree,omit_deblur_correlation,omit_deblur_rfree,superflip_recall,superflip_precision,superflip_heavy_atom_count,deblur_recall,deblur_precision,deblur_heavy_atom_count,powder_repartition_avg_change_percent,intensity_correction_avg_change_percent"
+    check("metrics CSV schema and column order match the pinned 2.0.7 contract",
           csv_lines[0] == expected_csv_header)
     with (report_dir / "metrics.csv").open(encoding="utf-8", newline="") as csv_stream:
         csv_rows = list(csv.DictReader(csv_stream))
@@ -959,12 +959,18 @@ def main():
         preview.write_bytes(b"preview data must never be handed off")
         return inflip_path, executable, preview
 
+    accepted_views = {}
     def accept_candidate(predicate):
         """Switch to whichever source tab actually holds the matching
         candidate, then select it there -- mirroring how a user would
         operate the split dialog (switch tab, then pick a row) and
         confirming the final action uses whatever is active at click time."""
         def execute(dialog):
+            accepted_views.clear()
+            accepted_views.update({
+                source: [candidate.source for candidate in view.ordered]
+                for source, view in dialog._views.items()
+            })
             for source, view in dialog._views.items():
                 match = next((c for c in view.ordered if predicate(c)), None)
                 if match is None:
@@ -1076,22 +1082,28 @@ def main():
               and (stopped_inflip.parent / "job-deb.xplor").read_bytes() == Path(stopped_choice.map_path).read_bytes()
               and len(gui_handoff_calls) == 1)
 
-        # Manual override selects an existing non-recommended Superflip result.
+        # Manual override selects an existing NON-RECOMMENDED SharpED round.
+        # 2.0.8 (Addendum 3.15.12 P0.2): in Jana context the selector offers
+        # only SharpED-derived candidates -- the charge-flipping family can
+        # no longer be displayed, selected or handed off to Jana2020.
         override, override_results = build_window(appmod, launch_mode="full_configuration")
         gui_windows.append(override)
         override.results = override_results
         override_inflip, _override_exe, override_preview = configure_real_handoff(override, override_results)
         gui_handoff_calls.clear()
-        QDialog.exec = accept_candidate(lambda candidate: candidate.cycle == 1 and candidate.source == "superflip")
+        QDialog.exec = accept_candidate(lambda candidate: candidate.cycle == 1 and candidate.source == "deblurred")
         override.open_result_selector("jana")
         override_choice = override.result_recommendation.selected_candidate
-        override_target = override_inflip.parent / "job-phase-studio-superflip-cycle_001.xplor"
-        check("manual override: requested cycle 1 Superflip candidate replaces recommendation",
-              override_choice is not None and override_choice.cycle == 1 and override_choice.source == "superflip")
-        check("manual override: exact Superflip map and matching CIF stay paired",
-              override_target.read_bytes() == Path(override_results[0].superflip_map).read_bytes()
-              and Path(override_choice.structure_path) == Path(override_results[0].superflip_edma_cif))
-        override_model = override_inflip.parent / "job-phase-studio-phase-rietveld-cycle_001-0p50sigma.cif"
+        check("manual override: Jana selector exposes only SharpED-derived candidates",
+              set(accepted_views) == {"deblurred"}
+              and all(source == "deblurred" for sources in accepted_views.values() for source in sources))
+        override_target = override_inflip.parent / "job-deb.xplor"
+        check("manual override: requested cycle 1 SharpED candidate replaces recommendation",
+              override_choice is not None and override_choice.cycle == 1 and override_choice.source == "deblurred")
+        check("manual override: exact SharpED map and matching CIF stay paired",
+              override_target.read_bytes() == Path(override_results[0].deblur_map).read_bytes()
+              and Path(override_choice.structure_path) == Path(override_results[0].deblur_edma_cif))
+        override_model = override_inflip.parent / "job-phase-studio-model-prediction-cycle_001-0p50sigma.cif"
         check("manual override: exact non-recommended structure is retained as a sidecar",
               override_model.read_bytes() == Path(override_choice.structure_path).read_bytes()
               and appmod.file_sha256(override_model) == override_choice.structure_sha256)

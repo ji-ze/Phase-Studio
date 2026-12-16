@@ -136,6 +136,12 @@ class FeedbackTests(unittest.TestCase):
         import ast
         import subprocess
         baseline='b628eb9da8b66f9b91b34ab87a6d67eebf0da78c'
+        # The AST pin needs the historical PhaseStudio commits; skip when this
+        # checkout (e.g. the 2.0.8 development repository) lacks them.
+        probe=subprocess.run(['git','cat-file','-e',baseline],cwd=Path(self.a.__file__).parent.parent,
+            capture_output=True)
+        if probe.returncode!=0:
+            self.skipTest('historical baseline commits not present in this repository')
         old=ast.parse(subprocess.check_output(['git','show',baseline+':phase_studio/app.py']).decode('utf-8'))
         new=ast.parse(Path(self.a.__file__).read_text(encoding='utf-8'))
         find=lambda tree:next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='apply_map_feedback_to_reflections')
@@ -249,98 +255,75 @@ class FeedbackTests(unittest.TestCase):
         w.model_catalog['provenance'] = 'offline'
         w.model.addItems(models)
         w.model_policy_error = ''
-        w._go_to_map_feedback()
+        # 2.0.8: single-page Wizard; powder availability is synced directly.
+        w._sync_powder_availability()
+        w.stack.setCurrentWidget(w.page2)
         self.addCleanup(w.dialog.close)
         for _ in range(10): self.qtapp.processEvents()
         return w
 
     def test_feedback_noop_messages_keep_original_values(self):
-        w=self.wizard(powder=False)
-        w.intensity_enabled_checkbox.setChecked(True)
-        self.assertEqual(w.intensity_damping_spin.value(),0)
-        self.assertIn('Intensity correction configured but inactive',w.intensity_effective_note.text())
-        w.intensity_damping_spin.setValue(.3)
-        self.assertIn('positive damping',w.intensity_effective_note.text())
-        w.missing_enabled_checkbox.setChecked(True)
-        self.assertIn('No additions',w.missing_form.labelForField(w.missing_percent_spin).text())
-        w.missing_percent_spin.setValue(5)
-        self.assertNotIn('No additions',w.missing_form.labelForField(w.missing_percent_spin).text())
-        powder=self.wizard()
-        self.assertTrue(powder.intensity_enabled_checkbox.isEnabled())
-        self.assertIn('no σ filter',powder.intensity_enabled_checkbox.text())
+        # 2.0.8: Map Feedback mechanisms were removed from the Jana Wizard.
+        # The Jana execution configuration hard-disables them even when the
+        # saved settings still carry enabled=True from earlier versions.
+        w = self.wizard(powder=False)
+        w.settings.setValue('intensity_correction_enabled', True)
+        w.settings.setValue('missing_completion_enabled', True)
+        options = w._build_options('recycle')
+        self.assertFalse(options.enable_missing_completion)
+        self.assertFalse(options.enable_intensity_correction)
+        self.assertEqual(options.intensity_damping, 0.0)
+        self.assertEqual(options.missing_max_added_percent, 0.0)
+        self.assertEqual(options.missing_start_cycle, 1)
+        powder = self.wizard()
         powder.powder_enabled_checkbox.setChecked(True)
         powder.powder_mix_spin.setValue(0)
-        self.assertIn('No repartitioning',powder.powder_form.labelForField(powder.powder_mix_spin).text())
+        self.assertEqual(powder.powder_mix_spin.value(), 0)
+        self.assertTrue(powder.powder_mix_spin.isEnabled())
 
     def test_dynamic_warning_cycles_order_and_noop_states(self):
         w = self.wizard()
         before = w.inflip_path.read_bytes()
-        self.assertIn('Map Feedback disabled', w.map_feedback_warning_text.text())
-        self.assertNotIn('Scientific warning', w.map_feedback_warning_text.text())
-        self.assertNotIn('→', w.feedback_cycle_summary.text())
-        self.assertIn('degrees 2θ', w.page3_description.text())
-        self.assertIn('experimental', w.intensity_group.title())
-        w.intensity_enabled_checkbox.setChecked(True)
-        self.assertIn('no effect', w.map_feedback_warning_text.text())
-        w.intensity_damping_spin.setValue(.4)
-        self.assertIn('Scientific warning', w.map_feedback_warning_text.text())
-        self.assertIn('cycles 2–3', w.feedback_cycle_summary.text())
-        self.assertNotIn('powder repartitioning', w.feedback_cycle_summary.text())
-        w.powder_enabled_checkbox.setChecked(True)
-        self.assertIn('Configured but inactive: Powder repartitioning', w.map_feedback_warning_text.text())
-        w.powder_wavelength_spin.setValue(1.541866)
-        self.assertEqual(w.powder_wavelength_spin.value(), 1.541866)
-        self.assertIn('intensity correction → powder repartitioning → next cycle', w.feedback_cycle_summary.text())
-        w.powder_start_cycle_spin.setValue(2)
-        self.assertIn('Powder repartitioning may affect cycles 3', w.feedback_cycle_summary.text())
-        w.cycles.setValue(2)
-        self.assertEqual(w.powder_start_cycle_spin.value(), 2)
-        self.assertIn('subsequent cycle', w._check_page3_validity())
+        # Powder repartitioning requires more than one round.
         w.cycles.setValue(1)
-        self.assertIn('Map Feedback disabled', w.map_feedback_warning_text.text())
-        self.assertIn('no subsequent cycle', w.feedback_applicability_note.text())
+        self.assertIn('no subsequent round', w._powder_unavailable_reason() or '')
+        self.assertFalse(w.powder_enabled_checkbox.isEnabled())
+        self.assertFalse(w.powder_start_cycle_spin.isEnabled())
+        self.assertTrue(w.powder_availability_note.isVisibleTo(w.dialog))
         w.cycles.setValue(3)
+        self.assertTrue(w.powder_group.isVisibleTo(w.dialog))
+        self.assertTrue(w.powder_enabled_checkbox.isEnabled())
+        self.assertIn('round', w.powder_form.labelForField(w.powder_start_cycle_spin).text().lower())
+        w.powder_start_cycle_spin.setValue(2)
         self.assertEqual(w.powder_start_cycle_spin.value(), 2)
-        self.assertEqual(w.intensity_damping_spin.value(), .4)
+        w.cycles.setValue(2)
+        self.assertLessEqual(w.powder_start_cycle_spin.value(), w.cycles.value())
         self.assertEqual(w.inflip_path.read_bytes(), before)
         w.powder_enabled_checkbox.setChecked(False)
-        w.intensity_enabled_checkbox.setChecked(False)
-        self.assertFalse(w.intensity_note.isVisible())
         self.assertFalse(w.powder_note.isVisible())
 
     def test_powder_panels_independent_and_no_fake_sigma(self):
         w = self.wizard()
-        self.assertEqual(w._observed_filter_threshold(),0.0)
-        self.assertTrue(w.intensity_group.isVisible() and w.powder_group.isVisible())
+        self.assertEqual(w._observed_filter_threshold(), 0.0)
+        self.assertTrue(w.powder_group.isVisibleTo(w.dialog))
         self.assertFalse(w.feedback_has_uncertainty)
-        w.intensity_enabled_checkbox.setChecked(True)
-        self.assertFalse(w.powder_enabled_checkbox.isChecked())
-        self.assertTrue(w.intensity_parameters.isVisible())
-        self.assertFalse(w.intensity_sigma_spin.isEnabled())
-        w.powder_enabled_checkbox.setChecked(True)
-        self.assertTrue(w.intensity_enabled_checkbox.isChecked())
-        self.assertTrue(w.powder_parameters.isVisible())
-        w.intensity_enabled_checkbox.setChecked(False)
-        self.assertTrue(w.powder_enabled_checkbox.isChecked())
-        self.assertFalse(w.intensity_parameters.isVisible())
+        # FWHM is not measurement uncertainty: the intensity-significance
+        # filter must stay unavailable (no fabricated sigma).
+        w.settings.setValue('intensity_correction_enabled', True)
+        self.assertFalse(w._build_options('recycle').enable_intensity_correction)
 
     def test_single_crystal_keeps_completion_and_actual_uncertainty_gate(self):
         w = self.wizard(False)
-        self.assertTrue(w.missing_group.isVisible() and w.intensity_group.isVisible())
-        self.assertFalse(w.powder_group.isVisible())
+        self.assertFalse(w.powder_group.isVisibleTo(w.dialog))
+        reason = w._powder_unavailable_reason()
+        self.assertTrue(reason and ('Powder' in reason or 'powder' in reason))
         self.assertFalse(w.feedback_has_uncertainty)  # Native trailing numbers are not sigma.
-        self.assertFalse(w.intensity_sigma_spin.isEnabled())
-        external=self.root/'explicit-measured-F-sigma.hkl'
-        external.write_text('# h k l F sigma(F)\n1 0 0 12 .1\n',encoding='utf8')
-        w.input_reflections=self.a.read_hkl(external,4,5)
+        external = self.root / 'explicit-measured-F-sigma.hkl'
+        external.write_text('# h k l F sigma(F)\n1 0 0 12 .1\n', encoding='utf8')
+        w.input_reflections = self.a.read_hkl(external, 4, 5)
         w._detect_reflection_data_mode = lambda: self.a.REFLECTION_DATA_MODE_AMPLITUDE_MEASURED_SIGMA
-        w._sync_page3_for_data_type()
+        w._sync_powder_availability()
         self.assertTrue(w.feedback_has_uncertainty)
-        w.intensity_enabled_checkbox.setChecked(True)
-        self.assertTrue(w.intensity_sigma_spin.isEnabled())
-        self.assertEqual(w.intensity_form.labelForField(w.intensity_sigma_spin).text(),'I/σ(I) limit')
-        self.assertIn('first-order approximation',w.intensity_note.text())
-        self.assertIn('F/[2σ(F)]',w.intensity_sigma_spin.toolTip())
 
     def test_stale_legacy_reflection_mode_cannot_override_embedded_fwhm(self):
         path = self.input_file(powder=False)
@@ -364,39 +347,13 @@ class FeedbackTests(unittest.TestCase):
         with patch.object(QDialog, 'exec', return_value=QDialog.Rejected): w.run()
         w.input_reflections = loaded.reflections
         w.hkl_load_result = loaded
-        w._go_to_map_feedback()
         for _ in range(5): self.qtapp.processEvents()
-        w._sync_page3_for_data_type()
+        w._sync_powder_availability()
         self.assertEqual(w._detect_reflection_data_mode(), loaded.data_mode)
         self.assertEqual(w.reflection_type_value.text(), 'Powder / polycrystalline')
         self.assertEqual(w.reflection_format_value.text(), self.a.format_reflection_data_mode(loaded.data_mode))
-        self.assertIn('FWHM is not measurement uncertainty', w.page3_description.text())
         self.assertFalse(w.feedback_has_uncertainty)
-        self.assertFalse(w.intensity_sigma_spin.isEnabled())
-        self.assertFalse(w.missing_group.isVisible())
-        self.assertFalse(w.powder_group.isHidden())
-        w.model_cache['loaded'] = True
-        w.model_catalog['values'] = ('PEAK A (model prediction)',)
-        w.model.addItem('PEAK A (model prediction)')
-        w.model.setCurrentIndex(0)
-        w.model_policy_error = ''
-        w.intensity_enabled_checkbox.setChecked(True)
-        w.intensity_sigma_spin.setValue(7.0)
-        self.assertEqual(w.intensity_sigma_spin.value(), 7.0)
-        w.workflow_state['key'] = self.j.WORKFLOW_PHASE_RECYCLING
-        w.cycles.setValue(3)
-        w.powder_enabled_checkbox.setChecked(True)
-        options = w._build_options('recycle')
-        self.assertEqual(options.intensity_sigma_threshold, 0.0)
-        self.assertEqual(options.observed_filter_threshold, 0.0)
-        self.assertNotIn('FWHM', w._check_page3_validity() or '')
-        options = w._build_options('recycle')
-        self.assertEqual(options.observed_filter_threshold,0.0)
-        handoff=self.j.build_jana_handoff_import(path,options,self.a.parse_inflip_settings(path))
-        self.assertEqual(handoff.values['i_over_sigma_min'],'0.0')
-        self.assertTrue(any('no filtering' in message for message in handoff.limitations))
-        self.assertTrue(options.enable_powder_repartition)
-        w.dialog.close()
+        self.assertTrue(w.powder_group.isVisibleTo(w.dialog))
 
     def test_embedded_declared_layout_rejects_extra_inconsistent_columns(self):
         path = self.input_file(powder=False)
@@ -445,11 +402,10 @@ class FeedbackTests(unittest.TestCase):
         with patch.object(QDialog, 'exec', return_value=QDialog.Rejected): w.run()
         w.hkl_load_result = None
         w.input_reflections = []
-        w._sync_page3_for_data_type()
+        w._sync_powder_availability()
         self.assertEqual(w.reflection_type_value.text(), 'Not verified')
         self.assertFalse(w.feedback_has_uncertainty)
-        self.assertFalse(w.intensity_sigma_spin.isEnabled())
-        self.assertFalse(w.missing_group.isVisible())
+        self.assertFalse(w.powder_group.isVisibleTo(w.dialog))
         w.dialog.close()
 
     def test_full_configuration_uses_same_intensity_significance_unit(self):
@@ -476,34 +432,39 @@ class FeedbackTests(unittest.TestCase):
     def test_one_cycle_collapses_parameters_preserves_values_and_does_not_block(self):
         w = self.wizard()
         w.powder_enabled_checkbox.setChecked(True)
-        w.intensity_enabled_checkbox.setChecked(True)
-        w.intensity_damping_spin.setValue(.4)
+        w.powder_start_cycle_spin.setValue(2)
         w.cycles.setValue(1)
         w.model_policy_error = ''
-        self.assertFalse(w.intensity_parameters.isVisible() or w.powder_parameters.isVisible())
-        self.assertFalse(w.intensity_enabled_checkbox.isEnabled() or w.powder_enabled_checkbox.isEnabled())
-        self.assertIsNone(w._check_page3_validity())
+        self.assertFalse(w.powder_start_cycle_spin.isEnabled())
+        self.assertFalse(w.powder_enabled_checkbox.isEnabled())
+        self.assertIsNone(w._check_run_validity())
         w.cycles.setValue(3)
-        self.assertEqual(w.intensity_damping_spin.value(),.4)
-        self.assertEqual(w.intensity_start_cycle_spin.maximum(),2)
-        self.assertTrue(w.intensity_parameters.isVisible() and w.powder_parameters.isVisible())
+        self.assertTrue(w.powder_enabled_checkbox.isEnabled())
+        # The disable at one round never silently re-enables itself.
+        w.powder_enabled_checkbox.setChecked(True)
+        self.assertLessEqual(w.powder_start_cycle_spin.value(), w.cycles.value())
+        self.assertTrue(w.powder_start_cycle_spin.isEnabled())
 
     def test_invalid_wavelength_blocks_active_powder_only(self):
         w = self.wizard()
         w.powder_enabled_checkbox.setChecked(True)
-        self.assertIn('positive wavelength',w._check_page3_validity())
+        self.assertIn('positive wavelength',w._check_run_validity())
         w.powder_wavelength_spin.setValue(1.5406)
-        self.assertIsNone(w._check_page3_validity())
+        # 2.0.8 (Addendum 3.15.12 P0.3): a valid wavelength alone is not
+        # enough -- zero map-ratio mixing is a scientific no-op and blocks
+        # the run until the user raises it or disables repartitioning.
+        self.assertIn('Map-ratio mixing is 0',w._check_run_validity())
+        w.powder_mix_spin.setValue(0.5)
+        self.assertIsNone(w._check_run_validity())
         w.powder_wavelength_spin.setValue(0)
         w.powder_enabled_checkbox.setChecked(False)
-        self.assertIsNone(w._check_page3_validity())
+        self.assertIsNone(w._check_run_validity())
 
     def test_expanded_form_geometry_and_fixed_footer(self):
         from PySide6.QtWidgets import QLabel
         from PySide6.QtCore import QPoint
         w=self.wizard()
         w._adjust_dialog_size=lambda:None
-        w.intensity_enabled_checkbox.setChecked(True);w.intensity_damping_spin.setValue(.3)
         w.powder_enabled_checkbox.setChecked(True);w.powder_wavelength_spin.setValue(1.)
         for width,height in [(900,820),(740,580)]:
             w.dialog.resize(width,height)
@@ -513,7 +474,7 @@ class FeedbackTests(unittest.TestCase):
             self.assertFalse(w.scroll_area.isAncestorOf(w.footer))
             self.assertTrue(w.footer.isVisible())
             self.assertFalse(w.scroll_area.horizontalScrollBar().isVisible())
-            for group in [w.intensity_group,w.powder_group]:
+            for group in [w.powder_group]:
                 for label in group.findChildren(QLabel):
                     if not label.isVisible():continue
                     need=label.heightForWidth(label.width()) if label.wordWrap() else label.fontMetrics().height()
@@ -532,14 +493,14 @@ class FeedbackTests(unittest.TestCase):
             def configure(dialog):
                 w.workflow_state['key']=self.j.WORKFLOW_SUPERFLIP_SHARPED
                 w.cycles.setValue(cycles)
-                w.intensity_enabled_checkbox.setChecked(True)
                 w.powder_enabled_checkbox.setChecked(True)
-                w.intensity_sigma_spin.setValue(7)
-                w._sync_page3_for_data_type()
+                w._sync_powder_availability()
                 w.result['action']='phase_recycling'
                 return QDialog.Accepted
             with patch.object(QDialog,'exec',configure): options=w.run()
-            self.assertEqual(options.enable_intensity_correction,cycles>1)
+            # 2.0.8: Map Feedback mechanisms are always disabled for Jana runs.
+            self.assertFalse(options.enable_intensity_correction)
+            self.assertFalse(options.enable_missing_completion)
             self.assertEqual(options.enable_powder_repartition,cycles>1)
             self.assertEqual(options.intensity_sigma_threshold,0)
             w.dialog.close()
@@ -550,7 +511,10 @@ class FeedbackTests(unittest.TestCase):
         w.powder_enabled_checkbox.setChecked(True)
         w.powder_wavelength_spin.setValue(0)
         self.assertEqual(w._map_feedback_wavelength()[0],1.541866)
-        self.assertIsNone(w._check_page3_validity())
+        # 2.0.8 (Addendum 3.15.12 P0.3): positive mixing ratio required for
+        # the repartitioning to be scientifically effective.
+        w.powder_mix_spin.setValue(0.5)
+        self.assertIsNone(w._check_run_validity())
         from PySide6.QtWidgets import QDialog
         path=self.input_file()
         path.with_suffix('.m90').write_text('lambda 1.541866\nend\n',encoding='utf8')

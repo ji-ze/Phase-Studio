@@ -130,21 +130,25 @@ def main():
     # =========================================================================
     basic_help_page = page_widget("Basic", "Help")
     expected_basic_labels = {"Setup", "Input", "Workflow", "Output", "Map feedback", "Jana2020", "About"}
-    basic_nav_links = {
-        w.text() for w in basic_help_page.findChildren(QToolButton)
-        if w.objectName() == "helpNavLink" and w.text() in expected_basic_labels
-    }
-    check("Basic Help nav links match the expected, unabbreviated label set", basic_nav_links == expected_basic_labels)
+    # 2.0.8: the Help topic navigation is one accessible combo selector
+    # (helpTopicNavigation), not a wrapping row of link buttons.
+    from PySide6.QtWidgets import QComboBox
+    def topic_items(page):
+        for combo in page.findChildren(QComboBox):
+            if combo.accessibleName() == "Help topic":
+                return [combo.itemText(i) for i in range(1, combo.count())]
+        return []
+    basic_topics = set(topic_items(basic_help_page))
+    check("Basic Help nav links match the expected, unabbreviated label set", basic_topics == expected_basic_labels)
     for label in expected_basic_labels:
         check(f"Basic Help nav label '{label}' is not truncated/abbreviated", "..." not in label)
 
     advanced_help_page = page_widget("Advanced", "Help")
     expected_advanced_labels = {"Setup", "Superflip", "EDMA", "SharpED", "Keywords"}
-    advanced_nav_links = {
-        w.text() for w in advanced_help_page.findChildren(QToolButton)
-        if w.objectName() == "helpNavLink" and w.text() in expected_advanced_labels
-    }
-    check("Advanced Help nav links match the expected, unabbreviated label set", advanced_nav_links == expected_advanced_labels)
+    advanced_topics = set(topic_items(advanced_help_page))
+    check("Advanced Help nav links match the expected, unabbreviated label set", advanced_topics == expected_advanced_labels)
+    for label in expected_advanced_labels:
+        check(f"Advanced Help nav label '{label}' is not truncated/abbreviated", "..." not in label)
 
     # =========================================================================
     # Metrics tab bar: no corner widget competing with the tab bar, scroll

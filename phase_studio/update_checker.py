@@ -63,6 +63,24 @@ def release_from_json(data):
     return Release(version,validated_release_url(data.get('html_url'),data.get('tag_name'))) if version is not None else None
 
 
+def numeric_version(value):
+    """Numeric (major, minor, patch) of an installed version string.
+
+    Unlike parse_version, accepts prerelease/dev suffixes (e.g.
+    "2.0.8-development") by ignoring the suffix; returns None only when no
+    numeric triple is present.
+    """
+    if not isinstance(value, str):
+        return None
+    stable = parse_version(value)
+    if stable is not None:
+        return stable
+    match = re.fullmatch(
+        r'[vV]?((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))'
+        r'(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?', value, re.ASCII)
+    return tuple(map(int, match.group(1).split('.'))) if match else None
+
+
 def is_newer(release, installed=VERSION):
     current = parse_version(installed)
     if current is None and isinstance(installed, str):

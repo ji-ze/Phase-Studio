@@ -225,7 +225,8 @@ def main():
               for child in dialog.findChildren(appmod.QLabel)
           ))
     check("Result Selection uses a large full-width two-segment output selector",
-          dialog._superflip_btn.minimumHeight() >= 30
+          dialog._superflip_btn is not None and dialog._sharped_btn is not None
+          and dialog._superflip_btn.minimumHeight() >= 30
           and dialog._sharped_btn.minimumHeight() >= 30
           and dialog._superflip_btn.subtitle_label.text() == "Superflip phase solution"
           and dialog._sharped_btn.subtitle_label.text() == "SharpED-processed map")
@@ -273,9 +274,13 @@ def main():
     check("source switch uses the selected EDMA candidate composition",
           dialog._current_formula == "N1 O1")
     check("source switch updates the rendered-element legend", "N" in dialog._element_legend.text())
+    if os.environ.get("RSV_DEBUG"):
+        print("DEBUG metadata2 repr:", repr(dialog._metadata_label.text()))
+        print("DEBUG metadata2 full:", repr(getattr(dialog._metadata_label, "_full_text", None)))
+    metadata_text = getattr(dialog._metadata_label, "_full_text", "") or dialog._metadata_label.text()
     check("source switch metadata names cycle, model and EDMA ASU composition", all(
-        text in dialog._metadata_label.text() for text in (
-            "Cycle", "koala model progressive", "ASU:", "N₁ O₁",
+        text in metadata_text for text in (
+            "Round", "koala model progressive", "EDMA asymmetric-unit composition:", "N₁ O₁",
         )
     ))
     check("detected count appears once in EDMA status, not duplicated in metadata",

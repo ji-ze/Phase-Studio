@@ -31,7 +31,7 @@ def check():
     now=[1_800_000_000.]
     calls=[];thread_ids=[];opens=[]
     from phase_studio.version import VERSION
-    parts=tuple(map(int,VERSION.split('.')))
+    parts=tuple(map(int,VERSION.split('-')[0].split('.')))
     future=parts[:2]+(parts[2]+1,)
     future_label='.'.join(map(str,future))
     latest=[Release(future)]
@@ -74,7 +74,7 @@ def check():
         qt._phase_studio_updates=service
         assert ui.update_service() is service
         quiet_parent=QDialog();quiet_parent.show()
-        for version in ((2,0,3),(2,0,4),parts,(1,99,99)):
+        for version in ((2,0,3),(2,0,4),(parts[0],parts[1],parts[2]-1),(1,99,99)):
             key='-'.join(map(str,version))
             quiet=ui.UpdateService(qt,state=ui.UpdateState(QSettings(str(root/(key+'.ini')),QSettings.IniFormat),root/(key+'.lock')),
                 fetcher=lambda v=version:Release(v),clock=lambda:now[0],automatic_allowed=True)

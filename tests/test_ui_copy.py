@@ -106,18 +106,14 @@ def main():
     # =====================================================================
     wizard = build()
     app.processEvents()
-    page_texts = visible_texts(wizard.page1)
-    check("landing page names all four workflows",
-          all(text in " ".join(page_texts) for text in (
-              "Superflip only", "Superflip + SharpED", "SharpED Autosolve", "Professional mode",
-          )))
+    # 2.0.8: single-page Wizard; the workflow landing page is gone.
+    check("landing page is no longer part of the flow",
+          not wizard.page1.isVisibleTo(wizard.dialog))
     all_texts = " ".join(visible_texts(wizard.dialog))
-    # The requested Professional description now begins "Advanced control";
-    # the removed navigation entry itself must still remain absent.
-    check("no visible Advanced entry remains", "Advanced" not in [text.strip() for text in visible_texts(wizard.dialog)])
-    check("Professional mode is a complete secondary expert tile",
-          wizard.professional_mode_tile.title_label.text() == "Professional mode"
-          and wizard.professional_mode_tile.subtitle_label.text() == "Advanced control of Superflip, SharpED and EDMA")
+    check("full configuration entry survives as a compact footer button",
+          wizard.edit_button.text() == "Open full configuration…")
+    check("full configuration tooltip names the manual run",
+          "press Run manually" in wizard.edit_button.toolTip())
 
     # Handoff-map radios: tooltips describe what the choice really does.
     for radio in (wizard.sharped_map_radio, wizard.superflip_map_radio):
@@ -132,10 +128,7 @@ def main():
     # Recommended workflow routes directly from configuration to Map Feedback.
     # =====================================================================
     wizard = build()
-    wizard.superflip_sharped_tile._on_click()
-    wizard.primary_button.click()
-    app.processEvents()
-    check("configuration Next opens Map Feedback directly", wizard.stack.currentWidget() is wizard.page3)
+    check("processing page is the opening page", wizard.stack.currentWidget() is wizard.page2)
     check("no objective page or objective widgets remain", all(not hasattr(wizard, name) for name in (
         "page_autosolve", "autosolve_option_a_tile", "autosolve_option_b_tile", "autosolve_state",
     )))
@@ -145,9 +138,8 @@ def main():
     wizard.dialog.close()
 
     wizard = build()
-    wizard.autosolve_tile._on_click()
-    check("SharpED Autosolve starts without showing the objective page",
-          wizard.result["action"] == "autosolve" and wizard.stack.currentWidget() is wizard.page1)
+    check("SharpED Autosolve entry is removed from the Wizard",
+          not hasattr(wizard, "autosolve_tile") and "autosolve" not in wizard.result["action"])
     wizard.dialog.close()
 
     # =====================================================================
@@ -159,8 +151,8 @@ def main():
     block = block[:block.index("\ndef ", 1)]
     check("Autosolve launch log names the shared phase search and its exact SharpED model",
           "the shared phase search " in block and "(Superflip + SharpED '{PHASE_SEARCH_MODEL}')" in block)
-    check("Autosolve launch log describes the Model prediction and Review (no unattended handoff)",
-          "a Model prediction is generated from the best" in block and "Review opens" in block
+    check("Autosolve launch log describes the Structure prediction and Review (no unattended handoff)",
+          "a Structure prediction is generated from the best" in block and "Review opens" in block
           and "the result you choose to Jana2020" in block)
 
     failures = [name for name, ok in results_log if not ok]

@@ -93,12 +93,20 @@ def main():
     feedback_hover = win._metrics_hover_series.get("map_feedback_change", [])
     check(
         "Map Feedback change tab plots the cycle-level diagnostic, not a Superflip/SharpED pair",
-        len(feedback_hover) == 1 and feedback_hover[0][0] == "Map Feedback change (%)"
+        len(feedback_hover) == 1 and feedback_hover[0][0] == "Intensity correction · legacy mean (%)"
         and feedback_hover[0][2] == [-2.5],
     )
     win.inputs["map_feedback_intensity_enabled"].setChecked(False)
     win._sync_map_feedback_widgets()
-    check("Map Feedback change tab hides again once intensity correction is disabled", not win.metrics_tabs.isTabVisible(3))
+    # 2.0.8: the diagnostic tab is data-truth driven. It stays visible while
+    # the recorded results still carry feedback data (the run already used
+    # intensity correction), even though the next run will not.
+    check("Map Feedback change tab stays visible while recorded results carry feedback data",
+          win.metrics_tabs.isTabVisible(3))
+    plain = result(next(iter(PROFILE_DEFINITIONS)))
+    win.results = [plain]
+    win._update_plot()
+    check("Map Feedback change tab hides again once results carry no feedback data", not win.metrics_tabs.isTabVisible(3))
 
     win.results = []
     win._update_plot()

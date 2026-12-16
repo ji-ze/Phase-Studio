@@ -105,6 +105,7 @@ except Exception:
 
 try:
     from phase_studio.version import VERSION as __version__
+    from phase_studio.version import display_version
 except Exception:
     from version import VERSION as __version__
 
@@ -1137,7 +1138,10 @@ class CycleProgressState:
             "EDMA · Superflip map": "EDMA · Charge-flipping solution",
             "EDMA · SharpED map": "EDMA · Structure prediction",
         }.get(self.stage_name, self.stage_name)
-        parts = [f"Cycle {self.cycle_index} of {self.cycle_total}", stage_name]
+        # 2.0.8 (Addendum 3.15.12 P0.5): outer workflow steps are consistently
+        # "rounds" (one round = one Superflip → SharpED sequence); native
+        # Superflip "maxcycles"/"repeatmode" keep their own names.
+        parts = [f"Round {self.cycle_index} of {self.cycle_total}", stage_name]
         if self.detail:
             # Call sites pass lowercase detail phrases ("running", "preparing
             # upload", ...); capitalize just the leading letter here, in one
@@ -3885,7 +3889,7 @@ def format_validation_log_line(
         label = compact_labels.get(metric.key, metric.label)
         fields.append(f"{label} {'n/a' if value is None else f'{value:.3f}'}")
     family = "Charge-flipping solution" if str(source).casefold() == "superflip" else "Structure prediction"
-    return f"Validation · {family} · Cycle {int(cycle)} · " + " · ".join(fields)
+    return f"Validation · {family} · Round {int(cycle)} · " + " · ".join(fields)
 
 def candidate_missing_hkls_from_bounds(reflections: Sequence[Reflection], cell: gemmi.UnitCell, resolution_d_min: float) -> List[Tuple[int, int, int]]:
     if not reflections:
@@ -8840,7 +8844,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # Standalone default; _sync_window_title() (called once jana_wizard_context
         # exists, below, mirroring _sync_jana_action_button()) sets the
         # Jana2020-launched title instead when that context applies.
-        self.setWindowTitle(f"Phase Studio {__version__}")
+        self.setWindowTitle(f"Phase Studio {display_version()}")
         self.setWindowIcon(create_phase_studio_app_icon(64))
         self.resize(1420, 880)
         self._restored_window_geometry = False
@@ -9297,9 +9301,30 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.status_badge = QLabel("READY")
         self.status_badge.setObjectName("statusBadge")
         self.status_badge.setAlignment(Qt.AlignCenter)
-        right_layout.addWidget(create_phase_studio_context_banner(
+        run_overview_banner = create_phase_studio_context_banner(
             "RUN OVERVIEW", "Phasing progress and results", badge=self.status_badge
-        ))
+        )
+
+        # 2.0.8 (Addendum 3.15.12 P0.6): compact space-group provenance
+        # element integrated INTO the dark execution header itself (Jana
+        # Wizard runs only -- hidden for standalone launches). Shows the
+        # input/working group from the run's crystal metadata, the
+        # Superflip-proposed group ONLY if Superflip independently reports
+        # one, and the source round of the displayed result. The input group
+        # is never presented as newly determined by Superflip. There is no
+        # separate strip below the header.
+        self.spacegroup_status_label = QLabel("Space group — Input/working: not set")
+        self.spacegroup_status_label.setObjectName("dashboardSubtitle")
+        self.spacegroup_status_label.setWordWrap(False)
+        self.spacegroup_status_label.setToolTip(
+            "Space-group provenance for this run. 'Superflip proposed' is shown only when "
+            "Superflip independently reports a space group in its native output; this build "
+            "does not, so it reads 'Not determined'. Working symmetry and the symmetry handed "
+            "to Jana2020 are never changed here."
+        )
+        run_overview_banner.layout().addWidget(self.spacegroup_status_label)
+        self.spacegroup_status_label.setVisible(False)
+        right_layout.addWidget(run_overview_banner)
 
         # Basic / Input
         self._build_input_tab()
@@ -9348,13 +9373,13 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         basic_help_tab = self._add_settings_tab("Help")
         from phase_studio.ui_branding import create_help_topic_navigation
         basic_help_tab.addWidget(create_help_topic_navigation(
-            [('Setup', 'setup'), ('Input', 'input'), ('Workflow', 'workflow'), ('Output', 'output'), ('Map feedback', 'map_feedback'), ('Jana2020', 'jana_integration')],
+            [('Setup', 'setup'), ('Input', 'input'), ('Workflow', 'workflow'), ('Output', 'output'), ('Map feedback', 'map_feedback'), ('Jana2020', 'jana_integration'), ('About', 'about')],
             lambda anchor: self._open_help_section(anchor)))
         setup_help_layout = self._add_help_section(basic_help_tab, "setup", "Phase Studio guide", """
             <h3>1. Select the input</h3>
             <p>Phase Studio can use a Jana2020 <b>.inflip</b> file, a Jana2020 .inflip file with selected external overrides, or an external HKL file.</p>
             <p><b>Crystal metadata</b> independently selects the authoritative unit cell, space group and composition: Jana2020 .inflip, the selected reference structure, or validated manual input. External HKL data therefore do not require a CIF when complete manual metadata are supplied.</p>
-            <p>For external reflections, select the exact HKL column order first. Use <b>View data</b> to verify how columns were parsed and <b>Analyze data</b> to inspect completeness and data quality before reconstruction.</p>
+            <p>For external reflections, select the exact HKL column order first. Use <b>View data</b> to verify how columns were parsed and <b>Advanced Analysis</b> to inspect completeness and data quality before reconstruction.</p>
             <h3>2. Choose a reconstruction preset</h3>
             <p><b>Workflow preset</b> (Basic &rarr; Workflow) applies a bundle of starting values in one step; every value stays individually editable afterward. Use it as a starting point, then adjust parameters only when necessary.</p>
             <ul><li><b>Recommended</b> (default): a general-purpose baseline that matches the built-in defaults.</li>
@@ -9382,7 +9407,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             <p><b>Jana2020 .inflip file</b> is the Superflip input file used by the two Jana input modes.</p>
             <p><b>External HKL file</b> replaces only the fbegin/endf block in override mode, or is the required reflection source in external mode.</p>
             <p><b>HKL format</b> is the exact displayed column order. <b>Set from .inflip</b> imports Jana's dataformat. For example, <b>h k l · F · phase · σ(F)</b> means Miller indices, amplitude, phase in degrees, and amplitude uncertainty. FWHM formats contain peak width rather than measurement uncertainty, so validation and completeness show intensity and peak width separately; no uncertainty-based significance is inferred.</p>
-            <p><b>View data</b> parses the selected HKL or .inflip reflection block and shows which h, k, l, value, sigma and phase fields were read. <b>Analyze data</b> opens completeness and data-statistics plots (d<sub>min</sub>, resolution-dependent completeness, mean I/&sigma;(I)) for the selected data.</p>
+            <p><b>View data</b> parses the selected HKL or .inflip reflection block and shows which h, k, l, value, sigma and phase fields were read. <b>Advanced Analysis</b> opens completeness and data-statistics plots (d<sub>min</sub>, resolution-dependent completeness, mean I/&sigma;(I)) for the selected data.</p>
             <h3>Crystal metadata</h3>
             <p><b>Metadata source</b> is the authoritative source for unit cell, space group and composition: <b>Jana2020 .inflip</b>, the selected <b>Reference file</b>, or <b>Manual</b> entry. Phase Studio does not silently combine metadata from more than one source.</p>
             <p>When <b>Manual</b> is selected: <b>a, b, c</b> (&Aring;) and <b>alpha, beta, gamma</b> (&deg;) are the unit-cell parameters; <b>Number</b> (1-230) or <b>Symbol</b> identifies the space group; <b>Composition</b> uses Superflip syntax, for example <code>Ag196 S108 O40 B1000</code>.</p>
@@ -9723,7 +9748,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         secondary_buttons.setSpacing(8)
         self.run_btn = QPushButton("Run phasing")
         self.continue_btn = QPushButton("Continue run")
-        self.stop_btn = QPushButton("Stop after cycle")
+        self.stop_btn = QPushButton("Stop after round")
         self.stop_now_btn = QPushButton("Stop immediately")
         self.clear_btn = QPushButton("Clear results")
         # Result handoff is visible only in a Jana Wizard session.
@@ -10245,6 +10270,58 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         structure_layout.addWidget(self.structure_metadata_band)
         self.result_splitter.addWidget(structure_section)
 
+    def _jana_single_viewer_mode(self) -> bool:
+        """2.0.8 (Addendum 3.15.10 §3): True for any Wizard-launched window.
+        Standalone launches keep the full Structure Comparison layout."""
+        context = getattr(self, "jana_wizard_context", None)
+        return bool(getattr(context, "launched_from_jana_wizard", False))
+
+    def _apply_jana_comparison_mode(self) -> None:
+        """2.0.8 (Addendum 3.15.10 §3): Wizard-launched runs show a single
+        SharpED structure viewer. The Reference and Superflip panels -- and
+        their duplicate Fullscreen/navigation/threshold controls -- remain a
+        standalone-only feature; internal Superflip computations and
+        scientific artifacts are untouched. Call after the Wizard launch
+        sets jana_wizard_context.launched_from_jana_wizard."""
+        if not self._jana_single_viewer_mode():
+            return
+        for panel in ("reference", "superflip"):
+            column = self.classic_review_controls.get(panel, {}).get("column")
+            if column is not None:
+                column.setVisible(False)
+        for label in getattr(self, "structure_metadata_labels", [])[:2]:
+            label.setVisible(False)
+        sg_label = getattr(self, "spacegroup_status_label", None)
+        if sg_label is not None:
+            sg_label.setVisible(True)
+            self._update_spacegroup_status()
+
+    def _update_spacegroup_status(self) -> None:
+        """Refresh the compact dark-header space-group provenance element
+        (Jana Wizard runs only). The bundled Superflip build (09/21/20)
+        reports symmetry agreement factors but does NOT independently report
+        a proposed space group in its console output, so the proposed field
+        honestly reads 'Not determined' instead of echoing the input group.
+        Working symmetry and the symmetry handed to Jana2020 are never
+        changed here -- this element is display-only provenance."""
+        label = getattr(self, "spacegroup_status_label", None)
+        if label is None:
+            return
+        cfg = getattr(self, "last_run_config", None)
+        metadata = getattr(cfg, "crystal_metadata", None) if cfg is not None else None
+        input_group = ""
+        if metadata is not None and getattr(metadata, "spacegroup", None) is not None:
+            input_group = compact_spacegroup_symbol(metadata.spacegroup)
+        input_text = input_group or "Not determined"
+        candidates = self._classic_candidates("deblur")
+        source_round = f"Round {candidates[-1].cycle}" if candidates else "Not determined"
+        label.setText(
+            "Space group — Input/working: {inp} · Superflip proposed: Not determined"
+            " · Source round: {src}".format(
+                inp=html.escape(input_text), src=html.escape(source_round)
+            )
+        )
+
     @staticmethod
     def _classic_candidate_source(panel: str) -> str:
         return "superflip" if panel == "superflip" else "deblurred"
@@ -10326,7 +10403,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             if candidate.edma_sigma is not None else ""
         )
         controls["metadata"].setText(
-            f"<b>{'Superflip' if panel == 'superflip' else 'SharpED'} · Cycle {candidate.cycle}</b>{model}<br>"
+            f"<b>{'Superflip' if panel == 'superflip' else 'SharpED'} · Round {candidate.cycle}</b>{model}<br>"
             f"{html.escape(composition_label)}: {html.escape(composition or 'Unavailable')}<br>"
             f"{threshold}{detected:,} EDMA sites"
         )
@@ -10400,7 +10477,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
         title = {"reference": "Reference", "superflip": "Charge-flipping solution", "deblur": "Structure prediction"}[panel]
         source = {"reference": "Reference", "superflip": "Superflip", "deblur": "SharpED"}[panel]
-        cycle = f" · Cycle {candidate.cycle}" if candidate is not None else ""
+        cycle = f" · Round {candidate.cycle}" if candidate is not None else ""
         model = f" · {html.escape(candidate.sharped_model)}" if candidate is not None and candidate.sharped_model else ""
         metadata = (
             f"{source}{model}{cycle}<br><b>{html.escape(data.get('composition_label', 'Composition'))}:</b> "
@@ -10598,7 +10675,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             hkl_row.on_change = self._hkl_path_changed
         hkl_button_row = QHBoxLayout()
         self.test_hkl_btn = QPushButton("View data")
-        self.analyze_hkl_btn = QPushButton("Analyze data")
+        self.analyze_hkl_btn = QPushButton("Advanced Analysis")
         self.test_hkl_btn.setToolTip("Parse the selected HKL or Jana2020 .inflip reflection block and show which h, k, l, value, sigma and phase fields were read.")
         self.analyze_hkl_btn.setToolTip("Open completeness and data-statistics plots for the selected HKL data.")
         self.test_hkl_btn.clicked.connect(self.test_hkl_load_dialog)
@@ -11674,7 +11751,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             )
         if hasattr(self, "metrics_tabs") and "map_feedback_change" in self._metrics_tab_keys:
             feedback_index = self._metrics_tab_keys.index("map_feedback_change")
-            self.metrics_tabs.setTabVisible(feedback_index, self._check_value("map_feedback_intensity_enabled") or self._check_value("redistribute_overlaps") or any(r.powder_repartition_avg_change_percent is not None or r.intensity_correction_avg_change_percent is not None for r in self.results))
+            self.metrics_tabs.setTabVisible(feedback_index, self._check_value("map_feedback_intensity_enabled") or self._check_value("redistribute_overlaps") or any(getattr(r, "powder_repartition_avg_change_percent", None) is not None or getattr(r, "intensity_correction_avg_change_percent", None) is not None for r in self.results))
 
         self._update_feedback_availability()
 
@@ -12545,7 +12622,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         event_type: str = "",
         cycle: Optional[int] = None,
     ) -> bool:
-        work_dir = self.last_run_config.work_dir if self.last_run_config is not None else None
+        work_dir = getattr(self.last_run_config, "work_dir", None) if self.last_run_config is not None else None
         record = payload if isinstance(payload, ExecutionLogRecord) else classify_log_record(
             payload,
             level=level,
@@ -12668,7 +12745,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             if text in seen:
                 return
             seen.add(text)
-        work_dir = self.last_run_config.work_dir if self.last_run_config is not None else None
+        work_dir = getattr(self.last_run_config, "work_dir", None) if self.last_run_config is not None else None
         record=classify_log_record(
             message,
             level=level,
@@ -12713,16 +12790,16 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         """GUI-thread lifecycle state, including independent EDMA branches."""
         if str(getattr(self, "_run_status", "")).upper() not in {"RUNNING", "REVIEW"}:
             return []
-        labels = [f"{name} · Cycle {cycle} · {self._sharped_display_phases.get(cycle, 'Processing') if name == 'SharpED' else 'Running'}"
+        labels = [f"{name} · Round {cycle} · {self._sharped_display_phases.get(cycle, 'Processing') if name == 'SharpED' else 'Running'}"
                   for name, cycle, status in self._operation_states.values() if status == "running"]
         for update in self._structure_jobs.values():
             if update.status in {"queued", "running"}:
                 family = "Charge-flipping solution" if update.source == "superflip" else "Structure prediction"
-                labels.append(f"EDMA · {family} · Cycle {update.cycle} · "
+                labels.append(f"EDMA · {family} · Round {update.cycle} · "
                               f"{'Queued' if update.status == 'queued' else 'Running'}")
         for role, panel in self.autosolve_panels.items():
             if panel.busy:
-                labels.append(f"EDMA · {panel.title} · Cycle {panel.cycle} · Running")
+                labels.append(f"EDMA · {panel.title} · Round {panel.cycle} · Running")
         return list(dict.fromkeys(labels))
 
     def _new_structure_job(
@@ -12866,7 +12943,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             "EDMA · Superflip map": "EDMA · Charge-flipping solution",
             "EDMA · SharpED map": "EDMA · Structure prediction",
         }.get(state.stage_name, state.stage_name)
-        parts = [f"Cycle {state.cycle_index} of {state.cycle_total}", f"{stage_name} {outcome}"]
+        parts = [f"Round {state.cycle_index} of {state.cycle_total}", f"{stage_name} {outcome}"]
         self.current_cycle_detail.setText(" · ".join(parts))
 
     def _finish_cancelled_run(self) -> None:
@@ -13070,9 +13147,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         launch context (jana_wizard_context.launched_from_jana_wizard) --
         never inferred from whether a .inflip happens to be loaded. Keeps the wrapper launch context visible."""
         if self.jana_wizard_context.launched_from_jana_wizard:
-            self.setWindowTitle(f"Phase Studio {__version__} for Jana2020")
+            self.setWindowTitle(f"Phase Studio {display_version()} for Jana2020")
         else:
-            self.setWindowTitle(f"Phase Studio {__version__}")
+            self.setWindowTitle(f"Phase Studio {display_version()}")
 
     def _sync_jana_action_button(self) -> None:
         """Expose the shared result selector with context-specific wording."""
@@ -13703,7 +13780,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     self._set_overall_progress_value(0)
                     self._set_overall_progress_text("Running")
                     self.current_cycle_progress.setRange(0, 0)
-                    self.current_cycle_detail.setText(f"Cycle 1 of {total} · Preparing cycle")
+                    self.current_cycle_detail.setText(f"Round 1 of {total} · Preparing round")
                     self.current_cycle_stage_counter.setText("Preparing")
                     self._apply_superflip_repeat_state(None)
                 elif kind == "cycle_progress":
@@ -15243,8 +15320,25 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # kept only for pipeline uniformity. Candidates built from it are not
         # a real SharpED result, so cfg.run_sharped gates the tab on top of
         # (not instead of) candidate presence.
-        superflip_tab_available = bool(superflip_candidates)
+        # 2.0.8 (Addendum 3.15.12 P0.2): Jana2020 handoff is SharpED-only.
+        # The charge-flipping family must not be displayed, selected or
+        # passed in Jana context; with no completed SharpED result the
+        # selector reports that fact instead of falling back to Superflip.
+        superflip_tab_available = bool(superflip_candidates) and not is_jana
         sharped_tab_available = bool(sharped_candidates) and (cfg is None or cfg.run_sharped)
+        if is_jana and not sharped_tab_available:
+            self._show_error_report(build_error_report(
+                RuntimeError(
+                    "No completed SharpED-derived result is available for the Jana2020 handoff. "
+                    "Charge-flipping solutions cannot be passed to Jana2020 in this workflow; "
+                    "let the current Superflip + SharpED round finish (or enable SharpED processing) "
+                    "and reopen the result selection."
+                ),
+                subsystem="Jana2020",
+                operation="Jana2020 result selection",
+                severity="warning",
+            ))
+            return False
         initial_source = self._initial_result_source(cfg, superflip_tab_available, sharped_tab_available)
         if (requested_source == "superflip" and superflip_tab_available) or (
             requested_source == "deblurred" and sharped_tab_available
@@ -15759,14 +15853,34 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         if panel == "reference":
             return structure_composition_display(path)
         resolved = Path(path).resolve() if path is not None else None
+        candidate_composition = ""
         for candidate in self._result_candidates():
             if candidate.structure_path and Path(candidate.structure_path).resolve() == resolved:
-                return "EDMA asymmetric-unit composition", candidate.edma_asu_composition
-        source = "superflip" if panel == "superflip" else "deblurred"
-        live = self._live_structures.get(source)
-        if live is not None and live.structure_path is not None and live.structure_path.resolve() == resolved:
-            return "EDMA asymmetric-unit composition", live.edma_asu_composition
-        return "EDMA asymmetric-unit composition", ""
+                candidate_composition = candidate.edma_asu_composition
+                break
+        else:
+            source = "superflip" if panel == "superflip" else "deblurred"
+            live = self._live_structures.get(source)
+            if live is not None and live.structure_path is not None and live.structure_path.resolve() == resolved:
+                candidate_composition = live.edma_asu_composition
+        # 2.0.8 (Addendum 3.15.10 §6): EDMA element labels are composition
+        # assignments only when the run supplied an authoritative
+        # composition. Without one, they are density-ranked placeholders and
+        # must not be presented as confirmed chemistry -- detected
+        # independent sites are reported instead.
+        authoritative = ""
+        cfg = getattr(self, "last_run_config", None)
+        metadata = getattr(cfg, "crystal_metadata", None) if cfg is not None else None
+        if metadata is not None:
+            authoritative = str(getattr(metadata, "composition", "") or "").strip()
+        if candidate_composition and authoritative and authoritative.upper() != "C N O":
+            return "EDMA asymmetric-unit composition", candidate_composition
+        if candidate_composition:
+            from phase_studio.result_selection import composition_site_count
+            sites = composition_site_count(candidate_composition)
+            if sites:
+                return "Detected independent sites", f"{sites} independent sites (element types not assigned)"
+        return "EDMA asymmetric-unit composition", candidate_composition
 
     def _classic_structure_formula(self, panel: str, _atoms: Sequence[AtomSite]) -> str:
         """Compatibility helper for callers that need the structure CIF value."""
@@ -15897,6 +16011,19 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 "Waiting for SharpED result…" if waiting else "SharpED structure unavailable",
             ),
         ]
+        if self._jana_single_viewer_mode():
+            # 2.0.8 (Addendum 3.15.10 §3): single SharpED viewer in Jana
+            # Wizard runs. While a round is running, show an explicit
+            # pending state instead of presenting the previous round's
+            # structure as current; browsing an older completed cycle stays
+            # possible via the cycle combo (index > 0).
+            panels = [entry for entry in panels if entry[0] == "deblur"]
+            combo = self.classic_review_controls.get("deblur", {}).get("combo")
+            browsing = isinstance(combo, QComboBox) and combo.currentIndex() > 0
+            if waiting and not browsing and self._classic_candidates("deblur"):
+                panels = [
+                    ("deblur", "SharpED", [], "Pending — current SharpED round in progress…")
+                ]
         for panel, _title, atoms, _empty_text in panels:
             button = getattr(self, "structure_fullscreen_buttons", {}).get(panel)
             if button is not None:
@@ -15922,7 +16049,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.structure_rotation_hint.setVisible(has_interactive_structure)
         panel_metadata = []
         for idx, (panel, _title, atoms, empty_text) in enumerate(panels, start=1):
-            ax = self.structure_figure.add_subplot(1, 3, idx, projection="3d")
+            ax = self.structure_figure.add_subplot(1, len(panels), idx, projection="3d")
             self.structure_axes.append(ax)
             atom_metadata = self._plot_structure_atoms(ax, atoms, empty_text)
             if ax in self._structure_interactive_axes:
@@ -15941,19 +16068,27 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # vertical space, especially on shorter displays.
         self.structure_title_texts = []
         self.structure_metadata_texts = []
-        for label, metadata in zip(self.structure_metadata_labels, panel_metadata):
+        metadata_labels = self.structure_metadata_labels
+        if self._jana_single_viewer_mode():
+            # 2.0.8 §3: only the SharpED metadata label is visible in Jana
+            # mode; pair it with the single panel's metadata.
+            metadata_labels = metadata_labels[2:]
+        for label, metadata in zip(metadata_labels, panel_metadata):
             label.setText(metadata)
         self.structure_metadata_band.setVisible(any(panel_metadata))
         self.structure_separators = []
-        for x_position in (1.0 / 3.0, 2.0 / 3.0):
-            separator = Line2D(
-                [x_position, x_position], [0.08, 0.90],
-                transform=self.structure_figure.transFigure,
-                color="#cbd7ea", linewidth=0.45, alpha=0.62,
-            )
-            self.structure_figure.add_artist(separator)
-            self.structure_separators.append(separator)
+        if len(panels) > 1:
+            for x_position in (1.0 / 3.0, 2.0 / 3.0):
+                separator = Line2D(
+                    [x_position, x_position], [0.08, 0.90],
+                    transform=self.structure_figure.transFigure,
+                    color="#cbd7ea", linewidth=0.45, alpha=0.62,
+                )
+                self.structure_figure.add_artist(separator)
+                self.structure_separators.append(separator)
         self._layout_structure_figure()
+        if self._jana_single_viewer_mode():
+            self._update_spacegroup_status()
         if comparison_policy()!='independent' and self._structure_depth_artists:
             from phase_studio.autosolve_window import _bounding_sphere
             points=np.vstack([item.atom_coordinates for item in self._structure_depth_artists])

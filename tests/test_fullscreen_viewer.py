@@ -69,11 +69,11 @@ def main() -> int:
         return {
             "atoms": [atom], "coords": np.asarray([[0.0, 0.0, 0.0]]),
             "bonds": [], "cell_segments": [], "fit": (np.zeros(3), 1.0),
-            "title": "Phase Studio — Model prediction · Cycle 2",
-            "metadata": f"Model prediction · Cycle 2 · {mode['value']}",
+            "title": "Phase Studio — Model prediction · Round 2",
+            "metadata": f"Model prediction · Round 2 · {mode['value']}",
         }
     single = show_single_structure_viewer(
-        owner, "Phase Studio — Model prediction · Cycle 2", presentation,
+        owner, "Phase Studio — Model prediction · Round 2", presentation,
         color_for=lambda _element: "#333333",
         set_mode=lambda value: mode.__setitem__("value", value),
         adjust_threshold=lambda add: calls.append(add),

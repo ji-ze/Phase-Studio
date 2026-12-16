@@ -56,7 +56,14 @@ def main():
         check(f"{method}: source found", bool(body))
         check(f"{method}: never sets the overall bar indeterminate (progress_bar.setRange(0, 0))",
               "progress_bar.setRange(0, 0)" not in body)
-        check(f"{method}: sets a determinate cycle range", "self.progress_bar.setRange(0, max(1, int(" in body)
+        # 2.0.8: start_run delegates the checked implementation to
+        # _start_run_checked; the determinate cycle range lives there.
+        combined = body
+        if method == "start_run":
+            inner = method_source("IterativeSuperflipPipelineQtGUI", "_start_run_checked")
+            if inner:
+                combined = body + inner
+        check(f"{method}: sets a determinate cycle range", "self.progress_bar.setRange(0, max(1, int(" in combined)
 
     win, _results = build_window(appmod, launch_mode="autosolve", cycles=1)
     bar = win.progress_bar
