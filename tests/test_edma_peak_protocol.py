@@ -45,9 +45,11 @@ def test_real_export_boundary_preserves_peak_protocol(tmp_path, monkeypatch):
     assert "_atom_site_U_iso_or_equiv" not in cif.read_text()
     atoms = application.parse_cif_atoms(cif)
     assert len(atoms) == 2 and all(atom.uiso_angstrom2 is None for atom in atoms)
-    # The higher peak density receives oxygen under the existing composition
-    # authority, even though its x_coc is lower than the carbon site's x_coc.
-    assert next(atom.element for atom in atoms if np.allclose(atom.frac, (.1, .2, .3))) == "O"
+    # The CIF mirrors EDMA's m40 typing (the model Jana2020 receives): the
+    # dense maximum is C1 per the m40 rows, not the composition-rank O the
+    # pre-parity path invented.
+    assert next(atom.element for atom in atoms if np.allclose(atom.frac, (.1, .2, .3))) == "C"
+    assert next(atom.label for atom in atoms if np.allclose(atom.frac, (.1, .2, .3))) == "C1"
     assert sorted(tuple(atom.frac) for atom in atoms) == [(0.1, 0.2, 0.3), (0.4, 0.5, 0.6)]
     lines = cif.with_suffix(".pdb").read_text().splitlines()
     assert all(line[60:66] == "      " for line in lines if line.startswith("HETATM"))

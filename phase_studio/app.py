@@ -7279,6 +7279,111 @@ def symmetry_merge_peaks(frac: np.ndarray, density: np.ndarray, ref_ctx: Referen
             selected_orbits.append(orbit)
     return np.asarray(selected, dtype=np.float64), np.asarray(selected_d, dtype=np.float64)
 
+
+def parse_edma_jana_m40_sites(path: Path) -> List[AtomSite]:
+    """Parse EDMA's ``m40forjana`` peak interchange into model sites.
+
+    Row layout (EDMA WriteAtom): ``label ityp iad SOF x y z`` followed by a
+    continuation line with peak density and integrated charge.  Columns are
+    fixed width and a negative coordinate can absorb the separating space
+    (``0.599661-0.001919``), which is restored before tokenizing, so both the
+    padded EDMA layout and compact fixture layouts parse identically.  The
+    element comes from the label prefix; ``SOF`` is the site-multiplicity/
+    Nsym normalization documented on :func:`jana_model_composition`.  A
+    truncated or inconsistent file raises ``RuntimeError`` so callers fall
+    back instead of publishing a partial model as valid.
+    """
+    path = Path(path)
+    lines = path.read_text(encoding=text_encoding(), errors="replace").splitlines()
+    if not lines:
+        raise RuntimeError(f"m40 is empty: {path}")
+    try:
+        site_count = int(lines[0].split()[0])
+    except (IndexError, ValueError):
+        raise RuntimeError(f"m40 header is not readable: {path}") from None
+    if site_count <= 0:
+        raise RuntimeError(f"m40 declares no sites: {path}")
+    number = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?")
+    atoms: List[AtomSite] = []
+    parsed = 0
+    index = 1
+    while index < len(lines) and parsed < site_count:
+        raw = lines[index]
+        stripped = raw.strip()
+        if not (stripped and stripped[0].isalpha()):
+            index += 1
+            continue
+        tokens = re.sub(r"(?<=\d)-(?=\d)", " -", stripped).split()
+        if len(tokens) < 7:
+            raise RuntimeError(f"m40 site row is not readable: {stripped!r}")
+        label = tokens[0]
+        try:
+            sof = float(tokens[3])
+            x, y, z = float(tokens[4]), float(tokens[5]), float(tokens[6])
+        except (ValueError, IndexError):
+            raise RuntimeError(f"m40 site coordinates are not readable: {stripped!r}") from None
+        element_text = re.match(r"[A-Za-z]+", label)
+        element = clean_element_symbol(element_text.group(0)) if element_text else ""
+        if element_atomic_number(element) <= 0:
+            raise RuntimeError(f"m40 site label does not name an element: {label!r}")
+        density = 0.0
+        next_line = lines[index + 1] if index + 1 < len(lines) else ""
+        next_stripped = next_line.strip()
+        continuation = number.findall(next_line)
+        if not (next_stripped and next_stripped[0].isalpha()) and len(continuation) >= 2:
+            density = float(continuation[0])
+            index += 2
+        else:
+            index += 1
+        atoms.append(AtomSite(
+            label=label, element=element,
+            frac=np.asarray((x, y, z), dtype=np.float64),
+            density=density,
+            # Peak density is not an atomic displacement parameter.
+            uiso_angstrom2=None,
+            occupancy=sof,
+        ))
+        parsed += 1
+    if parsed != site_count:
+        raise RuntimeError(f"m40 declares {site_count} sites but only {parsed} are readable: {path}")
+    return atoms
+
+
+def edma_site_selection(
+    coo_frac: np.ndarray, coo_dens: np.ndarray,
+    m40_path: Optional[Path], ref_ctx: "ReferenceContext",
+    merge_distance_a: float, log: Callable[[str], None],
+) -> Tuple[List[AtomSite], str]:
+    """Select the CIF asymmetric-unit sites for an EDMA run.
+
+    Jana runs (an m40 was requested and produced): the CIF preview, the
+    composition caption, the viewer model and the next-round seeds must
+    describe the same model Jana2020 receives, so the sites are read from
+    EDMA's composition-constrained ``m40forjana`` selection itself -- same
+    sites, labels and elements, including split maxima EDMA typed, excluding
+    maxima EDMA refused to type.  Without a usable m40 (standalone runs) the
+    documented behaviour is unchanged: symmetry-merged .coo maxima with
+    elements assigned from the reference composition.
+    """
+    if m40_path is not None and Path(m40_path).is_file():
+        try:
+            atoms = parse_edma_jana_m40_sites(Path(m40_path))
+            log(f"  [EDMA] CIF mirrors the Jana m40 model: {len(atoms)} typed sites from {Path(m40_path).name}")
+            return atoms, "jana_m40_parity"
+        except (RuntimeError, OSError) as exc:
+            log(f"  [EDMA] m40 not usable for the CIF preview ({exc}); falling back to symmetry-merged maxima")
+    frac, dens = symmetry_merge_peaks(coo_frac, coo_dens, ref_ctx, merge_distance_a)
+    elements = assign_elements_by_reference_composition(dens, ref_ctx.atoms, ref_ctx.composition)
+    atoms = [
+        AtomSite(
+            label=f"{elements[i]}{i+1}", element=elements[i], frac=frac[i], density=float(dens[i]),
+            # Peak density is not an atomic displacement parameter.
+            uiso_angstrom2=None,
+        )
+        for i in range(len(frac))
+    ]
+    return atoms, "symmetry_merged_peaks"
+
 def run_edma_on_xplor(
     xplor_map: Path,
     out_dir: Path,
@@ -7370,8 +7475,8 @@ def run_edma_on_xplor(
             env=sanitized_native_env(),
             timeout=NATIVE_TOOL_TIMEOUT_SECONDS,
         )
+    m40_path = out_dir / f"{outbase}.m40"
     if write_m40:
-        m40_path = out_dir / f"{outbase}.m40"
         if m40_path.is_file() and m40_path.stat().st_size > 0:
             # m40forjana=yes is a peak-search interchange, not an ADP model.
             # EDMA WriteAtom writes rho and integrated charge here. Preserve
@@ -7404,16 +7509,9 @@ def run_edma_on_xplor(
             bound_edma_uiso=True,
         )
         return cif
-    frac, dens = symmetry_merge_peaks(frac, dens, ref_ctx, merge_distance_a)
-    elements = assign_elements_by_reference_composition(dens, ref_ctx.atoms, ref_ctx.composition)
-    atoms = [
-        AtomSite(
-            label=f"{elements[i]}{i+1}", element=elements[i], frac=frac[i], density=float(dens[i]),
-            # Peak density is not an atomic displacement parameter.
-            uiso_angstrom2=None,
-        )
-        for i in range(len(frac))
-    ]
+    atoms, cif_selection = edma_site_selection(
+        frac, dens, m40_path if write_m40 else None, ref_ctx, merge_distance_a, log,
+    )
     # Preserve coordinates for next-cycle CIF seeds. EDMA maxima provide no
     # physical ADP: both source and exported CIF intentionally omit Uiso.
     raw_cif = cif.with_name(cif.stem + "_scientific_raw.cif")
@@ -7431,6 +7529,7 @@ def run_edma_on_xplor(
         "threshold_sigma": float(plimit_sigma), "raw_edma_sites": raw_edma_sites,
         "cif_sites": len(atoms), "independent_asu_sites": independent_sites,
         "jana_m40_sites": jana_sites, "jana_selection": "numberofatoms composition",
+        "cif_selection": cif_selection,
         "displacement_parameter": "unavailable",
         "jana_continuation_fields": ["peak_density", "integrated_charge"],
         "adp_lower_clamped": 0, "adp_upper_clamped": 0,
@@ -8263,7 +8362,7 @@ INPUT_TOOLTIPS = {
     "composition_override": "Optional Superflip composition string. Leave blank to derive composition from the reference CIF formula or atom list.",
     "plimit_superflip": "Peak threshold as a multiplier of the XPLOR map sigma. Phase Studio converts it to EDMA's absolute 'plimit <value>'.",
     "plimit_deblur": "Peak threshold as a multiplier of the XPLOR map sigma. Phase Studio converts it to EDMA's absolute 'plimit <value>'.",
-    "merge_distance": "Distance tolerance in Angstrom for reducing EDMA maxima to one representative per full space-group orbit before writing the CIF asymmetric unit.",
+    "merge_distance": "Distance tolerance in Angstrom for reducing EDMA maxima to one representative per full space-group orbit before writing the CIF asymmetric unit. Jana runs write the CIF from EDMA's own m40 site selection instead (the exact model handed to Jana2020), so this tolerance then applies only to standalone result views and reference-site matching.",
     "edma_maxima": "EDMA maxima keyword. 'all' lists all density maxima above plimit; use more restrictive EDMA syntax only when you want to limit peak picking.",
     "edma_fullcell": "EDMA fullcell keyword. 'no' writes symmetry-independent maxima when the supplied space-group symmetry is correct; 'yes' lists the full unit cell.",
     "edma_numberofatoms": "EDMA numberofatoms keyword for structure export. 'composition' asks EDMA to export atom counts consistent with the chemical composition.",
