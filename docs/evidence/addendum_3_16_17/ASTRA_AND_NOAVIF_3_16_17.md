@@ -50,6 +50,30 @@ These findings align with and extend the user's own §7/§8 punch list;
 they are folded into the remaining-work queue in
 `docs/evidence/PROJECT_B_CURRENT_CHECKPOINT.json`.
 
+## §7 Run Overview — first fixes (Astra top findings 1 & 3)
+
+Applied in `phase_studio/autosolve_window.py` (verified visually on
+regenerated b1/b2 screenshots + 3 passed tests + 59/59 focused checks):
+
+1. **Contradictory completed state (Astra #1)** — three coordinated fixes:
+   - terminal runs never repaint the preparing text over a finished
+     workflow (`terminal` guard on the preparing-detail branch);
+   - the completed branch heals a stale detail row even when no cycle
+     progress state exists ("Workflow complete" / "Completed");
+   - "N of M rounds completed" reports the full configured total on
+     COMPLETE, never a stale bar value.
+   Verified on b2: banner "Workflow complete", "1 of 1 rounds completed",
+   no "Validating input…" anywhere, all indicators agree.
+2. **Round-total mismatch (Astra #3)** — while running, the "of N rounds"
+   total now derives from the same authoritative `cycle_total` the banner
+   uses, so "Round 1 of 5" and "0 of 5 rounds completed" can never disagree.
+   Verified on b1.
+
+Still open in §7 (next batch): the clipped step-label strip in the pending
+state (layout height), consolidating the two Fit controls + duplicated
+Camera labels into one viewer toolbar, "+/− atoms" explanation, viewer
+metadata "SharpED · Cycle 1" → Round terminology.
+
 ## No-AVIF experimental distribution (user instruction #3)
 
 - **AVIF need: NONE in user-facing paths.** The only image-export filters

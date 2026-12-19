@@ -171,11 +171,12 @@
    "Astra konsultace (uznano uzivatelem): hermes -z one-shot na gpt-6-astra pres openai-codex OAuth; 9 realnych screenshotu; 18 kB kriticka zprava v docs/evidence/addendum_3_16_17/ASTRA_UI_CONSULTATION.md; verdikt: wizard-after vyrazne lepsi ale ne dokoncily; top-10 seznam sloucen do zadnich_ukolu",
    "M40 14/16 rozreseno: 14 byla chyba meho ad-hoc počitadla (>=7 tokenu); C7/C9 maji zapornou souradnici slepenou bez mezery (6 tokenu); soubor ma 16 atomu x 2 radky = 32; oficialni parser hlasi 16 spravne; doplneno do EDMA_COMPOSITION_BUDGET_FORENSICS_3_16_17.md",
    "AVIF neni v UI nikde nabizen (jen PNG/PDF/SVG filtry); no-AVIF experimental onefile: sha f11c6a47..., 78290557 B (74.664 MiB), -4330679 B vs full build; startup 1.5 s, RAM 142 MB, verze/build-id OK, TOC bez _avif, PNG/PDF/SVG exporty OK; env-gated PHASE_STUDIO_NO_AVIF=1 v superflip.spec (default beze zmeny)",
-   "ui_focus_checks 59/59 + gui_polish_acceptance passed=True (83 artefaktu: about, chybove dialogy, result selection dense, account stavy) — vse po §6 zmenach"
+   "ui_focus_checks 59/59 + gui_polish_acceptance passed=True (83 artefaktu: about, chybove dialogy, result selection dense, account stavy) — vse po §6 zmenach",
+   "§7 prvni opravy (Astra #1 + #3): autosolve_window.py — terminalni stavy nepremalovavaji preparing text; COMPLETE leci stale detail (Workflow complete/Completed); N of M rounds hlasi plny total pri COMPLETE a autoritativni cycle_total pri behu; vizualne overeno b1 (0 of 5) + b2 (1 of 1, zadny Validating input); 3 passed + 59/59"
   ],
   "zadni_ukoly": [
    "P0 §4 dokonceni: fujita-B18 soubory od uzivatele (inflip, run adresar s log.txt, Jana projekt) — prvni misto ztraty na realnych datech",
-   "§7 Run Overview rework — Astra top1: protichudne stavy (Complete vs 0 of 1 rounds vs Validating input), Round vs Cycle terminologie, clipped strip v pending, jeden Fit toolbar, kamery mimo viewer, +/− atoms help",
+   "§7 zbytek: orezany pruh step-labels v pending (layout vyska), jeden Fit toolbar + duplicitni Camera popisky mimo viewer, +/− atoms help, viewer metadata \"SharpED · Cycle 1\" -> Round terminologie",
    "§8 Result Selection rework — Astra top2/5: dominantni Pass to Jana2020, Selected vs Recommended oddelene, charge-flipping vs Structure prediction souradnice, 70 CIF sites vs 1 atomic site vysvetleni, 1 atomic sites gramatika",
    "§9 About: separator kolem Authors, build string sekundarne; chybove dialogy: sirsi primary button, Open Superflip log, souhrn zalozen na skutecne pricine",
    "Powder: wavelength zprava 3x -> 1 akcni inline zprava; readiness story (Refreshing models + Not connected + Run)",

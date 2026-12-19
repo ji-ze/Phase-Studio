@@ -2606,6 +2606,7 @@ class AutosolveWindow(QMainWindow):
         # cycle number is shown at all (never an internal zero-based count).
         progress_state = getattr(backend, "_cycle_progress_state", None)
         waiting = stage in guided.REVIEW_STAGES
+        run_status = str(getattr(backend, "_run_status", "")).upper()
         if progress_state is None:
             cycle_stage_text = self._preparing_text
             # Only before the first cycle event: Review states own the
@@ -2614,12 +2615,16 @@ class AutosolveWindow(QMainWindow):
                 "Validating input and preparing Superflip files…"
                 if self._ordinary_dual_workflow else self._preparing_text
             )
-            if not waiting and stage != guided.STAGE_PREDICTING and backend.current_cycle_detail.text() != preparing_detail:
+            # A terminal run owns the detail row ("Workflow complete" and
+            # friends): never repaint the preparing text over a finished,
+            # stopped or failed workflow (3.16.17 §7, Astra top finding).
+            terminal = run_status in {"COMPLETE", "COMPLETED", "STOPPED", "CANCELLED", "ERROR"}
+            if (not terminal and not waiting and stage != guided.STAGE_PREDICTING
+                    and backend.current_cycle_detail.text() != preparing_detail):
                 backend.current_cycle_detail.setText(preparing_detail)
                 backend.current_cycle_stage_counter.setText("")
         else:
             cycle_stage_text = progress_state.display_text()
-        run_status = str(getattr(backend, "_run_status", "")).upper()
         running = run_status == "RUNNING"
         if stage == guided.STAGE_PREDICTING:
             cycle_stage_text = "Generating predicted structure…"
@@ -2644,8 +2649,19 @@ class AutosolveWindow(QMainWindow):
         if self._ordinary_dual_workflow:
             operations = backend.active_workflow_operations()
             if run_status in {'RUNNING', 'COMPLETE', 'COMPLETED'} and backend.progress_bar.maximum() > 0:
+                # A terminal run finished every configured round: report the
+                # full total, never a stale bar value (the completion event
+                # may not have advanced it) — otherwise the "Complete" banner
+                # and "0 of 1 rounds completed" contradict each other (§7).
+                # While running, the authoritative round total is the cycle
+                # progress state (the same source the banner uses), so the
+                # "Round 1 of 5" headline and the "of N rounds" line can
+                # never disagree (§7, Astra finding 3).
+                total_rounds = (progress_state.cycle_total if progress_state is not None
+                               else backend.progress_bar.maximum())
+                completed = (total_rounds if run_status != 'RUNNING' else backend.progress_bar.value())
                 backend._set_overall_progress_text(
-                    f'{max(0, backend.progress_bar.value())} of {backend.progress_bar.maximum()} rounds completed'
+                    f'{max(0, completed)} of {max(1, total_rounds)} rounds completed'
                 )
             cycle_text = (
                 f"Round {progress_state.cycle_index} of {progress_state.cycle_total}"
@@ -2678,8 +2694,14 @@ class AutosolveWindow(QMainWindow):
                 backend.superflip_repeat_group.setVisible(False)
                 backend.current_cycle_progress.setRange(0, 1)
                 backend.current_cycle_progress.setValue(0)
-                if run_status in {'COMPLETE','COMPLETED'} and progress_state is not None:
-                    cycle_stage_text=f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} rounds'
+                if run_status in {'COMPLETE', 'COMPLETED'}:
+                    # Heal any stale preparing text the wrapper painted
+                    # before the terminal status arrived (§7, Astra top
+                    # finding): a completed run always owns the detail row.
+                    cycle_stage_text = (
+                        f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} rounds'
+                        if progress_state is not None else 'Workflow complete'
+                    )
                     backend.current_cycle_detail.setText(cycle_stage_text)
                     backend.current_cycle_stage_counter.setText('Completed')
         self.status_headline.setText(f"{self.workflow_name} · {cycle_stage_text}")
