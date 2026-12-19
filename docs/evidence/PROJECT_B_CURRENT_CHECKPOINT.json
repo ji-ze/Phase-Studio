@@ -157,5 +157,29 @@
   "astra_konzultace": "BLOKOVANO OpenAI backendem: auth OK, sit OK, pozadavky visi >4.5h bez odpovedi; watcher ohranicen 4h dobehl 16:45 (ASTRA_WATCHER.log); vystup 0 B",
   "naplanovano": "nic dalsiho nez auto; nasazeni do C:/Jana2020/SharpED jen na vyzadani uzivatele"
  },
- "edma_native_proof_vysledek": "52 typed sites (Br19 Zn23 I3 N3 C4) z bare setu 'I Br Zn N C'; CIF 52 situ (drive 1); m40 header 1->52 (normalize_edma_m40_header); vse nativnim EDMA binarem v run_0005; dokaz build/addendum_3_16_15/edma_native_proof/"
+ "edma_native_proof_vysledek": "52 typed sites (Br19 Zn23 I3 N3 C4) z bare setu 'I Br Zn N C'; CIF 52 situ (drive 1); m40 header 1->52 (normalize_edma_m40_header); vse nativnim EDMA binarem v run_0005; dokaz build/addendum_3_16_15/edma_native_proof/",
+ "addendum_3_16_17": {
+  "commit": "c2cdf9c",
+  "datum": "2026-12-19 (večer)",
+  "dokonceno": [
+   "EDMA kompozice forenzní audit (4 varianty na reálné mapě 1549066/branch_B přes produkční run_edma_on_xplor): I1+numberofatoms composition = přesná reprodukce jednoatomového symptomu; pod-rozpočet zahodí celé prvky; H ignorováno; m40 header != počet řádků potvrzen; threshold 0.50 sigma není příčina (106 maxim) -> docs/evidence/EDMA_COMPOSITION_BUDGET_FORENSICS_3_16_17.md",
+   "Wizard §6: clamp zastaralé persistované geometrie na výšku obsahu; WIZARD_PREFERRED_HEIGHT 720->540; breadcrumb odstraněn; průhledné popisky v processing panelu (bílé obdélníky pryč); krátké texty; powder insert přímo pod Processing Configuration; before/after screenshoty v docs/evidence/addendum_3_16_17/",
+   "ONEFILE §11 vysvětleno: ranní cron build vyloučil PIL.AvifImagePlugin (porušuje test_packaging_optimization.py:39), 3.16.15 přestavby codec vrátily; skutečný růst +14.5 kB (0.018%); qtgl experiment 68.8 MB = -16.7% páka",
+   "Ověřeno: test_final_wizard_release 3 passed (DPI 1.0/1.25/1.5), test_jana_completion 197 checks passed",
+   "§5 audit kódu: metriky kol per-cycle z vlastní mapy; +/- atoms = EDMA-only re-run na stejné mapě (rozpočet kompozice nadřazen prahu)",
+   "§10 Astra: nedostupná (codex CLI neinstalován, žádný standalone OAuth), pokračováno autonomně"
+  ],
+  "zadni_ukoly": [
+   "P0 §4 dokončení: vyžádat fujita-B18 soubory od uživatele (inflip, run adresář s log.txt + *_edma.inp/m40/cif, Jana projekt po importu) a určit první místo ztráty na reálných datech",
+   "P1 §7 Run Overview rework (viewer dominance, odstranění duplicit, Round terminology, stavy)",
+   "P1 §8 Result Selection rework (dvě vyvážené části, Fit, Map Feedback skrytí, Pass to Jana2020)",
+   "P1 §9 About dialog + error dialogs + klasifikace chyb",
+   "§12 plná akceptace na EXE (screenshoty z distribuovaného EXE, DPI matice, rollback test)",
+   "§13 finální ONEFILE build po stabilizaci + plná regresní sada"
+  ],
+  "blokace": [
+   "Fujita-B18 soubory nejsou na stroji (C:/ i E:/ prohledány) — bez nich nelze určit skutečnou kompozici do EDMA v reálném případě ani identitu buildu (log.txt s Wrapper SHA chybí)",
+   "Podezřelý build: produkční a09728a3 (sha256 a09728a376...) — jeho starý kód FABRIKOVAL count=1 per element pro bare seznamy (I1 = symptom), ale potvrzení vyžaduje run log"
+  ]
+ }
 }
