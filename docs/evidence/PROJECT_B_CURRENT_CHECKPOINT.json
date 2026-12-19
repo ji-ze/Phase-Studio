@@ -1,6 +1,6 @@
 {
  "schema": "project-b-checkpoint-v1",
- "last_verified_at": "2026-12-19T14:05:00+01:00",
+ "last_verified_at": "2026-12-19T17:55:00+01:00",
  "stale": false,
  "stage": "A",
  "release_ready": false,
@@ -140,16 +140,22 @@
   "Release ani trvale nasazeni nebyly provedeny."
  ],
  "novy_onefile_3_16_15": {
-  "cesta": "C:/Users/GolemDev/PhaseStudio-builds/PhaseStudio-onefile-2.0.8-20261219-1336-181237a/Phase_studio.exe",
-  "sha256": "fe2a89926f4bd68970a414bbe9615b55ea70211695abee93e9b563e5f8531c17",
-  "size_bytes": 82620989,
-  "commit": "181237a",
+  "cesta": "C:/Users/GolemDev/PhaseStudio-builds/PhaseStudio-onefile-2.0.8-20261219-1742-ad1e229/Phase_studio.exe",
+  "sha256": "b1fc88fbb23fe8f6d2544c3032f5fe4c03a6c17f4fb110fe1e6da26064d3150e",
+  "size_bytes": 82621236,
+  "commit": "ad1e229",
   "verze": "2.0.8-development",
-  "build_id": "Build 181237a · 2026-12-19 12:35 UTC · combined-safe-onefile · dirty · sha256-fe2a89926f4b",
-  "poznamka_dirty": "untracked auditorske soubory v adresari repo (zdroj trackovany je cisty v 181237a); build-id uvadi dirty korektne",
-  "akceptance": "build/addendum_3_16_15/ONEFILE_ACCEPTANCE.json (--version presne 2.0.8-development; self-report SHA-256 = skutecny sha souboru; sys.frozen; zivy 25 s s realnym .inflip)",
-  "regrese": "1206 passed / 1 failed (map_feedback flaky, izolovane 2x PASS; pre-existing), 23 skipped, 55 subtests",
-  "ui_opravy": "docs/evidence/UI_WIZARD_SCROLL_CATALOGUE_3_16_15.md (h-scrollbar 148px->0 na 3 DPI scale; elide metadata line; probe asserty zarovnany s 3.16.13/14 katalog semantikou)"
+  "build_id": "Build ad1e229 · 2026-12-19 16:41 UTC · combined-safe-onefile · dirty · sha256-b1fc88fbb23f",
+  "poznamka_dirty": "untracked auditorske soubory v adresari repo (zdroj trackovany je cisty v ad1e229); build-id uvadi dirty korektne; exe identita jednoznacna commit+sha256",
+  "akceptance": "build/addendum_3_16_15/ONEFILE_ACCEPTANCE.json (--version presne 2.0.8-development; self-report SHA-256 b1fc88fb = skutecny sha souboru; sys.frozen; zivy 25 s s realnym .inflip; dist_copy_same)",
+  "regrese": "1207 passed / 0 failed / 23 skipped (pytest_final_315c.log, 2026-12-19 17:12-17:47, PYTEST_EXIT:0)",
+  "predchozi_reference": "C:/Users/GolemDev/PhaseStudio-builds/PhaseStudio-onefile-2.0.8-20261219-1336-181237a (fe2a8992, commit 181237a) - zdrojove identicke pro phase_studio/, testy nove v ad1e229",
+  "test_fixy_v_commitech": {
+   "181237a": "EDMA kompozice + m40 normalizace + wizard scroll + build-id flag (produkt)",
+   "ad1e229": "test-hygiena: class-patch leaky (map_feedback flake) + native_env_guard env-band oracle (produkt nedotcen)"
+  },
+  "astra_konzultace": "BLOKOVANO OpenAI backendem: auth OK, sit OK, pozadavky visi >4.5h bez odpovedi; watcher ohranicen 4h dobehl 16:45 (ASTRA_WATCHER.log); vystup 0 B",
+  "naplanovano": "nic dalsiho nez auto; nasazeni do C:/Jana2020/SharpED jen na vyzadani uzivatele"
  },
  "edma_native_proof_vysledek": "52 typed sites (Br19 Zn23 I3 N3 C4) z bare setu 'I Br Zn N C'; CIF 52 situ (drive 1); m40 header 1->52 (normalize_edma_m40_header); vse nativnim EDMA binarem v run_0005; dokaz build/addendum_3_16_15/edma_native_proof/"
 }
