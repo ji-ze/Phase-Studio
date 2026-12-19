@@ -128,7 +128,11 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w.connection_status.text() == 'Not connected'
         capture('13-live-catalogue-fixture', w.dialog)
         response['fail'] = True;w.refresh_models_button.click();pump(w)
-        assert w.model_catalog['provenance'] == 'cached' and w.model_policy_error
+        # (Addendum 3.16.14) failed refresh with previously loaded entries is
+        # degraded-but-usable: provenance honestly 'cached', NO blocking
+        # policy error (only a completely empty catalogue blocks the run).
+        assert w.model_catalog['provenance'] == 'cached' and not w.model_policy_error
+        assert 'Cached catalogue' in w.model_status.text()
         capture('14-cached-catalogue-fixture', w.dialog)
         response['fail'] = False;response['provenance'] = 'offline'
         w.refresh_models_button.click();pump(w)
@@ -186,6 +190,14 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         from PySide6.QtWidgets import QLabel
         assert isinstance(about, AboutDialog)
         assert any('Jana2020 integration' in label.text() for label in about.findChildren(QLabel))
+        # (Addendum 3.16.15 §2) About must expose the compact Build ID
+        # (commit + variant) so a screenshot identifies the running build.
+        from phase_studio.build_identity import build_id
+        build_labels = about.findChildren(QLabel, 'buildIdentity')
+        assert len(build_labels) == 1
+        build_text = build_labels[0].text()
+        assert build_text.startswith('Build  ') and ' · ' in build_text
+        assert build_id().split(' · ')[-1] in build_text
         assert area.contains(about.frameGeometry())
         assert show_about_dialog(w.dialog, jana=True) is about
         capture('10-about-jana', about)

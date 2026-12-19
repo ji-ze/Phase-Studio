@@ -169,6 +169,11 @@ with tempfile.TemporaryDirectory() as tmp:
         # the powder feedback controls live on page2 and are exercised BEFORE
         # the primary button accepts the dialog.
         w.powder_enabled_checkbox.setChecked(True)
+        # (Addendum 3.16.14) geometry stays stable here: this fixture has no
+        # verified powder HKL column format, so enabling repartitioning does
+        # not expand the parameter controls (feedback_is_powder gate). With
+        # verified powder data the dialog grows to fit the expanded controls
+        # -- asserted in build/addendum_3_16_14/ui_focus_checks.py (A2).
         measure(w, 'feedback-enabled', rect, '07-powder-feedback' if scale == 1 else None)
         # feedback_is_powder additionally requires a verified HKL column
         # format (see packaging acceptance); this geometry fixture does not

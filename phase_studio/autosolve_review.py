@@ -195,6 +195,10 @@ class ReviewPanel:
     threshold_sigma: float
     sharped_model: str = ""
     edma_asu_composition: str = ""
+    # (Addendum 3.16.15 §3.6) None = unknown/legacy; False = the run's
+    # composition carried no counts (bare element set) so the EDMA typing
+    # was unconstrained and the shown composition is a proposal.
+    composition_counts_known: Optional[bool] = None
     superflip_initialization: str = ""
     reflection_input_provenance: str = ""
     # The structure recorded by the workflow itself (before any tuning).

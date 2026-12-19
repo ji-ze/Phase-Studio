@@ -1089,8 +1089,12 @@ class AutosolveWindow(QMainWindow):
 
         root.addWidget(create_phase_studio_brand_header())
         root.addWidget(self._build_status_header())
-        root.addWidget(self._build_view_toolbar())
-        root.addWidget(self._build_element_legend())
+        # (Addendum 3.16.14) the toolbar reference is kept so it can be
+        # hidden while no structure is available yet (see _refresh_tick).
+        self.view_toolbar = self._build_view_toolbar()
+        root.addWidget(self.view_toolbar)
+        self.element_legend_widget = self._build_element_legend()
+        root.addWidget(self.element_legend_widget)
 
         # Structures are the primary content: a large stretch factor relative
         # to every other section below dominates the available height.
@@ -1270,6 +1274,9 @@ class AutosolveWindow(QMainWindow):
             self.auto_rotate_button.setToolTip("Rotate both viewers while idle. Manual rotation stops automatic rotation.")
 
         self._cycle_combos = {}
+        # (Addendum 3.16.14) per-panel space-group labels, cached by
+        # (path, mtime) so refresh ticks do not re-parse CIFs.
+        self._panel_space_group_cache = {}
 
         layout.addSpacing(TOOLBAR_SECTION_SPACING)
         view_label = QLabel("Representation")
@@ -1410,8 +1417,14 @@ class AutosolveWindow(QMainWindow):
                 getattr(panel, "superflip_initialization", ""),
             ) if item
         )
+        # (Addendum 3.16.14) the verified space group (gemmi-parsed from the
+        # round's CIF) is surfaced in the visible metadata line with its
+        # source-round provenance -- the adjacent "Cycle {n}" token.
+        path = Path(panel.current_cif)
+        cell, sg, hm = parse_cif_cell_and_sg(path)
+        space_group_token = f" · Space group {hm}" if hm else ""
         data["metadata"] = (
-            f"{source}{model} · Cycle {panel.cycle}<br>"
+            f"{source}{model} · Cycle {panel.cycle}{space_group_token}<br>"
             + (f"{html.escape(lineage)}<br>" if lineage else "")
             + f"<b>{html.escape(data.get('composition_label', 'Composition'))}:</b> "
             f"{html.escape(data.get('composition') or 'Unavailable')}<br>"
@@ -1421,8 +1434,6 @@ class AutosolveWindow(QMainWindow):
         )
         from hashlib import sha256
         if comparison_policy()!='independent':data['metadata']+='<br>'+html.escape(panel_summary(data))
-        path = Path(panel.current_cif)
-        cell, sg, hm = parse_cif_cell_and_sg(path)
         data["scientific_details"] = (
             structure_site_summary(path, data, self.view_mode)
             + f"\nInput/CIF space group: {hm} (No. {sg.number})"
@@ -1539,7 +1550,14 @@ class AutosolveWindow(QMainWindow):
             for element, color in entries
         )
         self.element_legend.setText(f'<span style="color:#52658b;">Elements:</span>&nbsp;&nbsp; {items}')
-        self._legend_strip.setVisible(True)
+        # (Addendum 3.16.14) the legend only carries meaning once a structure
+        # is rendered; while the centered processing state is showing there
+        # are no elements to explain.
+        structure_available = (
+            getattr(self, "search_placeholder", None) is None
+            or not self.search_placeholder.isVisible()
+        )
+        self._legend_strip.setVisible(structure_available)
 
     @staticmethod
     def _renderer_visible_elements(atoms: Sequence[AtomSite]) -> List[str]:
@@ -1863,6 +1881,33 @@ class AutosolveWindow(QMainWindow):
                 f"Current handoff: EDMA {guided.format_sigma(candidate.edma_sigma)}"
             )
 
+    def _panel_space_group_label(self, panel) -> str:
+        """(Addendum 3.16.14) verified space-group token for a panel's
+        metadata line. The group is gemmi-parsed from the round's own CIF --
+        a verified fact of that round, never a fabricated proposal -- and the
+        adjacent 'Cycle {n}' token in the same line carries the source-round
+        provenance. Cached by (path, mtime) per panel."""
+        path = getattr(panel, "current_cif", None)
+        if not path:
+            return ""
+        key = str(path)
+        try:
+            mtime = Path(path).stat().st_mtime
+        except OSError:
+            return ""
+        cached = self._panel_space_group_cache.get(key)
+        if cached is not None and cached[0] == mtime:
+            return cached[1]
+        hm = ""
+        try:
+            from .app import parse_cif_cell_and_sg
+            _, _, hm = parse_cif_cell_and_sg(Path(path))
+        except Exception:
+            hm = ""
+        label = f" · Space group {hm}" if hm else ""
+        self._panel_space_group_cache[key] = (mtime, label)
+        return label
+
     def _sync_review_controls(self) -> None:
         """Initial tuning: Structure prediction + atoms / - atoms / Refine 3
         cycles only; Charge-flipping solution read-only; nothing can be passed. Final
@@ -1958,7 +2003,7 @@ class AutosolveWindow(QMainWindow):
                 count = self._panel_atom_counts.get(role)
                 source = "Superflip" if role == guided.ROLE_OBSERVED else "SharpED"
                 model = f" · {panel.sharped_model}" if panel.sharped_model else ""
-                column["detail"].setText(f"{source} · Cycle {panel.cycle}{model}")
+                column["detail"].setText(f"{source} · Cycle {panel.cycle}{model}{self._panel_space_group_label(panel)}")
                 provenance = getattr(panel, "reflection_input_provenance", "")
                 initialization = getattr(panel, "superflip_initialization", "")
                 column["detail"].setToolTip(" · ".join(
@@ -2508,8 +2553,14 @@ class AutosolveWindow(QMainWindow):
             self.status_headline.setText(f"{stage} · {elapsed // 60}:{elapsed % 60:02d} elapsed")
             return
         self._sync_cycle_browsers()
-        if str(getattr(backend, "_run_status", "")).upper() == "ERROR" and not self._log_expanded:
+        # (Addendum 3.16.14) auto-expand the execution log when the run fails;
+        # once per failure so a manual collapse afterwards sticks (the
+        # _log_auto_expanded_for_failure flag is shared with the consolidated
+        # failure check below and resets when the window leaves the failed
+        # state).
+        if str(getattr(backend, "_run_status", "")).upper() == "ERROR" and not self._log_expanded and not getattr(self, "_log_auto_expanded_for_failure", False):
             self._toggle_log_expanded()
+            self._log_auto_expanded_for_failure = True
 
         candidates = backend._result_candidates()
         candidates_available = bool(self._completed_handoff_candidates())
@@ -2664,24 +2715,59 @@ class AutosolveWindow(QMainWindow):
 
         failed = run_status == "ERROR" or (stage == guided.STAGE_PREDICTION_FAILED and run_status != "CANCELLED")
         self.retry_button.setVisible(failed)
+        # (Addendum 3.16.14) the execution log expands automatically when the
+        # workflow fails, so the actionable error context is immediately
+        # visible. Once per failure: a manual collapse afterwards sticks.
+        if failed and not self._log_expanded and not getattr(self, "_log_auto_expanded_for_failure", False):
+            self._toggle_log_expanded()
+            self._log_auto_expanded_for_failure = True
+        elif not failed:
+            self._log_auto_expanded_for_failure = False
         terminal = run_status in {"ERROR", "CANCELLED", "STOPPED", "COMPLETE"}
         self.cancel_button.setText("Close" if terminal else "Cancel")
         self.cancel_button.setToolTip("Close this window; completed results remain on disk." if terminal else CANCEL_TOOLTIP)
 
         observed = self._display_panel(guided.ROLE_OBSERVED)
         predicted = self._display_panel(guided.ROLE_PREDICTED)
-        empty_search = not self._ordinary_dual_workflow and observed is None and predicted is None
+        # (Addendum 3.16.14) the centered processing state applies to every
+        # execution window -- including the ordinary Superflip + SharpED
+        # workflow from the Jana wizard -- whenever no structure is available
+        # yet. The former "ordinary workflows always keep the canvas" rule
+        # left a blank canvas plus irrelevant viewer controls on screen.
+        empty_search = observed is None and predicted is None
         self.search_placeholder.setVisible(empty_search)
         self.structure_canvas.setVisible(not empty_search)
         self.formula_row_widget.setVisible(not empty_search)
+        # (Addendum 3.16.14) viewer controls (camera, representation, Fit)
+        # and the element legend are irrelevant until a valid structure is
+        # available; the centered processing state replaces them.
+        self.view_toolbar.setVisible(not empty_search)
         if empty_search:
-            terminal = {"ERROR": "Calculation failed", "CANCELLED": "Operation cancelled", "STOPPED": "Workflow stopped"}.get(run_status)
-            self.search_placeholder.setText(
-                f"<b>{terminal}</b><br><br>No completed structure is available."
-                if terminal else "<b>Searching for a solution</b><br><br>"
-                "Superflip and SharpED are searching the electron-density maps.<br>"
-                "The first structure will appear when EDMA analysis finishes."
-            )
+            terminal_state = {"ERROR": "Calculation failed", "CANCELLED": "Operation cancelled", "STOPPED": "Workflow stopped"}.get(run_status)
+            if terminal_state:
+                self.search_placeholder.setText(
+                    f"<b>{terminal_state}</b><br><br>No completed structure is available."
+                )
+            else:
+                # Centered processing state identifying the actually active
+                # stage (Superflip / SharpED / EDMA), from the same progress
+                # authority that drives the header -- never a fabricated
+                # percentage. The ordinary workflow composes its headline as
+                # "Round N of M · Running" without the stage name, so the
+                # stage is appended explicitly when the composed text omits
+                # it.
+                stage_line = (cycle_stage_text or "Preparing").strip()
+                active_stage = (
+                    str(getattr(progress_state, "stage_name", "") or "")
+                    if progress_state is not None else ""
+                )
+                if active_stage and active_stage not in stage_line:
+                    stage_line = f"{active_stage} · {stage_line}"
+                self.search_placeholder.setText(
+                    "<b>Processing</b><br><br>"
+                    f"{html.escape(stage_line)}<br><br>"
+                    "The first structure will appear when a completed round is available."
+                )
             self._rotate_timer.stop()
         # Reference atoms populate asynchronously, part-way through cycle 1,
         # independently of either recommendation -- its own arrival must
@@ -3244,7 +3330,14 @@ class AutosolveWindow(QMainWindow):
                 or predicted_panel is not None or predicting
             )
             path = self._panel_path(panel)
-            composition_label = "ASU composition" if self._ordinary_dual_workflow else "EDMA asymmetric-unit composition"
+            # (Addendum 3.16.15 §3.6) a bare element set (no counts) means
+            # the EDMA typing was unconstrained: present the result as
+            # DETECTED sites (a proposal), never as confirmed composition.
+            counts_known = getattr(panel, "composition_counts_known", None) is not False
+            if self._ordinary_dual_workflow:
+                composition_label = "ASU composition" if counts_known else "Detected ASU sites (EDMA proposal)"
+            else:
+                composition_label = "EDMA asymmetric-unit composition" if counts_known else "EDMA-detected ASU sites (proposal)"
             text = panel.edma_asu_composition if panel is not None and path is not None else ""
             display_composition = text.translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")) if self._ordinary_dual_workflow else text
             column["formula"].setText(f"{composition_label}: {display_composition}" if text else "")

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import tempfile
 import time
+import traceback
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -101,7 +102,8 @@ def run_release_ui_check(output_path):
                     context='Isolated synthetic project and executable-path fixtures; no native Jana acceptance')
                 wizard.dialog.close()
     except Exception as error:
-        report.update(ok=False, error_type=type(error).__name__)
+        report.update(ok=False, error_type=type(error).__name__,
+                      error_detail="".join(traceback.format_exception(type(error), error, error.__traceback__))[-4000:])
     output = Path(output_path).expanduser().resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2), encoding='utf8')

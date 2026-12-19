@@ -65,6 +65,40 @@ def test_parse_edma_jana_m40_sites_rejects_truncated_file(tmp_path):
         application.parse_edma_jana_m40_sites(m40)
 
 
+def test_parse_edma_jana_m40_sites_reads_all_rows_when_header_underdeclares(tmp_path):
+    """Addendum 3.16.15 (run_0005): with a bare element set EDMA writes the
+    m40 header atom count from its composition interpretation (1) while the
+    body carries every typed maximum (measured: header 1, 52 rows).  The
+    parser must publish ALL typed rows, not truncate to the header."""
+    m40 = tmp_path / "model.m40"
+    m40.write_text(M40_TEXT.replace("2 0 0 0", "1 0 0 0", 1), encoding="utf-8")
+    atoms = application.parse_edma_jana_m40_sites(m40)
+    assert [a.label for a in atoms] == ["Cl1", "N1"]
+
+
+def test_normalize_edma_m40_header_corrects_underdeclared_count(tmp_path):
+    """The Jana interchange must be self-consistent: when EDMA typed more
+    rows than the header declares (bare element set), the header count is
+    corrected to the row count and the site rows stay byte-for-byte."""
+    m40 = tmp_path / "model.m40"
+    m40.write_text(M40_TEXT.replace("2 0 0 0", "1 0 0 0", 1), encoding="utf-8")
+    logged = []
+    application.normalize_edma_m40_header(m40, logged.append)
+    lines = m40.read_text(encoding="utf-8").splitlines()
+    assert lines[0].split()[0] == "2"
+    assert lines[5:] == M40_TEXT.splitlines()[5:]
+    assert any("m40 header corrected" in msg for msg in logged)
+
+
+def test_normalize_edma_m40_header_leaves_consistent_file_alone(tmp_path):
+    m40 = tmp_path / "model.m40"
+    m40.write_text(M40_TEXT, encoding="utf-8")
+    logged = []
+    application.normalize_edma_m40_header(m40, logged.append)
+    assert m40.read_text(encoding="utf-8") == M40_TEXT
+    assert not logged
+
+
 def test_parse_edma_jana_m40_sites_rejects_non_element_label(tmp_path):
     m40 = tmp_path / "model.m40"
     m40.write_text(M40_TEXT.replace("N1        4", "Q1        4", 1), encoding="utf-8")

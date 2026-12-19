@@ -1582,8 +1582,8 @@ def drop_zero_count_composition_tokens(composition: str) -> str:
     return " ".join(kept)
 
 
-def integerize_composition_for_edma(composition: str, max_denominator: int = 10000):
-    """Integerize a per-unit-cell composition for EDMA's composition keyword.
+def _integerize_composition_edma(composition: str, max_denominator: int = 10000):
+    """Implementation of edma_composition_intel -- see its docstring.
 
     EDMA's ``composition`` keyword takes integer element counts of the FULL
     UNIT CELL (EDMA manual: "number of atoms in unit cell"; the Superflip
@@ -1606,25 +1606,33 @@ def integerize_composition_for_edma(composition: str, max_denominator: int = 100
     diagnostics for the run log: rounding deltas, elements dropped because
     their per-cell count rounded to zero, and a warning when the total is
     below one atom per element -- the signature of per-formula-unit or
-    per-asymmetric-unit text, which under-budgets EDMA typing.  Returns
+    per-asymmetric-unit text, which under-budgets EDMA typing.  A bare
+    element without an explicit count (e.g. an element set ``I Br Zn N C``
+    from a Jana project that provided no atomic model) means the counts are
+    NOT known: the function then returns empty text with a note instead of
+    fabricating count=1 per element -- EDMA typing is left unconstrained
+    (Addendum 3.16.15, run_0005: fabricated ``I1 Br1 Zn1 N1 C1`` limited
+    EDMA to exactly 5 sites, one per element).  Returns
     ``(original, [])`` for already-integer or empty text.  Raises
     ValueError for text that is not a pure element/count list.
     """
     text = str(composition or "").strip()
     if not text:
-        return text, []
+        return text, [], ""
     tokens = [token for token in re.split(r"[\s,;]+", text) if token]
-    pairs: List[Tuple[str, Fraction]] = []
+    pairs: List[Tuple[str, Optional[Fraction]]] = []
     pending_symbol: Optional[str] = None
 
     def _store(symbol: str, amount) -> None:
-        pairs.append((symbol, Fraction(amount).limit_denominator(max_denominator)))
+        pairs.append((symbol, amount if amount is None else Fraction(amount).limit_denominator(max_denominator)))
 
     for token in tokens:
         match = re.fullmatch(r"([A-Z][a-z]?|D)([0-9]+(?:\.[0-9]+)?)?", token)
         if match:
             if pending_symbol is not None:
-                _store(pending_symbol, 1)
+                # Bare symbol followed by another element: resolved below,
+                # after we know whether the text carries any explicit count.
+                _store(pending_symbol, None)
             symbol = "H" if match.group(1) == "D" else match.group(1)
             if match.group(2) is not None:
                 _store(symbol, match.group(2))
@@ -1638,14 +1646,48 @@ def integerize_composition_for_edma(composition: str, max_denominator: int = 100
             continue
         raise ValueError(f"composition token is not an element/count pair: {token!r}")
     if pending_symbol is not None:
-        _store(pending_symbol, 1)
-    if not pairs:
-        return text, []
+        _store(pending_symbol, None)
+
+    # Element/count resolution (Addendum 3.16.15, run_0005):
+    # - tokens WITHOUT a count are only conventional "count 1" when the text
+    #   is a FORMULA (at least one explicit count somewhere, e.g. the real
+    #   audit composition "C15 H21 N3 O2 S" whose trailing S means S1);
+    # - a PURE element set (no explicit count at all, e.g. "I Br Zn N C"
+    #   from a Jana project without an atomic model) carries NO counts:
+    #   fabricating 1 per element constrained EDMA to one site per element
+    #   (5 sites in run_0005).  The bare element pool is still usable for
+    #   EDMA's compulsory composition keyword when a Jana m40 export is
+    #   requested: native EDMA accepts an element list without counts and
+    #   types every significant maximum (measured 2026-12-19 on map
+    #   1549066/branch_B: fabricated "C1 H1 N1 O1 S1" collapsed the m40
+    #   to a single atom; bare "C H N O S" typed 37 sites).
+    bare = [symbol for symbol, amount in pairs if amount is None]
+    if bare and not any(amount is not None for _s, amount in pairs):
+        return "", [
+            "composition counts not provided for: "
+            + ", ".join(bare)
+            + " (bare element set); EDMA typing left unconstrained instead of "
+            "fabricating count=1 per element (Addendum 3.16.15, run_0005)"
+        ], " ".join(bare)
+    counts: List[Tuple[str, Fraction]] = []
+    defaulted: List[str] = []
+    for symbol, amount in pairs:
+        if amount is None:
+            defaulted.append(symbol)
+            counts.append((symbol, Fraction(1)))
+        else:
+            counts.append((symbol, amount))
     notes: List[str] = []
+    if defaulted:
+        # Formula convention (explicit counts present): bare = 1, loudly.
+        notes.append("elements without an explicit count defaulted to 1 per formula "
+                     "convention: " + ", ".join(defaulted))
+    if not counts:
+        return text, [], ""
     kept: List[Tuple[str, int]] = []
     dropped: List[str] = []
     deltas: List[str] = []
-    for symbol, amount in pairs:
+    for symbol, amount in counts:
         rounded = int(amount + Fraction(1, 2)) if amount >= 0 else int(amount - Fraction(1, 2))
         if rounded <= 0:
             dropped.append(f"{symbol} ({float(amount):g})")
@@ -1668,13 +1710,46 @@ def integerize_composition_for_edma(composition: str, max_denominator: int = 100
                 "it looks per-formula-unit or per-asymmetric-unit; EDMA expects "
                 "per-unit-cell counts (Superflip convention) and typing will be under-budgeted"
             )
-        return " ".join(f"{symbol}{count}" for symbol, count in kept), notes
+        return " ".join(f"{symbol}{count}" for symbol, count in kept), notes, ""
     notes.append(
         "every element rounded to zero per unit cell -- the text looks per-formula-unit "
         "or per-asymmetric-unit (EDMA expects per-unit-cell counts, Superflip convention); "
         "EDMA typing received no composition and will not be composition-constrained"
     )
-    return "", notes
+    return "", notes, ""
+
+
+def integerize_composition_for_edma(composition: str, max_denominator: int = 10000):
+    """Integerize a per-unit-cell composition for EDMA's composition keyword.
+
+    Returns ``(integer_text, notes)``.  See ``edma_composition_intel`` for
+    the full contract including bare element sets.
+    """
+    text, _bare, notes = edma_composition_intel(composition, max_denominator)
+    return text, notes
+
+
+def edma_composition_intel(composition: str, max_denominator: int = 10000):
+    """Full composition intelligence for the EDMA input writer.
+
+    Returns ``(integer_text, bare_element_text, notes)``:
+
+    - ``integer_text`` -- integer per-cell counts for EDMA's ``composition``
+      keyword (explicit counts only; fractional per-cell counts are rounded).
+    - ``bare_element_text`` -- when the text is (or contains) elements
+      WITHOUT explicit counts, the whitespace-separated element pool, e.g.
+      ``"I Br Zn N C"``.  Counts are unknown in that case: no stoichiometry
+      is fabricated (never count=1 per element -- Addendum 3.16.15,
+      run_0005), and EDMA typing is left unconstrained.  The bare pool may
+      still be written as EDMA's compulsory ``composition`` keyword for the
+      Jana m40 export: native EDMA accepts an element list without counts
+      and types every significant maximum (measured 2026-12-19, map
+      1549066/branch_B: fabricated ``C1 H1 N1 O1 S1`` collapsed the m40 to
+      a single atom, bare ``C H N O S`` typed 37 sites).
+    - ``notes`` -- human-readable run-log diagnostics.
+    """
+    text, notes, bare = _integerize_composition_edma(composition, max_denominator)
+    return text, bare, notes
 
 
 def parse_composition_counts(composition: str) -> List[Tuple[str, int]]:
@@ -7493,7 +7568,13 @@ def parse_edma_jana_m40_sites(path: Path) -> List[AtomSite]:
     atoms: List[AtomSite] = []
     parsed = 0
     index = 1
-    while index < len(lines) and parsed < site_count:
+    # NOTE (Addendum 3.16.15, run_0005): EDMA writes the header atom count
+    # from its composition interpretation.  With a BARE element set (no
+    # counts, e.g. "I Br Zn N C") native EDMA types every significant
+    # maximum into the body -- measured 2026-12-19: header 1 with 52 site
+    # rows on map 1549066/branch_B -- so the loop must read ALL site rows;
+    # the declared count is only a lower bound (truncation check below).
+    while index < len(lines):
         raw = lines[index]
         stripped = raw.strip()
         if not (stripped and stripped[0].isalpha()):
@@ -7530,9 +7611,59 @@ def parse_edma_jana_m40_sites(path: Path) -> List[AtomSite]:
             occupancy=sof,
         ))
         parsed += 1
-    if parsed != site_count:
+    if parsed < site_count:
         raise RuntimeError(f"m40 declares {site_count} sites but only {parsed} are readable: {path}")
+    if parsed > site_count:
+        # Bare-element-set run: EDMA typed more maxima than its header
+        # composition interpretation declares.  The body rows are the
+        # typing result and are all published (see note above).
+        pass
     return atoms
+
+
+def normalize_edma_m40_header(m40_path: Path, log: Callable[[str], None]) -> None:
+    """Make EDMA's m40 header consistent with its typed site rows.
+
+    EDMA writes the header atom count from its composition interpretation.
+    With a bare element set (no counts) the header can disagree with the
+    body: measured 2026-12-19 on map 1549066/branch_B, ``composition
+    I Br Zn N C`` without ``numberofatoms`` produced header ``1`` with 52
+    typed site rows (Addendum 3.16.15, run_0005).  Jana's m40 import trusts
+    the header, so the interchange file handed to Jana must be
+    self-consistent: when the body carries MORE typed rows than the header
+    declares, the header count is corrected to the row count.  Site rows
+    are untouched byte-for-byte.
+    """
+    path = Path(m40_path)
+    try:
+        lines = path.read_text(encoding=text_encoding(), errors="replace").splitlines()
+        if not lines:
+            return
+        header_tokens = lines[0].split()
+        if len(header_tokens) < 4:
+            return
+        try:
+            declared = int(header_tokens[0])
+        except ValueError:
+            return
+        rows = 0
+        number = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?")
+        for raw in lines[1:]:
+            stripped = raw.strip()
+            if not (stripped and stripped[0].isalpha()):
+                continue
+            tokens = re.sub(r"(?<=\d)-(?=\d)", " -", stripped).split()
+            if len(tokens) < 7:
+                continue
+            if number.fullmatch(tokens[0]):
+                continue
+            rows += 1
+        if rows > declared:
+            lines[0] = "".join(f"{rows:>5}" if i == 0 else f"{int(tok):>5}" for i, tok in enumerate(header_tokens[:4]))
+            path.write_text("\r\n".join(lines) + "\r\n", encoding=text_encoding(), newline="")
+            log(f"  [EDMA] m40 header corrected: declared {declared} atoms, {rows} typed site rows (bare element set); rows untouched")
+    except OSError:
+        return
 
 
 def edma_site_selection(
@@ -7622,14 +7753,27 @@ def run_edma_on_xplor(
         # EDMA's composition grammar accepts only integer element counts of
         # the FULL UNIT CELL (never per formula or per asymmetric unit).
         # Fractional per-cell counts (partial occupancy x multiplicity) are
-        # rounded to the nearest integer; see integerize_composition_for_edma
-        # for why an exact LCM rescale is deliberately not used here.
-        edma_composition, composition_notes = integerize_composition_for_edma(ref_ctx.composition)
+        # rounded to the nearest integer; see edma_composition_intel for why
+        # an exact LCM rescale is deliberately not used here, and for the
+        # bare-element-set contract (Addendum 3.16.15, run_0005).
+        edma_composition, bare_elements, composition_notes = edma_composition_intel(ref_ctx.composition)
         for note in composition_notes:
             log(f"  [EDMA] {note}")
         if edma_composition:
             f.write(f"composition {edma_composition}\n")
-        if str(numberofatoms or "").strip():
+            if str(numberofatoms or "").strip():
+                f.write(f"numberofatoms {str(numberofatoms).strip()}\n")
+        elif bare_elements and write_m40:
+            # Counts unknown: give EDMA the bare element pool (it requires
+            # the composition keyword for the Jana m40 export) but NOT the
+            # fabricated counts -- native EDMA types every significant
+            # maximum from the element pool; 'numberofatoms composition'
+            # stays out so typing is not capped at one site per element.
+            f.write(f"composition {bare_elements}\n")
+        elif str(numberofatoms or "").strip() and str(numberofatoms).strip() != "composition":
+            # 'numberofatoms composition' requires a composition line; with
+            # unknown counts both keywords stay out so EDMA types maxima
+            # unconstrained (Addendum 3.16.15, run_0005).
             f.write(f"numberofatoms {str(numberofatoms).strip()}\n")
         f.write("centerofcharge yes\n" if centerofcharge else "centerofcharge no\n")
         if str(chlimit or "").strip():
@@ -7671,6 +7815,8 @@ def run_edma_on_xplor(
             timeout=NATIVE_TOOL_TIMEOUT_SECONDS,
         )
     m40_path = out_dir / f"{outbase}.m40"
+    if write_m40:
+        normalize_edma_m40_header(m40_path, log)
     if write_m40:
         if m40_path.is_file() and m40_path.stat().st_size > 0:
             # m40forjana=yes is a peak-search interchange, not an ADP model.
@@ -14447,6 +14593,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             threshold_sigma=sigma,
             sharped_model=model,
             edma_asu_composition=candidate.edma_asu_composition,
+            composition_counts_known=getattr(self, "_last_edma_composition_counts_known", None),
             superflip_initialization=candidate.superflip_initialization,
             reflection_input_provenance=candidate.reflection_input_provenance,
             recorded_cif=Path(candidate.structure_path),
@@ -17028,6 +17175,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         state: Optional[PipelineState] = None
         try:
             self.log(f"Run {cfg.run_id or 'legacy'} started", level="STEP")
+            # (Addendum 3.16.15 §2) identify the actually-running build in
+            # every execution log; the title bar stays uncluttered.
+            from phase_studio.build_identity import build_line
+            self.log("  " + build_line(), level="DETAIL")
             mode = normalize_input_source_mode(cfg.input_source_mode)
             self.log(f"  Mode: {INPUT_MODE_LABELS.get(mode, mode)}", level="DETAIL")
             self.log(f"  Work directory: {cfg.work_dir}", level="DETAIL")
@@ -17093,6 +17244,13 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     atom_source = Path(candidate)
                     break
             ref_ctx = reference_context_from_metadata(cfg.crystal_metadata, atom_source, cfg.work_dir)
+            # (Addendum 3.16.15 §3.6) remember whether the run's composition
+            # carried explicit counts: with a bare element set the EDMA
+            # typing is unconstrained and the UI must label the result as
+            # detected sites (a proposal), not confirmed composition.
+            self._last_edma_composition_counts_known = bool(
+                edma_composition_intel(ref_ctx.composition)[0]
+            )
             self._queue_run_event("structure_cell", (
                 ref_ctx.cell.a, ref_ctx.cell.b, ref_ctx.cell.c,
                 ref_ctx.cell.alpha, ref_ctx.cell.beta, ref_ctx.cell.gamma,

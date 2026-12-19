@@ -51,6 +51,7 @@ def _style(dialog):
     QWidget#brandHeader { border-bottom:1px solid @border@; }
     QLabel#aboutDescription, QLabel#documentSource { color:@secondary@; font-size:9pt; }
     QLabel#versionBadge { background:transparent; color:@secondary@; font-weight:400; padding:0; }
+    QLabel#buildIdentity { background:transparent; color:@secondary@; font-weight:400; padding:0 0 2px 0; font-size:8pt; }
     QTabBar#aboutTabs { background:#ffffff; }
     QTabBar#aboutTabs::tab { background:#ffffff; color:@secondary@; border:0; border-bottom:1px solid @border@; padding:8px 10px; font-size:9.5pt; }
     QTabBar#aboutTabs::tab:hover { color:@navy@; background:#f7f9fc; }
@@ -378,6 +379,16 @@ class AboutDialog(QDialog):
         badge.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.version_label = badge
         layout.addWidget(header)
+        # (Addendum 3.16.15 §2) compact Build ID line under the version badge:
+        # commit, build date and packaging variant of the actually-running
+        # program. Keep it to one restrained line -- legal texts, citations
+        # and the version authority stay untouched.
+        from phase_studio.build_identity import build_id
+        build_row = QLabel('Build  ' + build_id())
+        build_row.setObjectName('buildIdentity')
+        build_row.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.build_label = build_row
+        layout.addWidget(build_row)
         profile = 'Jana2020 integration' if jana else 'Standalone application'
         description = QLabel('Crystallographic structure solution and electron-density processing. · ' + profile)
         description.setObjectName('aboutDescription')

@@ -128,9 +128,18 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         state['models'][:]=[peak,seed,'Extra catalogue model'];w.refresh_models_button.click();pump()
         assert w.model.currentText()==peak and not w.model_policy_error
         state['fail']=True;w.refresh_models_button.click();pump();stable()
-        assert 'unavailable' in w.model_status.text() and w.refresh_models_button.isEnabled()
+        # (Addendum 3.16.13/3.16.14) A failed live refresh WITH previously loaded
+        # entries is degraded-but-usable: the visible line reports the cached
+        # provenance honestly (count + 'Entries not reverified'); the fact that
+        # the LIVE catalogue is unavailable lives in the tooltip with the retry
+        # hint. The blocking 'Catalogue unavailable' wording is reserved for the
+        # no-entries-at-all state (asserted in the initial-load failure test).
+        assert w.model_status.text()=='3 models · Cached catalogue · Entries not reverified' and w.refresh_models_button.isEnabled()
         assert 'not been reverified' in w.model_status.toolTip()
-        w.cycles.setValue(3);assert w.model_policy_error
+        # (Addendum 3.16.14) the degraded cached catalogue is NOT a run
+        # blocker: with entries loaded and an honest provenance line, the
+        # run preflight still validates the selected model server-side.
+        w.cycles.setValue(3);assert not w.model_policy_error
         assert 'Connected' not in w.connection_status.text()
         state['fail']=False;w.refresh_models_button.click();pump();stable()
         assert w.model.currentText()==seed and not w.model_policy_error

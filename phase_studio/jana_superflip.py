@@ -1069,7 +1069,25 @@ def run_jana_superflip(args: Sequence[str], options: JanaRunOptions, log: Callab
             return 0
 
         if not xplor_map.is_file() or xplor_map.stat().st_size == 0:
-            raise RuntimeError(f"Superflip did not create expected XPLOR map: {xplor_map}")
+            # (Addendum 3.16.14) error-dialog contract for missing Superflip
+            # XPLOR output: explicitly identify the missing electron-density
+            # map, state that SharpED processing could not start because it
+            # needs that map as input, and never imply that Superflip
+            # completed successfully (native .sflog evidence decides that).
+            error = RuntimeError(
+                f"Superflip did not produce the expected electron-density map (XPLOR): "
+                f"{xplor_map}. SharpED processing could not start because it requires "
+                "this map as its input. The native Superflip log shows how far the run got."
+            )
+            native_sflog = cwd / f"{base_name}.sflog"
+            if not native_sflog.is_file():
+                candidates = sorted(cwd.glob("*.sflog"), key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True)
+                if candidates:
+                    native_sflog = candidates[0]
+            if native_sflog.is_file():
+                # Surfaced by the shared error dialog as "Open native log".
+                error.native_log_path = str(native_sflog)
+            raise error
         try:
             if xplor_map.stat().st_mtime < run_started_at - 1.0:
                 raise RuntimeError(
@@ -1407,6 +1425,43 @@ class _JanaWorkflowWizard:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
         return int(target)
 
+    def _fit_dialog_height_to_content(self) -> None:
+        """(Addendum 3.16.14) adapt the dialog height to the currently visible
+        content. Called when whole sections appear or disappear -- powder
+        repartitioning expanded/collapsed, the powder section shown/hidden by
+        the verified diffraction-data type. The dialog grows for the new
+        content and shrinks back when content disappears, bounded by the
+        available screen, so the page shows neither unnecessary whitespace
+        nor a scrollbar for content that would fit.
+
+        The resize fires only when the relevant visibility actually changes
+        (tracked via _last_height_fit_signature); unrelated signals that
+        reach this method (e.g. cycles changes re-running the powder
+        dependency sync) must NOT move the window -- the user's geometry
+        stays stable unless visible content appears or disappears."""
+        if not getattr(self, "_geometry_initialized", False):
+            return
+        signature = (
+            bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
+            bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+        )
+        if getattr(self, "_last_height_fit_signature", None) == signature:
+            return
+        self._last_height_fit_signature = signature
+        from phase_studio.ui_style import PHASE_STUDIO_SPACING as spacing
+        width = self.dialog.width()
+        self._size_stack_to_current_page(width)
+        chrome = sum(widget.sizeHint().height() for widget in
+                     (self.brand_header, self.context_banner, self.footer))
+        target = max(520, self._content_height_for_width(width) + chrome + 16 + spacing['inline_gap'])
+        available = self._available_screen_height()
+        if available > 0:
+            target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+        if abs(int(target) - int(self.dialog.height())) >= 4:
+            self.dialog.resize(width, int(target))
+        from phase_studio.ui_branding import clamp_window_to_available_screen
+        clamp_window_to_available_screen(self.dialog)
+
     # Short numeric editors should not span the whole Wizard: at the wider
     # window a spin box holding "1" or "0.000" stretched across ~500 px, which
     # reads as an input error rather than a number. Capped to a comfortable
@@ -1648,6 +1703,15 @@ class _JanaWorkflowWizard:
             from phase_studio.ui_branding import clamp_window_to_available_screen
             clamp_window_to_available_screen(self.dialog)
             self._size_stack_to_current_page(self.dialog.width())
+            # (Addendum 3.16.14) seed the height-fit signature so the first
+            # routine sync after construction does NOT resize the dialog:
+            # the initial geometry (user-saved or parent-centered) must be
+            # respected; only a real visibility transition of the powder
+            # section/parameters may adapt the height afterwards.
+            self._last_height_fit_signature = (
+                bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
+                bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+            )
         # Once this geometry is laid out, re-check the current page at the
         # width it really got (a vertical scrollbar on a short screen makes it
         # narrower than measured above); only ever grows.
@@ -1821,6 +1885,11 @@ class _JanaWorkflowWizard:
                 self.powder_availability_note.setText(reason or "")
                 self.powder_availability_note.setVisible(bool(reason))
         self._adjust_dialog_size()
+        # (Addendum 3.16.14) the whole powder section appearing/disappearing
+        # with the verified data type re-fits the dialog height, so the
+        # single-crystal layout carries no whitespace for hidden powder
+        # controls and the powder layout scrolls for nothing.
+        self._fit_dialog_height_to_content()
 
     def _map_feedback_wavelength(self) -> tuple[float, str]:
         from phase_studio.app import resolve_powder_wavelength, resolve_jana_m90_path
@@ -1858,7 +1927,10 @@ class _JanaWorkflowWizard:
         if getattr(self, "model_policy_error", ""):
             return str(self.model_policy_error)
         if not getattr(self, "model_cache", {}).get("loaded", False):
-            return "Wait for the live SharpED model catalogue, or use Refresh models to retry."
+            # (Addendum 3.16.14) "live" removed: the offline/controlled
+            # catalogue also satisfies this wait, and the message must not
+            # assert a transport the loader has not verified.
+            return "Wait for the SharpED model catalogue, or use Refresh models to retry."
         if not self.model.currentText().strip():
             return "Select an available SharpED model before running."
         if (
@@ -1920,7 +1992,11 @@ class _JanaWorkflowWizard:
             parts = [project, "Verifying diffraction data…"]
         else:
             parts = ["No Jana2020 input selected"]
-        self.input_metadata_line.setText(" · ".join(part for part in parts if part))
+        text = " · ".join(part for part in parts if part)
+        self.input_metadata_line.setText(text)
+        # The visible line elides unbreakable project stems; the full text
+        # stays available on hover (Addendum 3.16.15 §4A).
+        self.input_metadata_line.setToolTip(text)
 
     def _refresh_run_validation_message(self) -> None:
         message = self._check_run_validity()
@@ -2130,6 +2206,12 @@ class _JanaWorkflowWizard:
                 self.full_text = text
                 self.setAccessibleName(text)
                 self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+
+            def minimumSizeHint(self):  # noqa: N802 - Qt override
+                # The input filename is one unbreakable token; without this
+                # it pins the wizard's minimum width (Addendum 3.16.15 §4A).
+                from PySide6.QtCore import QSize
+                return QSize(0, 0)
 
             def resizeEvent(self, event) -> None:
                 self.setText(self.fontMetrics().elidedText(self.full_text, Qt.ElideMiddle, self.width()))
@@ -2796,10 +2878,35 @@ class _JanaWorkflowWizard:
         self.page2_layout.setSpacing(5)
         # (Addendum 3.16.13) short input metadata line: project and the
         # verified diffraction-data type, replacing scattered summary rows.
-        self.input_metadata_line = QLabel("")
+        # (Addendum 3.16.15 §4A) The Jana2020 project stem is one unbreakable
+        # token: a word-wrapped QLabel still reports its full width as the
+        # minimum and forces a horizontal scrollbar on the wizard page.
+        # This label elides middle instead; _refresh_input_metadata_line
+        # keeps the full text in the tooltip and accessibleName.
+        class _ElidedMetadataLine(QLabel):
+            def __init__(self, text: str) -> None:
+                super().__init__(text)
+                self.full_text = text
+                self.setAccessibleName(text)
+                self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+
+            def setText(self, text: str) -> None:  # noqa: N802 - Qt override
+                self.full_text = text
+                super().setText(text)
+
+            def minimumSizeHint(self):  # noqa: N802 - Qt override
+                # An unbreakable filename token otherwise pins the wizard's
+                # minimum width above the dialog width (Addendum 3.16.15 §4A).
+                from PySide6.QtCore import QSize
+                return QSize(0, 0)
+
+            def resizeEvent(self, event) -> None:
+                super().setText(self.fontMetrics().elidedText(self.full_text, Qt.ElideMiddle, max(self.width(), 1)))
+                super().resizeEvent(event)
+
+        self.input_metadata_line = _ElidedMetadataLine("")
         self.input_metadata_line.setObjectName("inputMetadataLine")
         self.input_metadata_line.setStyleSheet("color:#52658b;")
-        self.input_metadata_line.setWordWrap(True)
         # 2.0.8 Addendum 3.16.13 visual hierarchy: the processing
         # configuration is the dominant section -- a restrained light-blue
         # panel with a stronger heading, so the number of Superflip + SharpED
@@ -3087,7 +3194,7 @@ class _JanaWorkflowWizard:
         # One successful list is reused for the Wizard session.
         self.model_cache = {"loaded": False, "inflight": False, "key": None}
 
-        self.model_catalog = {"values": tuple(), "provenance": "unavailable"}
+        self.model_catalog = {"values": tuple(), "provenance": "pending"}
         self.missing_manual_model = ''
         self.model_policy_error = ""
 
@@ -3095,6 +3202,7 @@ class _JanaWorkflowWizard:
             count = len(self.model_catalog['values'])
             origin = {'live': 'Live server catalogue', 'offline': 'Controlled offline catalogue',
                       'cached': 'Cached catalogue · Entries not reverified',
+                      'pending': 'Loading catalogue',
                       'unavailable': 'Catalogue unavailable'}[self.model_catalog['provenance']]
             return f"{count} {'model' if count == 1 else 'models'} · {origin}"
 
@@ -3123,8 +3231,8 @@ class _JanaWorkflowWizard:
                     self.model.setCurrentIndex(-1)
                     self.model_policy_error = f"Required automatic model is unavailable: {recommended}."
                     self.model_status.setText(self.model_policy_error)
-            if self.model_cache.get('last_error') or self.model_catalog['provenance'] == 'unavailable' and self.model_cache['loaded']:
-                self.model_policy_error = 'The live SharpED model catalogue is unavailable. Use Refresh models to retry.'
+            if (self.model_cache.get('last_error') or self.model_catalog['provenance'] == 'unavailable') and not self.model_cache.get('loaded'):
+                self.model_policy_error = 'The SharpED model catalogue is unavailable. Use Refresh models to retry.'
             elif self.model_cache['loaded'] and not self.model_policy_error:
                 self.model_status.setText(catalogue_status())
                 self.model_status.setToolTip('Public model catalogue; account authentication is checked separately.')
@@ -3181,7 +3289,15 @@ class _JanaWorkflowWizard:
                 report = build_error_report(
                     payload, subsystem="SharpED", operation="Load model catalog",
                 )
-                self.model_policy_error = "The live SharpED model catalogue is unavailable. Use Refresh models to retry."
+                # (Addendum 3.16.14) a failed live refresh with previously
+                # loaded entries is a degraded-but-usable state, not a run
+                # blocker: the combo keeps its entries and the run preflight
+                # still validates the selected model server-side. Reserving
+                # the blocking message for "no models at all" keeps the
+                # validation notice from contradicting a populated,
+                # honestly-labelled cached catalogue line.
+                if not self.model_cache['loaded']:
+                    self.model_policy_error = "The SharpED model catalogue is unavailable. Use Refresh models to retry."
                 # (Addendum 3.16.13) unified catalogue status: one formatter
                 # for every state (count + provenance); the retry hint lives
                 # in the tooltip instead of ad-hoc status suffixes.
@@ -3192,6 +3308,10 @@ class _JanaWorkflowWizard:
                      'The model list is unavailable. Use Refresh models to retry.\n\n') +
                     f"{report.summary}\n\n{report.guidance}\n\n{report.technical_details}"
                 )
+                # (Addendum 3.16.14) keep the run-validation label in sync with
+                # the post-refresh runtime state (see the matching call in the
+                # success branch below).
+                self._refresh_run_validation_message()
                 return
 
             models_result = payload
@@ -3227,6 +3347,15 @@ class _JanaWorkflowWizard:
             else:
                 self.model_status.setText(catalogue_status())
                 self.model_status.setToolTip('Public model catalogue; account authentication is checked separately.')
+            # (Addendum 3.16.14) the run-validation label previously kept the
+            # text from the pre-fetch state (e.g. "catalogue is unavailable"
+            # set while the first fetch was still pending), so a successful
+            # refresh left an "unavailable" warning on screen next to an
+            # honest "N models · Live server catalogue" status -- exactly the
+            # contradictory pair the addendum asks to eliminate. Re-evaluate
+            # the label from the actual post-fetch runtime state on every
+            # catalogue poll result, success or failure.
+            self._refresh_run_validation_message()
 
         self.refresh_models_button.clicked.connect(lambda _checked=False: refresh_available_models(manual=True))
         self.refresh_timer.timeout.connect(poll_model_refresh)
@@ -3493,6 +3622,9 @@ class _JanaWorkflowWizard:
             reason = self._powder_unavailable_reason()
             self.powder_availability_note.setText(reason or "")
             self.powder_availability_note.setVisible(bool(reason))
+            # (Addendum 3.16.14) expanding/collapsing the repartitioning
+            # parameters re-fits the dialog height to the visible content.
+            self._fit_dialog_height_to_content()
             # Insufficient rounds: disable repartitioning entirely with the
             # specific reason shown above (never silently skipped).
             if getattr(self, "feedback_is_powder", False):
@@ -4291,7 +4423,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         from phase_studio.oauth_diagnostics import run_credential_check
         return run_credential_check(args[index + 1], args[index + 2])
     if "--version" in args:
-        print(__version__)
+        from phase_studio.version import VERSION
+        # Keep --version EXACTLY the version string: packaging diagnostics
+        # and tests assert strict equality. Build identity is exposed via
+        # the separate --build-id flag, the About dialog and the run log
+        # (Addendum 3.16.15 §3.1).
+        print(VERSION)
+        return 0
+    if "--build-id" in args:
+        from phase_studio.build_identity import build_line
+        print(build_line())
         return 0
     for flag in ("--oauth-self-check", "--oauth-sign-in-check"):
         if flag in args:

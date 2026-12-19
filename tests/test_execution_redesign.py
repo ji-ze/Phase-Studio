@@ -511,8 +511,18 @@ def geometry_probe():
                 # spanning the full formula-row width.
                 assert len(columns)==1, [c.objectName() for c in columns]
                 assert columns[0]["column"].width()>0
-                for column in columns:
-                    assert box(column["actions"]).bottom()<box(window.validation_note).top()
+                # (Addendum 3.16.14) while the run is pending the window shows
+                # the centered processing state and the review columns are
+                # intentionally hidden (the old layout kept a blank canvas
+                # with viewer controls visible). The action-row geometry is
+                # therefore only asserted once structures exist.
+                if not completed:
+                    placeholder = window.search_placeholder
+                    assert placeholder is not None and placeholder.isVisibleTo(window)
+                    assert not window.structure_canvas.isVisibleTo(window)
+                else:
+                    for column in columns:
+                        assert box(column["actions"]).bottom()<box(window.validation_note).top()
                 if completed:
                     for artist in window._structure_depth_artists:
                         axis=artist.scatter.axes

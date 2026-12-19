@@ -148,7 +148,11 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         catalogue['offline'] = True
         w.refresh_models_button.click()
         models_done()
-        assert w.model_policy_error and w.model.currentText() == seed
+        # (Addendum 3.16.14) a failed refresh with previously loaded entries is
+        # degraded-but-usable: cached entries remain selected, no blocking
+        # policy error (only a completely empty catalogue blocks the run).
+        assert not w.model_policy_error and w.model.currentText() == seed
+        assert w.model_catalog['provenance'] == 'cached'
         assert 'verified' in w.connection_status.text()
         capture('08-offline-catalogue', w.dialog, w)
         catalogue['offline'] = False

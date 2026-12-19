@@ -66,7 +66,13 @@ def main():
         from phase_studio.oauth_diagnostics import run_credential_check
         return run_credential_check(sys.argv[index + 1], sys.argv[index + 2])
     if "--version" in sys.argv:
+        # Keep --version EXACTLY the version string (strict consumers);
+        # build identity is exposed via --build-id, About and the run log.
         print(VERSION)
+        return 0
+    if "--build-id" in sys.argv:
+        from phase_studio.build_identity import build_line
+        print(build_line())
         return 0
     for flag in ("--oauth-self-check", "--oauth-sign-in-check"):
         if flag in sys.argv:

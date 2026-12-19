@@ -59,6 +59,10 @@ class ErrorReport:
     operation: str = ""
     severity: str = "error"
     issues: tuple[ValidationIssue, ...] = ()
+    # (Addendum 3.16.14) optional absolute path to the native log of the
+    # failing component (e.g. Superflip .sflog); when set, the shared error
+    # dialog offers direct one-click access next to "Show details".
+    native_log_path: str = ""
 
     def diagnostic_block(self) -> str:
         lines = [
@@ -370,6 +374,10 @@ def build_error_report(
         technical_details=sanitize_error_details("\n".join(technical_parts)),
         operation=operation,
         severity=severity,
+        # (Addendum 3.16.14) native-log pickup: an exception raised next to a
+        # component run (e.g. missing Superflip XPLOR map) can carry the
+        # component's native log path; surface it as a one-click action.
+        native_log_path=str(getattr(error, "native_log_path", "") or ""),
     )
 
 
@@ -517,7 +525,10 @@ def show_phase_studio_error(
     details = QPlainTextEdit(report.diagnostic_block())
     details.setObjectName("errorDialogDetails")
     details.setReadOnly(True)
-    details.setLineWrapMode(QPlainTextEdit.NoWrap)
+    # (Addendum 3.16.14) technical details wrap at the dialog width so long
+    # paths stay visible without horizontal scrolling; the text remains
+    # selectable and copyable.
+    details.setLineWrapMode(QPlainTextEdit.WidgetWidth)
     details.setMinimumHeight(160)
     details.setMaximumHeight(220)
     details_font = QFont("Cascadia Mono")
@@ -535,6 +546,23 @@ def show_phase_studio_error(
     copy_button.setVisible(False)
     button_row.addWidget(details_button)
     button_row.addWidget(copy_button)
+    # (Addendum 3.16.14) direct access to the relevant native log, when the
+    # failing component left one on disk. Opens with the OS default viewer.
+    if report.native_log_path:
+        from pathlib import Path as _P
+        native_log_button = QPushButton("Open native log")
+        native_log_button.setObjectName("errorNativeLogButton")
+        native_log_button.setToolTip(
+            f"Open the native log of the failing component:\n{report.native_log_path}"
+        )
+        def _open_native_log() -> None:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            path = _P(report.native_log_path)
+            if path.is_file():
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+        native_log_button.clicked.connect(_open_native_log)
+        button_row.addWidget(native_log_button)
     button_row.addStretch(1)
 
     selected = {"label": ""}
