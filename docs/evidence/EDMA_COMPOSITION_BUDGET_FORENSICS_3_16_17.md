@@ -69,6 +69,24 @@ Jana m40 16 · composition-constrained selection".
 3. Jana2020 projekt po importu (m40/m50/cif, co Jana skutečně načetla).
 4. Případně referenční strukturu FujitaMOF·anti-B18H22 (pokud existuje).
 
+## Dodatek (3.16.17, na výzvu uživatele): rozbor „14 řádků M40 vs 16 CIF pozic"
+
+Žádný rozpor v datech — **14 byla chyba mého ad-hoc počítadla v analyzačním
+skriptu**, ne vlastnost EDMA. Přímým čtením `A_full_cell_edma_edma.m40`:
+
+- soubor má 37 řádků: 1 hlavička + 4 řádky transformační matice + **32 řádků
+  atomů = 16 atomů × 2 řádky** (každý atom: řádek s popiskem/souřadnicemi +
+  pokračovací řádek s výškou maxima);
+- 16 atomů = I1+Br1+Zn1+N1–N4+C1–C9 ✓ = hlavička „16" ✓ = CIF 16 pozic ✓
+  (oficiální parser aplikace hlásí 16 typed sites ze stejného souboru);
+- mé počítadlo počítalo řádky s ≥7 Whitespace-tokeny začínající písmenem —
+  EDMA ale u záporných souřadnic ** občas neoddělí znaménko mezerou**
+  (fixed-width sloupce): `C7 … 0.174179-0.005506` a
+  `C9 … 0.885645-0.010150` mají 6 tokenů → 2 atomy byly vynechány (14).
+- Nativní konsekvence: jakýkoli M40 parser MUSÍ parsovat fixní šířky
+  sloupců (ne jen tokenizaci) — produkční parser to dělá a proto hlásí 16.
+  Původní nativní výstupy zůstávají nezměněny.
+
 ## Artefakty
 
 - `C:/Users/GolemDev/AppData/Local/hermes/cache/scratch/edma_fujita_test2/RESULTS.json`

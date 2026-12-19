@@ -167,15 +167,20 @@
    "ONEFILE §11 vysvětleno: ranní cron build vyloučil PIL.AvifImagePlugin (porušuje test_packaging_optimization.py:39), 3.16.15 přestavby codec vrátily; skutečný růst +14.5 kB (0.018%); qtgl experiment 68.8 MB = -16.7% páka",
    "Ověřeno: test_final_wizard_release 3 passed (DPI 1.0/1.25/1.5), test_jana_completion 197 checks passed",
    "§5 audit kódu: metriky kol per-cycle z vlastní mapy; +/- atoms = EDMA-only re-run na stejné mapě (rozpočet kompozice nadřazen prahu)",
-   "§10 Astra: nedostupná (codex CLI neinstalován, žádný standalone OAuth), pokračováno autonomně"
+   "§10 Astra: nedostupná (codex CLI neinstalován, žádný standalone OAuth), pokračováno autonomně",
+   "Astra konsultace (uznano uzivatelem): hermes -z one-shot na gpt-6-astra pres openai-codex OAuth; 9 realnych screenshotu; 18 kB kriticka zprava v docs/evidence/addendum_3_16_17/ASTRA_UI_CONSULTATION.md; verdikt: wizard-after vyrazne lepsi ale ne dokoncily; top-10 seznam sloucen do zadnich_ukolu",
+   "M40 14/16 rozreseno: 14 byla chyba meho ad-hoc počitadla (>=7 tokenu); C7/C9 maji zapornou souradnici slepenou bez mezery (6 tokenu); soubor ma 16 atomu x 2 radky = 32; oficialni parser hlasi 16 spravne; doplneno do EDMA_COMPOSITION_BUDGET_FORENSICS_3_16_17.md",
+   "AVIF neni v UI nikde nabizen (jen PNG/PDF/SVG filtry); no-AVIF experimental onefile: sha f11c6a47..., 78290557 B (74.664 MiB), -4330679 B vs full build; startup 1.5 s, RAM 142 MB, verze/build-id OK, TOC bez _avif, PNG/PDF/SVG exporty OK; env-gated PHASE_STUDIO_NO_AVIF=1 v superflip.spec (default beze zmeny)",
+   "ui_focus_checks 59/59 + gui_polish_acceptance passed=True (83 artefaktu: about, chybove dialogy, result selection dense, account stavy) — vse po §6 zmenach"
   ],
   "zadni_ukoly": [
-   "P0 §4 dokončení: vyžádat fujita-B18 soubory od uživatele (inflip, run adresář s log.txt + *_edma.inp/m40/cif, Jana projekt po importu) a určit první místo ztráty na reálných datech",
-   "P1 §7 Run Overview rework (viewer dominance, odstranění duplicit, Round terminology, stavy)",
-   "P1 §8 Result Selection rework (dvě vyvážené části, Fit, Map Feedback skrytí, Pass to Jana2020)",
-   "P1 §9 About dialog + error dialogs + klasifikace chyb",
-   "§12 plná akceptace na EXE (screenshoty z distribuovaného EXE, DPI matice, rollback test)",
-   "§13 finální ONEFILE build po stabilizaci + plná regresní sada"
+   "P0 §4 dokonceni: fujita-B18 soubory od uzivatele (inflip, run adresar s log.txt, Jana projekt) — prvni misto ztraty na realnych datech",
+   "§7 Run Overview rework — Astra top1: protichudne stavy (Complete vs 0 of 1 rounds vs Validating input), Round vs Cycle terminologie, clipped strip v pending, jeden Fit toolbar, kamery mimo viewer, +/− atoms help",
+   "§8 Result Selection rework — Astra top2/5: dominantni Pass to Jana2020, Selected vs Recommended oddelene, charge-flipping vs Structure prediction souradnice, 70 CIF sites vs 1 atomic site vysvetleni, 1 atomic sites gramatika",
+   "§9 About: separator kolem Authors, build string sekundarne; chybove dialogy: sirsi primary button, Open Superflip log, souhrn zalozen na skutecne pricine",
+   "Powder: wavelength zprava 3x -> 1 akcni inline zprava; readiness story (Refreshing models + Not connected + Run)",
+   "§12 EXE akceptance se screenshoty z distribuce (no-AVIF experiment ci plny build — rozhodnuti uzivatele)",
+   "§13 finalni ONEFILE + plna regresni sada (1207+)"
   ],
   "blokace": [
    "Fujita-B18 soubory nejsou na stroji (C:/ i E:/ prohledány) — bez nich nelze určit skutečnou kompozici do EDMA v reálném případě ani identitu buildu (log.txt s Wrapper SHA chybí)",

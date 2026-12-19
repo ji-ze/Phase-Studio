@@ -116,13 +116,22 @@ a = Analysis(
         "PySide2",
         "tkinter",
         "matplotlib.backends.backend_tkagg",
-        # Pillow plugin exclusions are NOT safe: the offline packaging
-        # acceptance exercises matplotlib savefig over all registered image
-        # formats including .avif (2026-12-18: excluding PIL.AvifImagePlugin
-        # made both builds fail acceptance with "The installed pillow
-        # version does not support avif"). Do not trim Pillow plugins
-        # without re-deriving the acceptance contract.
-    ],
+        # Pillow plugin exclusions are NOT safe by default: the offline
+        # packaging acceptance exercises matplotlib savefig over all
+        # registered image formats including .avif (2026-12-18: excluding
+        # PIL.AvifImagePlugin made both builds fail acceptance with "The
+        # installed pillow version does not support avif"). Do not trim
+        # Pillow plugins without re-deriving the acceptance contract.
+    ] + (
+        # (Addendum 3.16.17 §11, user-approved experiment) opt-in AVIF-less
+        # distribution: PHASE_STUDIO_NO_AVIF=1 drops PIL.AvifImagePlugin and
+        # with it the _avif codec binary. UI export filters are PNG/PDF/SVG
+        # only (hkl_diagnostics_ui, input_analysis_ui); no user-facing path
+        # can produce an .avif file. Default (unset) keeps the codec so the
+        # packaging acceptance contract stays intact.
+        ["PIL.AvifImagePlugin"]
+        if os.environ.get("PHASE_STUDIO_NO_AVIF") == "1" else []
+    ),
     noarchive=False,
     optimize=0,
 )

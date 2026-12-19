@@ -1,0 +1,14 @@
+{
+ "sha256": "f11c6a47c2d23b4740f5a0eb42b8bbef956b688d28dc55f987b32ec4a2955b55",
+ "size_bytes": 78290557,
+ "size_mb": 78.291,
+ "size_mib": 74.664,
+ "full_build_bytes": 82621236,
+ "delta_bytes": -4330679,
+ "--version": "2.0.8-development",
+ "--build-id": "Build 61f0675 \ufffd 2026-12-19 20:04 UTC \ufffd combined-safe-onefile \ufffd dirty \ufffd sha256-f11c6a47c2d2",
+ "startup_log_seconds": 1.5,
+ "wizard_ram_bytes": 142229504,
+ "probe_exit_code": 1,
+ "run_log_head": "\n============================================================\nPhase Studio 2.0.8-development session\nStarted: 2026-12-19T21:17:40+01:00\n============================================================\n21:17:40.642 Phase Studio Jana Superflip wrapper started\n21:17:40.642 Jana project: C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\noavif_probe2\n21:17:40.642 Input: C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\noavif_probe2\\probe.inflip\n21:17:40.642 Project log: C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\noavif_probe2\\log.txt\n21:17:40.642 Phase Studio version: 2.0.8-developmen"
+}
