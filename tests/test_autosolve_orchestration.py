@@ -45,8 +45,7 @@ def main():
 
     app = QApplication.instance() or QApplication([sys.argv[0]])
 
-    appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
-    appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
+    import test_jana_completion as tjc
 
     tmp = Path(tempfile.mkdtemp())
 
@@ -98,7 +97,7 @@ def main():
         )
 
     def make_window(option, cycles_done, extra_cfg=None):
-        win = appmod.IterativeSuperflipPipelineQtGUI()
+        win = tjc.inert_window(appmod)
         # Model-catalog prefetch is outside this orchestration unit test. If
         # its deferred worker reports while processEvents() drives a handoff,
         # never allow the real modal error dialog to block the harness.

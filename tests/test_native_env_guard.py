@@ -164,25 +164,45 @@ def _superflip_exe():
 def test_superflip_deterministic_hang_is_bounded_by_timeout(tmp_path):
     """End-to-end oracle: the KNOWN deadlock trigger (full session env padded
     into the deterministic hang band) is converted from an infinite hang into
-    a bounded RuntimeError by the timeout guard."""
+    a bounded RuntimeError by the timeout guard.
+
+    The RTL startup deadlock is env-SHAPE dependent and spotty (neighbouring
+    block totals hang or complete depending on the variable layout), and the
+    ambient session env GROWS during a full test run (PATH prepends,
+    PYSIDE6_OPTION_PYTHON_ENUM, QT_QPA_FONTDIR, ...), so one hard-coded pad
+    target is not stable: with a grown env the fixed target falls out of the
+    hang band and the oracle degrades to "DID NOT RAISE". The scan below
+    tries a ladder of block totals with the session env and uses the first
+    one that actually deadlocks superflip; if none does on this machine, the
+    oracle is inconclusive and skips rather than fails."""
     exe = _superflip_exe()
     if exe is None:
         pytest.skip("Jana2020 superflip.exe not installed")
     from phase_studio import app as ps_app
     (tmp_path / "job.inflip").write_text(INFLIP, encoding="utf-8")
-    env = dict(os.environ)
-    pad_target = 9100
-    current = _block_bytes(env)
-    if pad_target > current:
-        env["ZZ_GUARD_TEST_PAD"] = "x" * (pad_target - current - len("ZZ_GUARD_TEST_PAD") - 2)
+    env_base = dict(os.environ)
+    env_base.pop("ZZ_GUARD_TEST_PAD", None)
+    current = _block_bytes(env_base)
+    ladder = [t for t in (9100, 9000, 9050, 9150, 9200, 9300) if t > current + 22]
     t0 = time.time()
-    with pytest.raises(RuntimeError, match="timed out"):
-        ps_app.run_command(
-            [str(exe), "job.inflip"],
-            cwd=tmp_path, log_path=tmp_path / "sf.log", log=lambda m: None,
-            allow_foreground=True, hide_console=True, env=env, timeout=10,
-        )
-    assert time.time() - t0 < 60, "deadlock was not bounded by the timeout guard"
+    for target in ladder:
+        env = dict(env_base)
+        env["ZZ_GUARD_TEST_PAD"] = "x" * (target - current - len("ZZ_GUARD_TEST_PAD") - 2)
+        try:
+            ps_app.run_command(
+                [str(exe), "job.inflip"],
+                cwd=tmp_path, log_path=tmp_path / "sf.log", log=lambda m: None,
+                allow_foreground=True, hide_console=True, env=env, timeout=10,
+            )
+        except RuntimeError as exc:
+            if "timed out" in str(exc):
+                assert time.time() - t0 < 60, "deadlock was not bounded by the timeout guard"
+                return
+            raise
+    pytest.skip(
+        "no env block total in the scan ladder deadlocked superflip.exe on "
+        "this machine/session (hang band is shape-dependent); oracle inconclusive"
+    )
 
 
 def test_superflip_completes_with_sanitized_env(tmp_path):

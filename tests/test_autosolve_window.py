@@ -82,9 +82,7 @@ def main():
         periodic_connectivity_unwrap,
     )
     from phase_studio.map_quality import MapQualityMetrics, ValidationProfile
-
-    appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
-    appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
+    import test_jana_completion as tjc
 
     tmp = Path(tempfile.mkdtemp())
 
@@ -125,7 +123,7 @@ def main():
         )
 
     def make_window(option="A"):
-        backend = appmod.IterativeSuperflipPipelineQtGUI()
+        backend = tjc.inert_window(appmod)
         backend.current_validation_profile = ValidationProfile.REFERENCE_AND_HOLDOUT
         backend._autosolve_prediction_cycles = set(range(1, 1000))
         backend._show_error_report = lambda *_args, **_kwargs: None
@@ -1397,7 +1395,7 @@ def main():
     # launch_autosolve_from_jana); the pre-show fit only has an estimated
     # frame height, and the window must refit itself once shown. Before the
     # fix the top row was cut by ~9 px here.
-    backend = appmod.IterativeSuperflipPipelineQtGUI()
+    backend = tjc.inert_window(appmod)
     backend.current_validation_profile = ValidationProfile.REFERENCE_AND_HOLDOUT
     for i in range(6):
         backend._append_execution_log(f"[Jana2020] pre-show line {i + 1}", level="INFO")
@@ -1449,7 +1447,7 @@ def main():
     # =====================================================================
     job_a = tmp / "ID00003652_VE048_Superflip.inflip"
     job_a.write_text("title a\n", encoding="utf-8")
-    backend_a = appmod.IterativeSuperflipPipelineQtGUI()
+    backend_a = tjc.inert_window(appmod)
     win = AutosolveWindow(backend_a, "A", inflip_path=job_a)
     win.resize(1280, 900)
     win.show()
@@ -1490,7 +1488,7 @@ def main():
     win._refresh_tick()
     check("input: once the run is captured, the RunConfig's own .inflip is authoritative", win.status_secondary.text() == "Jana2020 input: second_job_Superflip.inflip")
     win.close()
-    backend_c = appmod.IterativeSuperflipPipelineQtGUI()
+    backend_c = tjc.inert_window(appmod)
     job_c = tmp / "third_job.inflip"
     job_c.write_text("title c\n", encoding="utf-8")
     win = AutosolveWindow(backend_c, "B", inflip_path=job_c)

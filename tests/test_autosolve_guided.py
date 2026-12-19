@@ -179,8 +179,6 @@ def main():
     from phase_studio.map_quality import ValidationProfile
     import test_jana_completion as tjc
 
-    appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
-    appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
     PROFILE = ValidationProfile.REFERENCE_FREE
 
     # Safety net: outside the explicit fakes nothing external may run.
@@ -228,7 +226,7 @@ def main():
             current_reflections=[appmod.Reflection(1, 0, 0, 10.0, 1.0)],
             validation_context=SimpleNamespace(profile=PROFILE),
         )
-        win = appmod.IterativeSuperflipPipelineQtGUI()
+        win = tjc.inert_window(appmod)
         # The Driver is the only consumer of the backend queue (the backend's
         # own 50 ms poll timer would otherwise race it for events).
         win.timer.stop()

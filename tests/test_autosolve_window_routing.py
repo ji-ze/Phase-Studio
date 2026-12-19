@@ -36,6 +36,15 @@ def main():
     import phase_studio.jana_superflip as js
     from phase_studio.autosolve_window import AutosolveWindow
 
+    # Class-level patches for the internally constructed backend
+    # (launch_autosolve_from_jana). Saved and restored before main()
+    # returns: leaving them installed leaks no-op load/save_settings to
+    # every later test module in the same process (full-suite-only
+    # failures -- see test_jana_completion.inert_window).
+    _real_save = appmod.IterativeSuperflipPipelineQtGUI.save_settings
+    _real_load = appmod.IterativeSuperflipPipelineQtGUI.load_settings
+    _real_start = appmod.IterativeSuperflipPipelineQtGUI.start_run
+    _real_exec = QApplication.exec
     appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
     appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
     appmod.IterativeSuperflipPipelineQtGUI.start_run = lambda self: self._set_run_status("RUNNING")
@@ -261,7 +270,13 @@ def main():
                       started[0]._combo_value("sharped_model") == js_guided.PHASE_SEARCH_MODEL)
         finally:
             restore()
-    appmod.IterativeSuperflipPipelineQtGUI.start_run = lambda self: self._set_run_status("RUNNING")
+
+    # Restore the real class methods before returning (see the note at the
+    # top of main()): no-op leaks here broke later settings-loading tests.
+    appmod.IterativeSuperflipPipelineQtGUI.save_settings = _real_save
+    appmod.IterativeSuperflipPipelineQtGUI.load_settings = _real_load
+    appmod.IterativeSuperflipPipelineQtGUI.start_run = _real_start
+    QApplication.exec = _real_exec
 
     failures = [name for name, ok in results_log if not ok]
     print()

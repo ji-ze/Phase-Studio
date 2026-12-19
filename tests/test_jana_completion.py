@@ -15,6 +15,30 @@ from phase_studio.version import VERSION
 
 results_log = []
 
+
+def inert_window(appmod):
+    """Construct IterativeSuperflipPipelineQtGUI with settings I/O disabled.
+
+    The class-level load_settings/save_settings are patched to no-ops ONLY
+    for the duration of the constructor call, then restored.  The returned
+    window keeps instance-level no-op shadows so the fixture never touches
+    persistent settings.  (Patching the class permanently leaks the no-ops
+    to every later test in the process and silently broke full-suite runs
+    -- the real load_settings became a no-op for later test modules.)
+    """
+    _real_save = appmod.IterativeSuperflipPipelineQtGUI.save_settings
+    _real_load = appmod.IterativeSuperflipPipelineQtGUI.load_settings
+    appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
+    appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
+    try:
+        win = appmod.IterativeSuperflipPipelineQtGUI()
+    finally:
+        appmod.IterativeSuperflipPipelineQtGUI.save_settings = _real_save
+        appmod.IterativeSuperflipPipelineQtGUI.load_settings = _real_load
+    win.save_settings = lambda: None
+    win.load_settings = lambda: None
+    return win
+
 CIF = """data_test
 _cell_length_a 10.0
 _cell_length_b 10.0
@@ -77,9 +101,25 @@ def build_window(appmod, source="deblurred", launch_mode="phase_recycling", cycl
     from phase_studio.map_quality import MapQualityMetrics, ValidationProfile
     import gemmi
 
+    # The fixture window must not touch persistent settings, but patching the
+    # CLASS would leak the no-op methods to every later test in the process
+    # (the real load_settings silently became a no-op for the rest of the
+    # suite and broke settings-loading tests -- e.g. map_feedback
+    # test_full_configuration_uses_same_intensity_significance_unit, which
+    # failed only in full-suite runs). Patch the class only for the duration
+    # of the constructor call, then restore it; keep the fixture window
+    # itself inert via instance-level shadows.
+    _real_save = appmod.IterativeSuperflipPipelineQtGUI.save_settings
+    _real_load = appmod.IterativeSuperflipPipelineQtGUI.load_settings
     appmod.IterativeSuperflipPipelineQtGUI.save_settings = lambda self: None
     appmod.IterativeSuperflipPipelineQtGUI.load_settings = lambda self: None
-    win = appmod.IterativeSuperflipPipelineQtGUI()
+    try:
+        win = appmod.IterativeSuperflipPipelineQtGUI()
+    finally:
+        appmod.IterativeSuperflipPipelineQtGUI.save_settings = _real_save
+        appmod.IterativeSuperflipPipelineQtGUI.load_settings = _real_load
+    win.save_settings = lambda: None
+    win.load_settings = lambda: None
     tmp = Path(tempfile.mkdtemp())
 
     def model(name):
