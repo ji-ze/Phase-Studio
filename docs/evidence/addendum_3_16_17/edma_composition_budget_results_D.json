@@ -1,0 +1,22 @@
+{
+ "m40_header_first": "16",
+ "m40_rows": 14,
+ "cif_sites": 16,
+ "cif_element_histogram": {
+  "I": 1,
+  "Br": 1,
+  "Zn": 1,
+  "N": 4,
+  "C": 9
+ },
+ "log": [
+  "XPLOR map normalized atomically for Superflip/EDMA strict reader: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\audit\\new_structures\\1549066\\branch_B\\map_B_deb.xplor -> C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\D_with_hydrogen\\map_B_deb.xplor \u00b7 SHA-256 7a936d54587e25245dd66e75ae0e1cb9ccabbb47912b533a868d3f7ab9d1a579",
+  "  [EDMA] Superflip map \u00b7 threshold 0.5 \u03c3",
+  "  map \u03c3=0.298759 \u00b7 plimit=0.149379",
+  "  $ EDMA.exe D_h_edma_edma.inp",
+  "  [EDMA] Jana peak protocol preserved: density and integrated charge; ADP unavailable",
+  "  [EDMA] CIF mirrors the Jana m40 model: 16 typed sites from D_h_edma_edma.m40",
+  "  [EDMA] ADP unavailable: maxima contain charge/density, not Biso/Uiso; no conversion or clamping applied",
+  "  [EDMA] Site lineage \u00b7 raw detected 106 \u00b7 independent ASU 16 \u00b7 Jana m40 16 \u00b7 composition-constrained selection"
+ ]
+}

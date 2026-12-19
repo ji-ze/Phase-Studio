@@ -1,0 +1,102 @@
+{
+ "A_full_cell": {
+  "composition_lines": [
+   "composition I4 Br4 Zn4 N16 C32",
+   "numberofatoms composition"
+  ],
+  "log": [
+   "XPLOR map normalized atomically for Superflip/EDMA strict reader: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\audit\\new_structures\\1549066\\branch_B\\map_B_deb.xplor -> C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\A_full_cell\\map_B_deb.xplor \u00b7 SHA-256 7a936d54587e25245dd66e75ae0e1cb9ccabbb47912b533a868d3f7ab9d1a579",
+   "  [EDMA] Superflip map \u00b7 threshold 0.5 \u03c3",
+   "  map \u03c3=0.298759 \u00b7 plimit=0.149379",
+   "  $ EDMA.exe A_full_cell_edma_edma.inp",
+   "  [EDMA] Jana peak protocol preserved: density and integrated charge; ADP unavailable",
+   "  [EDMA] CIF mirrors the Jana m40 model: 16 typed sites from A_full_cell_edma_edma.m40",
+   "  [EDMA] ADP unavailable: maxima contain charge/density, not Biso/Uiso; no conversion or clamping applied",
+   "  [EDMA] Site lineage \u00b7 raw detected 106 \u00b7 independent ASU 16 \u00b7 Jana m40 16 \u00b7 composition-constrained selection"
+  ],
+  "m40_header_first": "16",
+  "m40_rows": 14,
+  "element_histogram": {
+   "I1": 1,
+   "Br1": 1,
+   "Zn1": 1,
+   "N1": 1,
+   "N2": 1,
+   "N3": 1,
+   "N4": 1,
+   "C1": 1,
+   "C2": 1,
+   "C3": 1,
+   "C4": 1,
+   "C5": 1,
+   "C6": 1,
+   "C8": 1
+  },
+  "cif_sites": 16,
+  "cif_element_histogram": {
+   "I": 1,
+   "Br": 1,
+   "Zn": 1,
+   "N": 4,
+   "C": 9
+  },
+  "cif": "C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\A_full_cell\\A_full_cell_edma_edma.cif"
+ },
+ "B_per_asu": {
+  "composition_lines": [
+   "composition I1 Br1 Zn1 N4 C8",
+   "numberofatoms composition"
+  ],
+  "log": [
+   "XPLOR map normalized atomically for Superflip/EDMA strict reader: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\audit\\new_structures\\1549066\\branch_B\\map_B_deb.xplor -> C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\B_per_asu\\map_B_deb.xplor \u00b7 SHA-256 7a936d54587e25245dd66e75ae0e1cb9ccabbb47912b533a868d3f7ab9d1a579",
+   "  [EDMA] Superflip map \u00b7 threshold 0.5 \u03c3",
+   "  map \u03c3=0.298759 \u00b7 plimit=0.149379",
+   "  $ EDMA.exe B_per_asu_edma_edma.inp",
+   "  [EDMA] Jana peak protocol preserved: density and integrated charge; ADP unavailable",
+   "  [EDMA] CIF mirrors the Jana m40 model: 4 typed sites from B_per_asu_edma_edma.m40",
+   "  [EDMA] ADP unavailable: maxima contain charge/density, not Biso/Uiso; no conversion or clamping applied",
+   "  [EDMA] Site lineage \u00b7 raw detected 106 \u00b7 independent ASU 4 \u00b7 Jana m40 4 \u00b7 composition-constrained selection"
+  ],
+  "m40_header_first": "4",
+  "m40_rows": 4,
+  "element_histogram": {
+   "I1": 1,
+   "N1": 1,
+   "C1": 1,
+   "C2": 1
+  },
+  "cif_sites": 4,
+  "cif_element_histogram": {
+   "I": 1,
+   "N": 1,
+   "C": 2
+  },
+  "cif": "C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\B_per_asu\\B_per_asu_edma_edma.cif"
+ },
+ "C_iodine_only": {
+  "composition_lines": [
+   "composition I1",
+   "numberofatoms composition"
+  ],
+  "log": [
+   "XPLOR map normalized atomically for Superflip/EDMA strict reader: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\audit\\new_structures\\1549066\\branch_B\\map_B_deb.xplor -> C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\C_iodine_only\\map_B_deb.xplor \u00b7 SHA-256 7a936d54587e25245dd66e75ae0e1cb9ccabbb47912b533a868d3f7ab9d1a579",
+   "  [EDMA] Superflip map \u00b7 threshold 0.5 \u03c3",
+   "  map \u03c3=0.298759 \u00b7 plimit=0.149379",
+   "  $ EDMA.exe C_iodine_only_edma_edma.inp",
+   "  [EDMA] Jana peak protocol preserved: density and integrated charge; ADP unavailable",
+   "  [EDMA] CIF mirrors the Jana m40 model: 1 typed sites from C_iodine_only_edma_edma.m40",
+   "  [EDMA] ADP unavailable: maxima contain charge/density, not Biso/Uiso; no conversion or clamping applied",
+   "  [EDMA] Site lineage \u00b7 raw detected 106 \u00b7 independent ASU 1 \u00b7 Jana m40 1 \u00b7 composition-constrained selection"
+  ],
+  "m40_header_first": "1",
+  "m40_rows": 1,
+  "element_histogram": {
+   "I1": 1
+  },
+  "cif_sites": 1,
+  "cif_element_histogram": {
+   "I": 1
+  },
+  "cif": "C:\\Users\\GolemDev\\AppData\\Local\\hermes\\cache\\scratch\\edma_fujita_test2\\C_iodine_only\\C_iodine_only_edma_edma.cif"
+ }
+}

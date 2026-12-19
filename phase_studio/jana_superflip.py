@@ -1369,7 +1369,10 @@ class _JanaWorkflowWizard:
     WIZARD_MIN_WIDTH = 720
     WIZARD_PREFERRED_WIDTH = 1000
     WIZARD_MAX_WIDTH = 1040
-    WIZARD_PREFERRED_HEIGHT = 720
+    # (Addendum 3.16.17 §6) monocrystal Wizard target height: the content of
+    # the configuration page is ~300 px plus brand/footer chrome, so a compact
+    # 540 px window holds it without empty space (user spec: 450-550).
+    WIZARD_PREFERRED_HEIGHT = 540
     WIZARD_MAX_SCREEN_FRACTION = 0.92
 
     def _available_screen_width(self) -> int:
@@ -1698,6 +1701,15 @@ class _JanaWorkflowWizard:
                 if self.dialog.height() in (690, 760):
                     self.dialog.resize(self.dialog.width(), self._preferred_dialog_height())
             self.settings.setValue("wizard/contentGeometryV2", True)
+            # (Addendum 3.16.17 §6) the dialog height always fits the content.
+            # A persisted window taller than what the current page needs is
+            # stale -- earlier builds simply had more content. Such heights
+            # are shrunk to the content need once per page-fit; the user's
+            # width and position are preserved. Growing beyond the content
+            # (user-enlarged) is left alone.
+            _preferred_height = self._preferred_dialog_height()
+            if self.dialog.height() > _preferred_height + 24:
+                self.dialog.resize(self.dialog.width(), _preferred_height)
             if not restored and self.jana_parent_rect is not None:
                 self.dialog.move(self.dialog.pos()+self.jana_parent_rect.center()-self.dialog.frameGeometry().center())
             from phase_studio.ui_branding import clamp_window_to_available_screen
@@ -2046,10 +2058,8 @@ class _JanaWorkflowWizard:
 
     def _workflow_changed(self) -> None:
         key = self._current_workflow()
-        self.processing_progress.setVisible(key == WORKFLOW_SUPERFLIP_SHARPED)
-        # (Addendum 3.16.13) the workflow summary line is removed as
-        # redundant: the processing panel itself shows rounds and model.
-        # 2.0.8: workflow cards no longer exist (single-workflow Wizard).
+        # (Addendum 3.16.17 §6) the workflow breadcrumb was removed; nothing
+        # workflow-dependent remains visible on this page beyond the panel.
         cycles_visible = key in (WORKFLOW_SUPERFLIP_SHARPED, WORKFLOW_PHASE_RECYCLING)
         self.cycles.setVisible(cycles_visible)
         if self.cycles_label is not None:
@@ -2918,13 +2928,18 @@ class _JanaWorkflowWizard:
         self.processing_panel.setStyleSheet(
             "QFrame#processingPanel { background-color:#eef4fc;"
             " border:1px solid #c9dcf2; border-radius:6px; }"
+            # (Addendum 3.16.17 §6) the global sheet paints plain QWidgets
+            # white; inside the light-blue panel that showed up as white
+            # rectangles behind every form label. Labels and spacer rows in
+            # the panel are transparent -- input widgets keep their fields.
+            " QFrame#processingPanel QLabel, QFrame#processingPanel .QWidget {"
+            " background:transparent; }"
         )
         self.processing_panel_layout = QVBoxLayout(self.processing_panel)
         self.processing_panel_layout.setContentsMargins(12, 8, 12, 10)
         self.processing_panel_layout.setSpacing(6)
-        self.processing_progress = QLabel('Configure processing → <b>Run</b> → SharpED results → Jana2020 selection')
-        self.processing_progress.setStyleSheet('color:#52658b;')
-        self.processing_panel_layout.addWidget(self.processing_progress)
+        # (Addendum 3.16.17 §6) workflow breadcrumb removed as redundant;
+        # the stack of section headings carries the structure on its own.
         self.processing_heading = QLabel('PROCESSING CONFIGURATION')
         self.processing_heading.setStyleSheet('color:#173c6d; font-weight:700; letter-spacing:0.4px;')
         self.processing_panel_layout.addWidget(self.processing_heading)
@@ -2985,9 +3000,9 @@ class _JanaWorkflowWizard:
         self.cycles_label = self.processing_form.labelForField(self.cycles_row)
 
         def update_cycle_guidance(value: int) -> None:
+            # (Addendum 3.16.17 §6) companion text kept to one short line.
             self.cycles_recommendation.setText(
-                "Each round is one Superflip → SharpED processing sequence. Additional rounds "
-                "increase processing time and may improve the iterative solution."
+                "One Superflip → SharpED sequence per round."
             )
 
         self.cycles.valueChanged.connect(update_cycle_guidance)
@@ -3394,8 +3409,8 @@ class _JanaWorkflowWizard:
         self.validation_heading.setObjectName("configurationValidationHeading")
         validation_body.addWidget(self.validation_heading)
         self.warning_text = QLabel(
-            "SharpED predictions may contain artifacts. Validate the selected result against "
-            "original measured diffraction data and independent crystallographic refinement."
+            "SharpED predictions may contain artifacts — validate the selected "
+            "result against the measured diffraction data."
         )
         self.warning_text.setWordWrap(True)
         validation_body.addWidget(self.warning_text)
@@ -3597,7 +3612,12 @@ class _JanaWorkflowWizard:
         self.run_validation_label.setWordWrap(True)
         self.run_validation_label.setStyleSheet("color:#e0a558;")
         self.run_validation_label.setVisible(False)
-        self.page2_layout.addWidget(self.powder_group)
+        # (Addendum 3.16.17 §6) powder repartitioning sits directly below
+        # Processing Configuration (not at the page bottom): it is the second
+        # most prominent configuration element when a verified powder load
+        # shows the section; monocrystal data never shows it.
+        self.page2_layout.insertWidget(
+            self.page2_layout.indexOf(self.processing_panel) + 1, self.powder_group)
         self.page2_layout.addWidget(self.run_validation_label)
 
         def sync_powder_dependency(_value=None) -> None:
@@ -3806,8 +3826,6 @@ class _JanaWorkflowWizard:
             self.scroll_area.verticalScrollBar().setValue(0)
 
         def sync_processing_navigation(_value=None) -> None:
-            self.processing_progress.setText(
-                'Configure processing → <b>Run</b> → SharpED results → Jana2020 selection')
             self.primary_button.setText('Run phasing')
             self.primary_button.setToolTip(
                 'Start the Superflip + SharpED rounds, then review results for the Jana2020 handoff.')
