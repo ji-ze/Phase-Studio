@@ -27,10 +27,18 @@ def run(directory):
     if source.with_suffix('.m90').is_file():shutil.copy2(source.with_suffix('.m90'),local.with_suffix('.m90'))
     profile='jana' if (getattr(sys,'frozen',False) and Path(sys.executable).name.lower()=='phase_studio.exe') else os.environ.get('PHASE_STUDIO_GUI_PROFILE','standalone')
     app=QApplication.instance() or QApplication([]);a.apply_phase_studio_style(app);rows={}
+    # 3.16.17: opt-in bigger screenshots (UI_SHOT_SCALE=2) — doubled
+    # application font; snap() enlarges each window by the same factor.
+    _shot=float(os.environ.get('UI_SHOT_SCALE','1'))
+    if _shot!=1:
+        _f=app.font();_f.setPointSizeF(max(6.0,_f.pointSizeF()*_shot));app.setFont(_f)
     def settle():
         for _ in range(20):app.processEvents()
     def snap(name,widget):
-        settle();assert widget.grab().save(str(out/(name+'.png')))
+        settle()
+        if _shot!=1:
+            widget.resize(int(widget.width()*_shot),int(widget.height()*_shot));settle()
+        assert widget.grab().save(str(out/(name+'.png')))
         rows[name]=dict(geometry=widget.geometry().getRect(),dpr=widget.devicePixelRatioF())
     qt_imports = js._qt_imports
     def isolated_settings(*parts):
