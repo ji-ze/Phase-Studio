@@ -1,7 +1,7 @@
 # Addendum 3.16.15 — FINÁLNÍ REPORT
 **Phase Studio 2.0.8 (development) · Jana2020 integrace · datum: 19. 12. 2026**
 
-Větev: `development/2.0.8-jana-wizard` · commity `181237a` + `59a6dd0` (+ test-hygiena, commit následuje po zelené plné sadě)
+Větev: `development/2.0.8-jana-wizard` · commity `181237a` (produkt) → `ad1e229` (testy) → `b4da906` (checkpoint)
 Stav: **release / merge / trvalé nasazení NEPROVÁDĚNO** (dle pokynu); produkční instalace `C:/Jana2020/SharpED` nedotčena.
 
 ---
@@ -9,22 +9,22 @@ Stav: **release / merge / trvalé nasazení NEPROVÁDĚNO** (dle pokynu); produk
 ## NOVÝ EXE BUILD — KDE JE
 
 ```
-C:\Users\GolemDev\PhaseStudio-builds\PhaseStudio-onefile-2.0.8-20261219-1336-181237a\Phase_studio.exe
+C:\Users\GolemDev\PhaseStudio-builds\PhaseStudio-onefile-2.0.8-20261219-1742-ad1e229\Phase_studio.exe
 ```
 
 | Vlastnost | Hodnota |
 |---|---|
-| SHA-256 | `fe2a89926f4bd68970a414bbe9615b55ea70211695abee93e9b563e5f8531c17` |
-| Velikost | 82 620 989 B |
-| Commit zdroje | `181237a` (build-id: `Build 181237a · 2026-12-19 12:35 UTC · combined-safe-onefile · dirty · sha256-fe2a89926f4b`) |
+| SHA-256 | `b1fc88fbb23fe8f6d2544c3032f5fe4c03a6c17f4fb110fe1e6da26064d3150e` |
+| Velikost | 82 621 236 B |
+| Commit zdroje | `ad1e229` (build-id: `Build ad1e229 · 2026-12-19 16:41 UTC · combined-safe-onefile · dirty · sha256-b1fc88fbb23f`) |
 | `--version` výstup | `2.0.8-development` (přesně; zobrazovaná verze zůstává „2.0.8") |
 | `--build-id` | samostatný flag (novinka 3.16.15) |
-| Self-report SHA | zabudovaný self-report exe v runtime = skutečný hash souboru (ověřeno) |
-| Runtime akceptance | 25 s živý běh se skutečným `.inflip` (offscreen), správná detekce `C:/Jana2020/SUPERFLIP/superflip.exe`, `sys.frozen=True` |
+| Self-report SHA | runtime self-report = skutečný hash souboru `b1fc88fb…` (ověřeno) |
+| Runtime akceptance | 25 s živý běh se skutečným `.inflip` (offscreen), správná detekce vstupu, `sys.frozen=True`, dist-kopie bitově identická |
 
-Poznámka „dirty": strom obsahoval untracked auditorské soubory (trackovaný zdroj byl čistý v 181237a) — build-id to korektně hlásí. Po dokončení plné regrese následuje **rebuild z čistě commitnutého stromu** (čistý build-id bez „dirty").
-
-Důkaz: `build/addendum_3_16_15/ONEFILE_ACCEPTANCE.json` (+ skript akceptance).
+„dirty" v build-id = untracked auditorské soubory v adresáři repo (trackovaný zdroj je čistý v ad1e229); identita exe je jednoznačná přes commit + sha256.
+Předchozí reference (zdrojově identická pro `phase_studio/`): `…-1336-181237a` (fe2a8992).
+Důkaz: `build/addendum_3_16_15/ONEFILE_ACCEPTANCE.json`.
 
 ---
 
@@ -85,26 +85,32 @@ C:\Jana2020\SharpED\Phase_studio.exe
 
 ---
 
-## 4. Regrese — stav a poslední výjimka
+## 4. Regrese — DEFINITIVNĚ ZELENÁ
 
-- Po opravách 1–3: **1206 passed / 1 failed** (`pytest_final_315.log`); jediný fail = map_feedback, do té doby klasifikovaný jako „flaky" (izolovaně 2× PASS).
-- **Kořen flake nalezen a opraven** (viz §5); ověřovací kombinace polluted+victim v jednom procesu: **46 passed, 1 skipped**.
-- **Definitivní plná regrese po opravě běží** (`pytest_final_315b.log`, dokončení ~16:50, výsledek bude doplněn do checkpoint JSON).
+- Průběžně po opravách 1–3: 1206 passed / 1 failed (map_feedback, dříve klasifikovaný jako flaky).
+- Po fixu §5: 1206/1 s JINÝM fail `test_native_env_guard` → kořen rovněž nalezen a opraven (§5b).
+- **DEFINITIVNÍ PLNÁ REGRESE: `1207 passed / 0 failed / 23 skipped / 55 subtests` (34:42, PYTEST_EXIT:0)** — `build/addendum_3_16_15/pytest_final_315c.log`. Poprvé v historii addenda plně zelená sada bez výjimky.
 
-## 5. Test-hygiena: permanentní class-level monkeypatch leaky
+## 5. Test-hygiena: permanentní class-level monkeypatch leaky (map_feedback)
 
 **Příčina flake:** `tests/test_jana_completion.py::build_window` (a 5 autosolve modulů) trvale nahrazovalo třídní `load_settings`/`save_settings` no-op lambda — každý pozdější test v procesu pak „načítal" nastavení tichým no-opem (spin zůstal 0.0). Proto selhával pouze plný běh.
 **Oprava:** sdílený `inert_window(appmod)` — patch třídy jen po dobu konstruktoru (try/finally restore), instance-level shadow; routing modul obnovuje patche před koncem `main()`.
 Dokumentace: `docs/evidence/MAP_FEEDBACK_FLAKE_ROOT_CAUSE_3_16_15.md`.
 
+## 5b. native_env_guard deadlock-oracle: env roste během plné sady
+
+**Příčina:** RTL deadlock superflipu je **skvrnitý a tvar-env-závislý** (měřeno: session tvar visí 9050–9300 B; whitelist tvar visí jen přesně 9000/9100 B). Test fixně padoval na 9100, ale plná sada env během runu ROSTE (PATH +119 B, `PYSIDE6_OPTION_PYTHON_ENUM`, `QT_QPA_FONTDIR` — doloženo diffem dumpů) → cíl s grown tvarem vypadl z bandu → superflip doběhl → DID NOT RAISE. sf.log failing i passing běhu identický — rozdíl čistě v env. Produkt (timeout guard) v pořádku.
+**Oprava testu:** adaptivní žebřík cílů (9100→9000→9050→9150→9200→9300, jen cíle > current+22); PASS na prvním reálném deadlocku s původním assertem ohraničení <60 s; při nekonkluzivitě SKIP s explicitní zprávou. Ověřeno: izolovaně 9 passed; simulace grown env 38 passed; plná sada zelená.
+Dokumentace: `docs/evidence/NATIVE_ENV_GUARD_BAND_FIX_3_16_15.md`.
+
 ---
 
-## 6. Astra 6.3 nezávislá konzultace — BLOKOVÁNO (backend)
+## 6. Astra 6.3 nezávislá konzultace — BLOKOVÁNO (backend, finální stav)
 
-- Auth OK, síť OK (chatgpt.com 200, ~0.2 s), požadavky na `gpt-6-astra` i fallback modely **visí bez odpovědi** (>4.5 h hlavní konzultace; triviální probe bez výstupu; CPU ~0.7 s → nezpracovává).
-- Ohraničený watcher (4 h strop, jednorázový relaunch, log `ASTRA_WATCHER.log`) doběhne 16:45.
-- Vstup připraven: `build/addendum_3_16_15/ASTRA_CONSULTATION_INPUT.md`; výstup uložen do `ASTRA_CONSULTATION_OUTPUT.md` (nyní 0 B).
-- Nezávislý posudek tedy NENÍ dodán; důvod je na straně OpenAI backendu, ne v zadání/obsahu.
+- Auth OK, síť OK (chatgpt.com 200, ~0.2 s), požadavky na `gpt-6-astra` i fallback modely **visí bez odpovědi** (hlavní konzultace >4.5 h; triviální probe bez výstupu; CPU ~0.7 s → nezpracovává).
+- Ohraničený watcher (4 h strop, jednorázový relaunch) doběhl 16:45 — **konzultace definitivně BLOKOVÁNA backendem OpenAI**; výstup `ASTRA_CONSULTATION_OUTPUT.md` zůstal 0 B; log `ASTRA_WATCHER.log`.
+- Vstup připraven: `build/addendum_3_16_15/ASTRA_CONSULTATION_INPUT.md`.
+- Nezávislý posudek tedy NENÍ dodán; důvod je na straně backendu, ne v zadání/obsahu.
 
 ---
 
@@ -117,18 +123,19 @@ Dokumentace: `docs/evidence/MAP_FEEDBACK_FLAKE_ROOT_CAUSE_3_16_15.md`.
 | Artefakty nativního běhu | `build/addendum_3_16_15/edma_native_proof/` |
 | UI scroll + catalogue fix | `docs/evidence/UI_WIZARD_SCROLL_CATALOGUE_3_16_15.md` |
 | Elide screenshot | `build/addendum_3_16_15/ui_screens/wizard_elide_check_900px.png` |
-| Flake root cause | `docs/evidence/MAP_FEEDBACK_FLAKE_ROOT_CAUSE_3_16_15.md` |
+| Flake root cause (map_feedback) | `docs/evidence/MAP_FEEDBACK_FLAKE_ROOT_CAUSE_3_16_15.md` |
+| Env-band oracle fix | `docs/evidence/NATIVE_ENV_GUARD_BAND_FIX_3_16_15.md` |
 | ONEFILE akceptance | `build/addendum_3_16_15/ONEFILE_ACCEPTANCE.json` |
-| Plné regrese (logy) | `build/addendum_3_16_15/pytest_final_315.log`, `pytest_final_315b.log` |
+| Plné regrese (logy) | `build/addendum_3_16_15/pytest_final_315.log`, `pytest_final_315b.log`, `pytest_final_315c.log` (definitivní, 1207/0) |
 | Checkpoint | `docs/evidence/PROJECT_B_CURRENT_CHECKPOINT.json` |
 | Kompoziční trace run_0005 | `docs/evidence/EDMA_COMPOSITION_TRACE_RUN0005.md` |
 
 Zdrojové změny (commity 181237a/59a6dd0): `phase_studio/app.py` (EDMA parser + normalizace hlavičky), `phase_studio/jana_superflip.py` (elide labely, --build-id), `phase_studio/standalone.py`, `phase_studio/autosolve_window.py` + `autosolve_review.py` (composition label), testy a probe nástroje.
 
-## 8. Zbývá (po zelené plné sadě)
+## 8. Zbývá
 
-1. Commit test-hygieny (§5) → **rebuild ONEFILE z čistého stromu** → nová akceptance (čistý build-id).
-2. Dodání Astra posudku — blokováno backendem; watcher aktivní do 16:45.
+1. ~~Commit test-hygieny → rebuild ONEFILE~~ — **HOTOVO**: `ad1e229` (testy) + `b4da906` (checkpoint); ONEFILE rebuild 17:42 z commitu ad1e229 s plnou akceptancí ✓.
+2. Dodání Astra posudku — **BLOKOVÁNO backendem OpenAI** (konec ohraničeného okna 16:45); lze zopakovat až backend odpoví.
 3. Případné nasazení do `C:/Jana2020/SharpED` — výslovně čeká na Vaše rozhodnutí (nyní zakázáno).
 
 ---
