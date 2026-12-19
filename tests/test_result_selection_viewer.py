@@ -297,7 +297,7 @@ def main():
           and dialog._preview_section.isAncestorOf(dialog._threshold_status))
     check("Result Selection states the exact output that will be exported", all(
         text in dialog._selected_output_summary.text()
-        for text in ("Selected for export", "Structure prediction", "Cycle 3", "0.4")
+        for text in ("Selected for export", "Structure prediction", "Round 3", "0.4")
     ))
     dialog._superflip_btn.setChecked(True)
     restored = dialog.selected_candidate
@@ -444,7 +444,7 @@ def main():
     win.classic_review_controls["superflip"]["combo"].setCurrentIndex(1)
     check("Professional cycle selection follows the selected canonical cycle",
           win._classic_selected_candidate("superflip").cycle == 1
-          and "Cycle 1" in win.classic_review_controls["superflip"]["metadata"].text())
+          and "Round 1" in win.classic_review_controls["superflip"]["metadata"].text())
     win.classic_review_controls["superflip"]["combo"].setCurrentIndex(0)
     check("Professional Latest resumes independent follow-latest state",
           win._classic_selected_candidate("superflip").cycle == 3)
@@ -466,7 +466,7 @@ def main():
           and "Reference" not in sharped_fullscreen.metadata_label.text())
     check("Professional fullscreen follows the selected cycle, threshold and formula",
           all(text in sharped_fullscreen.metadata_label.text()
-              for text in ("Cycle 2", "EDMA 0.4", "N1 O1")))
+              for text in ("Round 2", "EDMA 0.40", "N1 O1")))
     sharped_fullscreen.close()
     threshold_calls = []
     original_retune = win.request_result_candidate_retune

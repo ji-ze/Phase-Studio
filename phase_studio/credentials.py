@@ -115,6 +115,7 @@ class CredentialStore:
 
     def _restore_oauth(self):
         from phase_studio.oauth import OAuthCredential, ISSUER, RESOURCE, CLIENT_ID, SCOPE
+        from phase_studio.sharped_server_client import SharpEDServerError
         with self._oauth_state_lock:
             if self._oauth_loaded:
                 return
@@ -149,7 +150,8 @@ class CredentialStore:
                 self._oauth = credential
                 self._oauth_selected = True
                 self._oauth_remember = True
-            except (OSError, ValueError, TypeError, KeyError, UnicodeError, RecursionError, OverflowError):
+            except (OSError, ValueError, TypeError, KeyError, UnicodeError, RecursionError,
+                    OverflowError, SharpEDServerError):
                 return  # Leave unreadable saved data intact; a new sign-in can replace it.
 
     @staticmethod

@@ -88,14 +88,16 @@ class WizardGateTests(unittest.TestCase):
         self.wizard.powder_enabled_checkbox.setChecked(True)
 
     def test_mix_gate(self):
-        for mix, expect_blocked in ((0.0, True), (0.001, False), (0.5, False), (1.0, False)):
+        # (Addendum 3.16.13) map contribution is presented as 0-100 %;
+        # build_options converts back to the preserved backend range 0-1.
+        for mix, expect_blocked in ((0.0, True), (0.1, False), (50.0, False), (100.0, False)):
             with self.subTest(mix=mix):
                 self.wizard.powder_mix_spin.setValue(mix)
                 message = self.wizard._check_run_validity()
                 if expect_blocked:
                     self.assertIsNotNone(message)
-                    self.assertIn('Map-ratio mixing is 0', message)
-                    self.assertIn('explicitly disable powder overlap repartitioning', message)
+                    self.assertIn('Map contribution is 0', message)
+                    self.assertIn('explicitly disable powder intensity repartitioning', message)
                 else:
                     self.assertIsNone(message)
 

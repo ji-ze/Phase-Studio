@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from typing import Callable, Optional
+import json
 import time
 import logging
 import hashlib
@@ -15,7 +16,27 @@ from PySide6.QtWidgets import (
 
 from phase_studio import requirements as reqs
 from phase_studio.credentials import credential_store, credential_origin
-from phase_studio.sharped_server_client import DEFAULT_SERVER_URL
+from phase_studio.sharped_server_client import DEFAULT_SERVER_URL, SharpEDServerError
+
+
+def _looks_like_oauth_envelope(text: str) -> bool:
+    """True if text is a persisted Jana2020 OAuth session record (JSON envelope).
+
+    Such a record is not an access key. Probing it would misleadingly report
+    success because the catalogue check is public, while the later store.set
+    would reject it. It must be recognized before any probe is started.
+    """
+    try:
+        record = json.loads(text)
+    except (ValueError, TypeError):
+        return False
+    return (isinstance(record, dict)
+            and type(record.get("schema")) is int
+            and isinstance(record.get("access_token"), str)
+            and isinstance(record.get("issuer"), str)
+            and record.get("issuer").startswith(("http://", "https://")))
+
+
 
 
 def connection_status(store, base_url=DEFAULT_SERVER_URL):
@@ -89,6 +110,8 @@ class _AccessProbe(QRunnable):
         except Exception as exc:
             status = reqs._classify_sharped_error(exc)
         self.signals.completed.emit(status)
+
+
 
 
 class SharpEDAccessDialog(QDialog):
@@ -643,6 +666,15 @@ class SharpEDAccessDialog(QDialog):
             self.show_feedback("Review saving options before replacing your saved access key, then connect again.")
             return
         self.store._redact(token)
+        if _looks_like_oauth_envelope(token):
+            # A persisted OAuth session record is not an access key. Probing it
+            # would misleadingly report success (the catalogue check is public)
+            # and the later store.set would reject it after the fact.
+            self.show_feedback(
+                "This is a saved Jana2020 sign-in session, not an access key. "
+                "Use 'Sign in with Jana2020' above to renew it, or paste the access key "
+                "created on the SharpED Tool page (API tokens for desktop application).")
+            return
         self._pending_key = token
         self._pending_remember = self.remember.isChecked()
         self._set_connecting(True)
@@ -682,6 +714,13 @@ class SharpEDAccessDialog(QDialog):
             self.store.set(self._pending_key, remember=self._pending_remember, base_url=self.base_url)
         except (OSError, ValueError):
             self.show_feedback("Access could not be saved securely. Uncheck Remember to use it for this session only, then retry.")
+            return
+        except SharpEDServerError as exc:
+            # A rejected credential must surface as feedback, never as an
+            # unhandled slot exception that leaves the dialog stuck on
+            # "Verifying credentials…". The message is sanitized by
+            # SharpEDServerError itself and never contains the credential.
+            self.show_feedback(str(exc))
             return
         self.selected_key = self._pending_key
         self.checked_status = status

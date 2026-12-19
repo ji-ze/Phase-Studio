@@ -42,7 +42,17 @@ def package_release(developer: Path, release: Path):
                 raise ValueError(f"Extracted runtime differs: {relative}")
     repo = Path(__file__).resolve().parents[2]
     notes = f"RELEASE_NOTES_{VERSION.replace('.', '_')}.md"
-    shutil.copyfile(repo / notes, release / notes)
+    notes_path = repo / notes
+    if notes_path.is_file():
+        shutil.copyfile(notes_path, release / notes)
+    elif str(VERSION).endswith('-development'):
+        # Release notes are a release-time artifact; development builds must
+        # not carry a fabricated notes file. A missing notes file is therefore
+        # expected and acceptable here, while a real release version still
+        # fails below.
+        pass
+    else:
+        raise FileNotFoundError(f"Release notes missing for {VERSION}: {notes_path}")
     artifacts = [release / f"PhaseStudio-{VERSION}-x64.exe", archive_path]
     available = [path for path in artifacts if path.is_file()]
     (release / "SHA256SUMS.txt").write_text(

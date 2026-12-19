@@ -20,7 +20,7 @@ sys.path.insert(0, str(packaging_dir))
 import portable_runtime  # noqa: E402
 from release_legal import exclude_unused_qt_plugins, legal_datas
 from windows_version import version_resource
-from distribution_options import options,configure_qt,custom_hooks
+from distribution_options import options,configure_qt,custom_hooks,exclude_unused_qt_shared_libraries
 configure_qt()
 
 qt_report = portable_runtime.validate_pyside6_installation()
@@ -79,6 +79,12 @@ a = Analysis(
         "PySide2",
         "tkinter",
         "matplotlib.backends.backend_tkagg",
+        # Pillow plugin exclusions are NOT safe: the offline packaging
+        # acceptance exercises matplotlib savefig over all registered image
+        # formats including .avif (2026-12-18: excluding PIL.AvifImagePlugin
+        # made both builds fail acceptance with "The installed pillow
+        # version does not support avif"). Do not trim Pillow plugins
+        # without re-deriving the acceptance contract.
     ],
     noarchive=False,
     optimize=0,
@@ -89,6 +95,7 @@ a = Analysis(
 # _internal root.
 a.binaries, removed_ucrt = portable_runtime.strip_app_local_ucrt(a.binaries)
 a.binaries = exclude_unused_qt_plugins(a.binaries)
+a.binaries = exclude_unused_qt_shared_libraries(a.binaries)
 a.binaries, staged_runtime = portable_runtime.stage_msvc_runtime(a.binaries)
 
 portable_runtime.report("superflip", staged_runtime, qt_report, removed_ucrt)
@@ -102,11 +109,20 @@ portable_runtime.write_portable_manifest(
 
 pyz = PYZ(a.pure)
 
+# Addendum 3.16.6 §3.3/§3.7: single shared spec for both distribution formats.
+# onefile_build=True produces a ONEFILE EXE with the SAME entry point
+# (phase_studio/jana_superflip.py), the same Analysis, hidden imports,
+# portable-runtime staging and version resource as the ONEDIR build -- only
+# the PyInstaller packaging differs. A caller (e.g. _test_jana_onefile.spec)
+# sets globals()['onefile_build']=True before exec()-ing this file.
+onefile_build = bool(globals().get("onefile_build", False))
+
 exe = EXE(
     pyz,
     a.scripts,
-    [],
-    exclude_binaries=True,
+    a.binaries if onefile_build else [],
+    a.datas if onefile_build else [],
+    exclude_binaries=not onefile_build,
     name="Phase_studio" if globals().get("developer_build", False) else "superflip",
     version=version_resource("Phase Studio Jana2020 Wrapper", project_dir),
     debug=False,
@@ -131,12 +147,13 @@ exe = EXE(
     icon=[str(project_dir / "phase_studio" / "assets" / "phase_studio.ico")],
 )
 
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    name=f"PhaseStudio-Jana2020-{release_version}" if globals().get("developer_build", False) else "superflip",
-)
+if not onefile_build:
+    coll = COLLECT(
+        exe,
+        a.binaries,
+        a.datas,
+        strip=False,
+        upx=False,
+        upx_exclude=[],
+        name=f"PhaseStudio-Jana2020-{release_version}" if globals().get("developer_build", False) else "superflip",
+    )

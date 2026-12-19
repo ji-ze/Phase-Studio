@@ -75,7 +75,7 @@ def run(directory):
                 data=json.loads(alignment.read_text(encoding='utf8'))
                 assert data['source_map_sha256']==candidate.map_sha256 and data['selected_cif_sha256']==candidate.structure_sha256
                 assert data['selected_m40_sha256']==candidate.jana_model_sha256
-                outputs={p.name:dict(bytes=p.stat().st_size,sha256=a.file_sha256(p)) for p in project.iterdir() if p.suffix in ('.m40','.m50','.m80','.m81','.cif','.xplor')}
+                outputs={p.name:dict(bytes=filesystem_path(p).stat().st_size,sha256=a.file_sha256(filesystem_path(p))) for p in project.iterdir() if p.suffix in ('.m40','.m50','.m80','.m81','.cif','.xplor')}
                 report['cases'].append(dict(source=source,completed_cycle=cycles,configured_cycles=cfg.cycles,partial_candidate_fixture=partial,passed=True,candidate_id=candidate.candidate_id,source_map_sha256=candidate.map_sha256,source_cif_sha256=candidate.structure_sha256,source_m40_sha256=candidate.jana_model_sha256,original_files_unchanged=True,outputs=outputs))
                 (folder/'handoff.log').write_text('\n'.join(messages),encoding='utf8')
     cfg,result,candidate=make_native_case(out/'missing-context','deblurred',1,context=False)

@@ -85,16 +85,29 @@ def test_short_about_scroll_and_exclusive_keyboard_selection(window):
     dialog.resize(640, 360)
     _application.processEvents()
     expected = dialog.size()
-    for index, card in enumerate(dialog.cards):
-        card.setFocus(Qt.TabFocusReason)
-        QTest.keyClick(card, Qt.Key_Space)
+    # 2.0.8: the about cards were replaced by a QTabBar + stacked content
+    # panels; keyboard selection moves exactly one tab at a time and the
+    # stack follows, with no dialog reflow while navigating.
+    assert dialog.tabs.count() == dialog.stack.count()
+    dialog.tabs.setCurrentIndex(0)
+    dialog.tabs.setFocus(Qt.TabFocusReason)
+    for step in range(1, dialog.tabs.count()):
+        QTest.keyClick(dialog.tabs, Qt.Key_Right)
         _application.processEvents()
-        assert sum(item.isChecked() for item in dialog.cards) == 1
-        assert card.isChecked() and dialog.stack.currentIndex() == index
+        assert dialog.tabs.currentIndex() == step
+        assert dialog.stack.currentIndex() == step
         assert dialog.size() == expected
         panel = dialog.stack.currentWidget()
         panel.verticalScrollBar().setValue(panel.verticalScrollBar().maximum())
+        _application.processEvents()
         assert dialog.rect().contains(dialog.close_button.geometry().bottomRight())
+    # Selection is structurally exclusive (QTabBar); verify keyboard
+    # navigation also works backwards and the stack follows on the way back.
+    for step in range(dialog.tabs.count() - 2, -1, -1):
+        QTest.keyClick(dialog.tabs, Qt.Key_Left)
+        _application.processEvents()
+        assert dialog.tabs.currentIndex() == step
+        assert dialog.stack.currentIndex() == step
     dialog.close()
 
 

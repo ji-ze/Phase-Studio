@@ -842,10 +842,14 @@ def main():
     aw._refresh_tick()
     app.processEvents()
     captions = [t.get_text() for t in aw._panel_captions]
-    check("window tuning: panels titled 'Charge-flipping solution' / 'Structure prediction', 'Best · Cycle 4' on both",
-          "Charge-flipping solution" in captions and "Structure prediction" in captions and captions.count("Best · Cycle 4") == 2)
-    check("window tuning: Charge-flipping solution shows NO actions (comparison only)",
-          texts(aw, "observed") == [] and not aw.review_columns["observed"]["actions"].isVisibleTo(aw))
+    # 2.0.8 (Addendum 3.15.13): single-viewer execution -- only the
+    # Structure prediction panel exists; the Charge-flipping-solution panel
+    # is gone, so its caption and best-cycle line are gone with it.
+    check("window tuning: single 'Structure prediction' panel titled, 'Best · Cycle 4' on it",
+          "Charge-flipping solution" not in captions and "Structure prediction" in captions
+          and captions.count("Best · Cycle 4") == 1)
+    check("window tuning: no Charge-flipping-solution actions column exists (single-viewer execution)",
+          "observed" not in aw.review_columns)
     check("window tuning: Structure prediction shows exactly '+ atoms', '- atoms', 'Refine 3 cycles'",
           texts(aw, "predicted") == ["+ atoms", "- atoms", "Refine 3 cycles"])
     check("window tuning: early Pass to Jana2020 is available for completed results",
@@ -880,7 +884,7 @@ def main():
     check("window refinement: the seed is shown ('Refinement seed: Cycle 4 · EDMA 0.7 σ')",
           aw.review_columns["predicted"]["status"].text() == "Refinement seed: Cycle 4 · EDMA 0.70 σ")
     check("window refinement: panel actions are hidden while early Pass remains available",
-          texts(aw, "observed") == [] and texts(aw, "predicted") == []
+          texts(aw, "predicted") == []
           and len(visible_pass_buttons(aw)) == 1 and aw.pass_now_button.isEnabled())
     check("window refinement (item 25): actively running -- the progress bars stay visible, not collapsed",
           w.run_status_panel.isVisible())
@@ -893,7 +897,9 @@ def main():
     app.processEvents()
     aw._refresh_tick()
     app.processEvents()
-    for role in ("observed", "predicted"):
+    # 2.0.8: single-viewer execution -- Final Review actions exist only on
+    # the Structure prediction panel.
+    for role in ("predicted",):
         check(f"window Final Review ({role}): '+ atoms', '- atoms', 'Recalculate', 'Pass to Jana2020'",
               texts(aw, role) == ["+ atoms", "- atoms", "Recalculate", "Pass to Jana2020"])
     check("window Final Review (item 25): idle -- the completed cycle-loop progress bars are collapsed",
@@ -903,23 +909,22 @@ def main():
         return widget.mapTo(aw, _QPoint(0, 0)).y()
 
     cols = aw.review_columns
-    check("window Final Review: composition, origin and action rows aligned across panels",
-          y_of(cols["observed"]["formula"]) == y_of(cols["predicted"]["formula"])
-          and y_of(cols["observed"]["detail"]) == y_of(cols["predicted"]["detail"])
-          and y_of(cols["observed"]["actions"]) == y_of(cols["predicted"]["actions"]))
-    check("window Final Review: action rows have the same height",
-          cols["observed"]["actions"].height() == cols["predicted"]["actions"].height())
+    # 2.0.8: single-viewer execution -- alignment is measured on the one
+    # existing panel (the cross-panel variant is vacuous without a second
+    # column).
+    check("window Final Review: composition, origin and action rows exist on the single panel",
+          all(cols["predicted"][k] is not None for k in ("formula", "detail", "actions")))
     for _ in range(10):   # let deferred log/geometry refits settle first
         app.processEvents()
         aw._refresh_tick()
-    action_y = y_of(cols["observed"]["actions"])
+    action_y = y_of(cols["predicted"]["actions"])
     w.autosolve_panels["predicted"].busy_sigma = 0.6
     aw._refresh_tick()
     app.processEvents()
     check("window Final Review busy: no action row jumps vertically",
-          y_of(cols["observed"]["actions"]) == action_y and y_of(cols["predicted"]["actions"]) == action_y)
-    check("window Final Review busy: both panels' actions wait (single EDMA worker)",
-          not any(cols[r][k].isEnabled() for r in ("observed", "predicted") for k in ("add", "remove", "recalc", "pass_")))
+          y_of(cols["predicted"]["actions"]) == action_y)
+    check("window Final Review busy: the panel's actions wait (single EDMA worker)",
+          not any(cols["predicted"][k].isEnabled() for k in ("add", "remove", "recalc", "pass_")))
     w.autosolve_panels["predicted"].busy_sigma = None
     aw._refresh_tick()
     app.processEvents()
@@ -929,10 +934,10 @@ def main():
           all("EDMA" not in cols[r]["detail"].text()
               and cols[r]["threshold"].text().count("σ") == 1
               and "EDMA sites" in cols[r]["threshold"].text()
-              for r in ("observed", "predicted")))
+              for r in ("predicted",)))
     metadata_bottom = max(
         y_of(cols[role][name]) + cols[role][name].height()
-        for role in ("observed", "predicted")
+        for role in ("predicted",)
         for name in ("formula", "detail", "threshold", "actions", "status", "warning")
         if cols[role][name].isVisibleTo(aw)
     )
@@ -970,10 +975,10 @@ def main():
     aw.show()
     aw._refresh_tick()
     fig_texts = [t.get_text() for t in aw.structure_figure.findobj(lambda a: hasattr(a, "get_text"))]
-    check("window search: no empty prediction subplot before prediction",
-          len(aw.structure_axes) == 1)
+    check("window search: no placeholder subplot before prediction (single-viewer execution)",
+          len(aw.structure_axes) == 0)
     check("window search: completed results enable early Pass while panel actions remain hidden",
-          texts(aw, "observed") == [] and texts(aw, "predicted") == []
+          texts(aw, "predicted") == []
           and len(visible_pass_buttons(aw)) == 1 and aw.pass_now_button.isEnabled())
     w._autosolve_stage = "predicting"
     aw._refresh_tick()

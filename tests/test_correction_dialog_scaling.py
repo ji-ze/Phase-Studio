@@ -98,9 +98,13 @@ if warning.height() < need_height(warning):
 if "SharpED" not in warning.text() or "original measured diffraction data" not in warning.text() or "independent crystallographic refinement" not in warning.text():
     problems.append(f"Predicted-structure SharpED warning text unexpected: {warning.text()!r}")
 
-observed_warning = aw.review_columns["observed"]["warning"]
-if observed_warning.isVisible() and "SharpED" in observed_warning.text():
-    problems.append("the SharpED warning duplicated onto the Observed-data panel")
+# 2.0.8 (Addendum 3.15.13): every AutosolveWindow launch is Jana-origin and
+# the dual Superflip/SharpED viewer layout is removed unconditionally; the
+# Observed-data review column must not exist at all, so the SharpED warning
+# cannot be duplicated onto it.
+observed_warning = aw.review_columns.get("observed")
+if observed_warning is not None:
+    problems.append("2.0.8 single-viewer execution must not create an Observed-data review column")
 
 shown_boxes = []
 

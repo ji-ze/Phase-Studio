@@ -16,7 +16,7 @@ def test_four_tabs_viewers_and_stable_geometry():
     geometry = dialog.geometry()
     assert dialog.tabs.count() == 4 and not dialog.findChildren(QTabWidget)
     assert dialog.tabs.currentIndex() == 0
-    author_text = dialog.findChild(QLabel, 'aboutBody').text()
+    author_text = dialog.stack.currentWidget().findChild(QLabel, 'aboutBody').text()
     assert 'Jiří Zelenka — author and developer' in author_text
     assert 'author and lead developer' not in author_text
     for index in range(dialog.tabs.count()):

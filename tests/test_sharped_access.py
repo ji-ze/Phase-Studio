@@ -374,4 +374,72 @@ class AccessDialogTests(unittest.TestCase):
 class SimpleNamespaceError(Exception):
     def __init__(self,code):self.code=code;super().__init__('HTTP Error '+str(code))
 
+OAUTH_ENVELOPE=('{"schema": 1, "issuer": "https://jana.fzu.cz", "resource": "https://sharped.fzu.cz",'
+                ' "client_id": "phase-studio", "scope": "sharped-ed",'
+                ' "access_token": "6uBbnDdummytokenvalue000000",'
+                ' "expires_at_utc": 1797446995.65, "saved_at_utc": 1797443395.74}')
+
+class OAuthEnvelopeGuards(unittest.TestCase):
+    """A persisted OAuth session record must never be treated as an access key."""
+    def test_envelope_detection(self):
+        from phase_studio.sharped_access import _looks_like_oauth_envelope
+        self.assertTrue(_looks_like_oauth_envelope(OAUTH_ENVELOPE))
+        self.assertFalse(_looks_like_oauth_envelope(KEY))
+        self.assertFalse(_looks_like_oauth_envelope(''))
+        self.assertFalse(_looks_like_oauth_envelope('{"schema": 1}'))
+        self.assertFalse(_looks_like_oauth_envelope('{"issuer": "https://jana.fzu.cz"}'))
+
+class RejectedCredentialFeedback(unittest.TestCase):
+    """A store.set rejection must surface as feedback, never as a stuck dialog."""
+    @classmethod
+    def setUpClass(cls):
+        cls.owns_app=QApplication.instance() is None
+        cls.app=QApplication.instance() or QApplication([])
+    @classmethod
+    def tearDownClass(cls):
+        if cls.owns_app:
+            import shiboken6
+            cls.app.processEvents();shiboken6.delete(cls.app);cls.app=None
+    def _dialog(self):
+        from phase_studio.sharped_server_client import SharpEDServerError
+        backend=MemorySecureBackend();store=CredentialStore(backend)
+        status=req.RequirementStatus(req.RequirementKind.SHARPED,req.RequirementState.OK)
+        def verify(key):return status
+        dialog=SharpEDAccessDialog(None,status,verify=verify,store=store)
+        dialog._pending_key=KEY
+        dialog._pending_remember=False
+        return dialog,SharpEDServerError
+    def test_rejected_key_shows_feedback_instead_of_raising(self):
+        dialog,SharpEDServerError=self._dialog()
+        rejection=SharpEDServerError('Invalid SharpED authentication credential in Authorization header.')
+        def raising_set(key,remember=False,base_url=None):raise rejection
+        dialog.store.set=raising_set
+        try:
+            ok_status=req.RequirementStatus(req.RequirementKind.SHARPED,req.RequirementState.OK)
+            dialog._probe_completed(ok_status)
+            self.assertIn('Invalid SharpED authentication credential',dialog.feedback.text())
+            self.assertFalse(dialog._connecting)
+            self.assertEqual(dialog.result(),QDialog.Rejected)
+        finally:
+            dialog.close();dialog.deleteLater()
+    def test_oauth_envelope_in_key_field_is_rejected_before_any_probe(self):
+        backend=MemorySecureBackend();store=CredentialStore(backend)
+        calls=[]
+        status=req.RequirementStatus(req.RequirementKind.SHARPED,req.RequirementState.OK)
+        def verify(key):calls.append(key);return status
+        dialog=SharpEDAccessDialog(None,status,verify=verify,store=store)
+        dialog.show();self.app.processEvents()
+        try:
+            dialog.key_edit.setText(OAUTH_ENVELOPE)
+            dialog.connect_button.click()
+            self.app.processEvents()
+            self.assertEqual(calls,[])            # no probe was started
+            self.assertEqual(backend.writes,[])  # nothing was stored
+            self.assertFalse(dialog._connecting)  # dialog is not left "verifying"
+            self.assertIn('not an access key',dialog.feedback.text())
+            self.assertIn('Sign in with Jana2020',dialog.feedback.text())
+        finally:
+            dialog.close();dialog.deleteLater()
+            QCoreApplication.sendPostedEvents(None,QEvent.DeferredDelete)
+
 if __name__=='__main__':unittest.main()

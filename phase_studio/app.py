@@ -30,12 +30,14 @@ External commands expected:
 from __future__ import annotations
 
 import collections
+import functools
 import csv
 import hashlib
 import html
 import io
 import json
 import math
+from fractions import Fraction
 import os
 import queue
 import re
@@ -1366,7 +1368,12 @@ def supported_wrapper_reference_filters() -> str:
 # -----------------------------------------------------------------------------
 
 def clean_element_symbol(value: str) -> str:
-    value = re.sub(r"[^A-Za-z]", "", str(value or "")).capitalize()
+    return _clean_element_symbol_cached(str(value or ""))
+
+
+@functools.lru_cache(maxsize=1024)
+def _clean_element_symbol_cached(value: str) -> str:
+    value = re.sub(r"[^A-Za-z]", "", value).capitalize()
     if len(value) > 1:
         value = value[0] + value[1:].lower()
     return value or "X"
@@ -1532,7 +1539,7 @@ def validate_composition_text(value: str) -> str:
             awaiting_count = False
             continue
         raise ValueError(
-            f"Invalid composition token '{token}'. Use the existing Superflip syntax, for example Ag196 S108 O40 B1000."
+            f"Invalid composition token '{token}'. Use the existing Superflip syntax with counts per unit cell (never per formula or per asymmetric unit), for example Ag196 S108 O40 B1000."
         )
     if not saw_element:
         raise ValueError("Composition is missing.")
@@ -1575,40 +1582,150 @@ def drop_zero_count_composition_tokens(composition: str) -> str:
     return " ".join(kept)
 
 
+def integerize_composition_for_edma(composition: str, max_denominator: int = 10000):
+    """Integerize a per-unit-cell composition for EDMA's composition keyword.
+
+    EDMA's ``composition`` keyword takes integer element counts of the FULL
+    UNIT CELL (EDMA manual: "number of atoms in unit cell"; the Superflip
+    manual states the counts must never be asymmetric-unit or per-formula
+    values).  Jana2020 magnetic and mixed-occupancy projects can yield
+    fractional per-cell counts (partial occupancy times site multiplicity,
+    e.g. ``Pr6.8`` for 0.85 occupancy on a mult-8 site).
+
+    Because these counts are physical cell contents -- not ratios -- each
+    count is rounded to the nearest integer (halves away from zero).  An
+    exact least-common-multiple rescale was deliberately rejected: it
+    multiplies the whole typing budget by the denominators' LCM (measured
+    2026-12-18 on the PrSrMnO repro map: ``Pr8.4`` LCM-rescaled to ``Pr42``
+    made EDMA type 11 all-heavy sites including false maxima, matching a
+    deliberate 5x budget inflation, while the correct per-cell counts typed
+    the model's true site count).  Rounding perturbs each element by at most
+    half an atom per cell, which is below EDMA's own typing resolution.
+
+    Returns ``(integer_text, notes)``.  ``notes`` carries human-readable
+    diagnostics for the run log: rounding deltas, elements dropped because
+    their per-cell count rounded to zero, and a warning when the total is
+    below one atom per element -- the signature of per-formula-unit or
+    per-asymmetric-unit text, which under-budgets EDMA typing.  Returns
+    ``(original, [])`` for already-integer or empty text.  Raises
+    ValueError for text that is not a pure element/count list.
+    """
+    text = str(composition or "").strip()
+    if not text:
+        return text, []
+    tokens = [token for token in re.split(r"[\s,;]+", text) if token]
+    pairs: List[Tuple[str, Fraction]] = []
+    pending_symbol: Optional[str] = None
+
+    def _store(symbol: str, amount) -> None:
+        pairs.append((symbol, Fraction(amount).limit_denominator(max_denominator)))
+
+    for token in tokens:
+        match = re.fullmatch(r"([A-Z][a-z]?|D)([0-9]+(?:\.[0-9]+)?)?", token)
+        if match:
+            if pending_symbol is not None:
+                _store(pending_symbol, 1)
+            symbol = "H" if match.group(1) == "D" else match.group(1)
+            if match.group(2) is not None:
+                _store(symbol, match.group(2))
+                pending_symbol = None
+            else:
+                pending_symbol = symbol
+            continue
+        if pending_symbol is not None and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", token):
+            _store(pending_symbol, token)
+            pending_symbol = None
+            continue
+        raise ValueError(f"composition token is not an element/count pair: {token!r}")
+    if pending_symbol is not None:
+        _store(pending_symbol, 1)
+    if not pairs:
+        return text, []
+    notes: List[str] = []
+    kept: List[Tuple[str, int]] = []
+    dropped: List[str] = []
+    deltas: List[str] = []
+    for symbol, amount in pairs:
+        rounded = int(amount + Fraction(1, 2)) if amount >= 0 else int(amount - Fraction(1, 2))
+        if rounded <= 0:
+            dropped.append(f"{symbol} ({float(amount):g})")
+            continue
+        if amount != rounded:
+            deltas.append(f"{symbol} {float(amount):g}->{rounded}")
+        kept.append((symbol, rounded))
+    if deltas:
+        notes.append("per-cell counts rounded for EDMA: " + ", ".join(deltas))
+    if dropped:
+        notes.append(
+            "elements below half an atom per cell were dropped for EDMA typing: "
+            + ", ".join(dropped)
+        )
+    if kept:
+        total = sum(count for _symbol, count in kept)
+        if total < len(kept):
+            notes.append(
+                "composition totals fewer than one atom per element per unit cell -- "
+                "it looks per-formula-unit or per-asymmetric-unit; EDMA expects "
+                "per-unit-cell counts (Superflip convention) and typing will be under-budgeted"
+            )
+        return " ".join(f"{symbol}{count}" for symbol, count in kept), notes
+    notes.append(
+        "every element rounded to zero per unit cell -- the text looks per-formula-unit "
+        "or per-asymmetric-unit (EDMA expects per-unit-cell counts, Superflip convention); "
+        "EDMA typing received no composition and will not be composition-constrained"
+    )
+    return "", notes
+
+
 def parse_composition_counts(composition: str) -> List[Tuple[str, int]]:
     """Parse the existing whitespace-separated Superflip composition syntax
     (e.g. "Zn8 I8 C8 H8 N8" or "Ag 196 S 108") into ordered (element, count)
     pairs, mirroring validate_composition_text()'s grammar. Used as a
     composition-driven fallback for EDMA peak element assignment when no
     reference-structure atom sites are available (see
-    assign_elements_by_reference_composition())."""
+    assign_elements_by_reference_composition()).
+
+    Fractional counts (mixed-occupancy or magnetic Jana2020 projects, e.g.
+    "Mn0.125 O0.375 Pr0.0625 Sr0.0625") are rescaled with the smallest
+    exact integer factor so stoichiometric ratios survive; rounding each
+    count independently used to collapse sub-unity counts to one atom
+    per element."""
     text = str(composition or "").strip()
     if not text:
         return []
     tokens = [token for token in re.split(r"[\s,;]+", text) if token]
-    result: List[Tuple[str, int]] = []
+    result: List[Tuple[str, Fraction]] = []
     pending_symbol: Optional[str] = None
+
+    def _store(symbol: str, amount) -> None:
+        result.append((symbol, Fraction(amount).limit_denominator(10000)))
+
     for token in tokens:
         match = re.fullmatch(r"([A-Z][a-z]?|D)([0-9]+(?:\.[0-9]+)?)?", token)
         if match:
             if pending_symbol is not None:
-                result.append((pending_symbol, 1))
+                _store(pending_symbol, 1)
             symbol = "H" if match.group(1) == "D" else match.group(1)
             if match.group(2) is not None:
-                result.append((symbol, max(1, int(round(float(match.group(2)))))))
+                _store(symbol, match.group(2))
                 pending_symbol = None
             else:
                 pending_symbol = symbol
             continue
         if pending_symbol is not None and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", token):
-            result.append((pending_symbol, max(1, int(round(float(token))))))
+            _store(pending_symbol, token)
             pending_symbol = None
             continue
         # Unrecognized token: ignore defensively here -- validate_composition_text()
         # is the authoritative validator and already runs earlier in the pipeline.
     if pending_symbol is not None:
-        result.append((pending_symbol, 1))
-    return result
+        _store(pending_symbol, 1)
+    if not result:
+        return []
+    scale = 1
+    for _symbol, amount in result:
+        scale = scale * amount.denominator // math.gcd(scale, amount.denominator)
+    return [(symbol, int(amount * scale)) for symbol, amount in result]
 
 
 def validate_crystal_cell(cell: gemmi.UnitCell) -> gemmi.UnitCell:
@@ -2092,13 +2209,14 @@ def edma_asu_atoms(
         operations = [gemmi.Op("x,y,z")]
     representatives: List[AtomSite] = []
     representative_orbits: List[List[np.ndarray]] = []
+    representative_elements: List[str] = []
     tolerance = max(1.0e-6, float(tolerance_angstrom))
     for atom in atoms:
         element = clean_element_symbol(atom.element)
         frac = wrap_frac(atom.frac)
         equivalent = False
-        for old, orbit in zip(representatives, representative_orbits):
-            if clean_element_symbol(old.element) != element:
+        for index, orbit in enumerate(representative_orbits):
+            if representative_elements[index] != element:
                 continue
             if any(frac_distance_angstrom(cell, frac, mate) <= tolerance for mate in orbit):
                 equivalent = True
@@ -2110,25 +2228,36 @@ def edma_asu_atoms(
             uiso_angstrom2=atom.uiso_angstrom2,
         ))
         representative_orbits.append([apply_gemmi_op(op, frac) for op in operations])
+        representative_elements.append(element)
     return representatives
+
+
+_EDMA_ASU_COMPOSITION_CACHE = functools.lru_cache(maxsize=128)
+
+
+@_EDMA_ASU_COMPOSITION_CACHE
+def _edma_asu_composition_cached(path_text: str, mtime_ns: int, size: int) -> str:
+    resolved = Path(path_text)
+    atoms = parse_cif_atoms(resolved)
+    cell, spacegroup, _hm = parse_cif_cell_and_sg(resolved)
+    independent = edma_asu_atoms(atoms, cell, spacegroup)
+    counts: Dict[str, int] = collections.OrderedDict()
+    for atom in independent:
+        element = clean_element_symbol(atom.element)
+        counts[element] = counts.get(element, 0) + 1
+    return " ".join(f"{element}{count}" for element, count in counts.items())
 
 
 def edma_asu_composition_from_cif(path: Optional[Path]) -> str:
     """Return the selected EDMA artifact's asymmetric-unit site counts."""
     if path is None or not Path(path).is_file():
         return ""
+    resolved = Path(path)
     try:
-        resolved = Path(path)
-        atoms = parse_cif_atoms(resolved)
-        cell, spacegroup, _hm = parse_cif_cell_and_sg(resolved)
-        independent = edma_asu_atoms(atoms, cell, spacegroup)
+        stat = resolved.stat()
+        return _edma_asu_composition_cached(str(resolved), stat.st_mtime_ns, stat.st_size)
     except Exception:
         return ""
-    counts: Dict[str, int] = collections.OrderedDict()
-    for atom in independent:
-        element = clean_element_symbol(atom.element)
-        counts[element] = counts.get(element, 0) + 1
-    return " ".join(f"{element}{count}" for element, count in counts.items())
 
 
 def structure_formula_from_cif(path: Optional[Path]) -> str:
@@ -3360,6 +3489,57 @@ def _passes_reflection_filters(
     if d_min > 0 and cell is not None and reflection_d_spacing(cell, int(r.h), int(r.k), int(r.l)) < d_min:
         return False
     return True
+
+
+def reflection_exclusion_breakdown(reflections, data_mode: str = REFLECTION_DATA_MODE_INTENSITY) -> str:
+    """Summarize why loaded records fail the input policy (preflight diagnostics).
+
+    ``_passes_reflection_filters`` excludes records silently; when NOTHING
+    remains, the run must not proceed to Superflip with an empty reflection
+    set (observed 2026-12-18 on an external PC: 150 of 150 records were
+    excluded and Superflip produced no output). This breakdown feeds the
+    preflight error so the user sees the exact exclusion axis.
+    """
+    counts: Dict[str, int] = {}
+    for r in reflections:
+        value = float(r.value) if r.value is not None else float("nan")
+        if not math.isfinite(value):
+            reason = "non-finite intensity/amplitude"
+        elif value < 0:
+            reason = "negative intensity/amplitude"
+        elif reflection_mode_has_fwhm(data_mode) and (
+            r.sigma is None or not math.isfinite(float(r.sigma)) or float(r.sigma) <= 0
+        ):
+            reason = "missing or nonpositive FWHM width"
+        else:
+            reason = "excluded by active filters"
+        counts[reason] = counts.get(reason, 0) + 1
+    parts = [f"{n} x {reason}" for reason, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]
+    return "; ".join(parts) if parts else "no records"
+
+
+def ensure_executable_reflections(refl, current_reflections, data_mode: str) -> None:
+    """Preflight: refuse to run Superflip when no valid reflections remain.
+
+    An empty reflection set cannot produce a map; without this guard the run
+    proceeded to Superflip, which silently produced no output (observed on an
+    external PC with 150 of 150 records excluded).
+    """
+    if current_reflections:
+        return
+    breakdown = reflection_exclusion_breakdown(refl, data_mode)
+    fwhm_hint = (
+        " FWHM input requires a positive peak width on every record: a zero or missing "
+        "width column (or a dataformat/dataitemwidths mismatch) marks all records invalid -- "
+        "correct the width column or supply an explicit HKL list."
+        if reflection_mode_has_fwhm(data_mode) else
+        " Check the observed-value column, the significance threshold and the resolution limit."
+    )
+    raise ValueError(
+        f"Preflight stopped: no valid reflections remain after input policy filtering "
+        f"({len(refl)} parsed; excluded: {breakdown}). Superflip was not started because an "
+        f"empty reflection set cannot produce a map.{fwhm_hint}"
+    )
 
 
 def validate_reflection_filter_policy(data_mode: str, threshold: float) -> None:
@@ -5409,13 +5589,14 @@ def _publish_protocol_transaction(artifacts: Sequence[Tuple[Path, Path]], expect
 
 
 def _next_handoff_snapshot_dir(project_dir: Path) -> Path:
-    output_dir = Path(project_dir).resolve() / "output"
+    from .jana_handoff_io import filesystem_path
+    output_dir = filesystem_path(Path(project_dir).resolve() / "output")
     output_dir.mkdir(parents=True, exist_ok=True)
     for sequence in range(1, 1_000_000):
-        run_dir = output_dir / f"run_{sequence:04d}"
+        run_dir = filesystem_path(output_dir / f"run_{sequence:04d}")
         try:
             run_dir.mkdir()
-            handed_to_jana = run_dir / "handed_to_jana"
+            handed_to_jana = filesystem_path(run_dir / "handed_to_jana")
             handed_to_jana.mkdir()
             return handed_to_jana
         except FileExistsError:
@@ -5429,18 +5610,19 @@ def _write_handoff_snapshot(
     artifacts: Sequence[Tuple[str, Path, Path]], log: Callable[[str], None],
 ) -> Path:
     """Archive verified live bytes inside the publication transaction."""
+    from .jana_handoff_io import filesystem_path
     snapshot_dir = _next_handoff_snapshot_dir(jana_cwd)
     records: List[Tuple[str, Path, Path, Path, int, str]] = []
     try:
         for role, source, final in artifacts:
-            final = _require_current_protocol_file(Path(final), role).resolve()
-            snapshot = snapshot_dir / final.name
+            final = _require_current_protocol_file(filesystem_path(Path(final)), role).resolve()
+            snapshot = filesystem_path(snapshot_dir / final.name)
             shutil.copyfile(final, snapshot)
             final_hash = file_sha256(final)
             if file_sha256(snapshot) != final_hash:
                 raise RuntimeError(f"Jana2020 handoff snapshot check failed: {snapshot}")
             records.append(
-                (role, Path(source).resolve(), final, snapshot.resolve(), final.stat().st_size, final_hash)
+                (role, filesystem_path(Path(source)).resolve(), final, snapshot.resolve(), final.stat().st_size, final_hash)
             )
         lines = [
             f"Phase Studio version: {__version__}",
@@ -5768,17 +5950,19 @@ def _return_phase_studio_result_staged(
             (target_m80, "selected-map m80"),
             (target_ready, "selected-map XPLOR"),
         ):
+            output = filesystem_path(output)
             _require_current_protocol_file(output, role)
             log(f"Jana2020 protocol output ({role}): {output.name} · SHA-256 {file_sha256(output)[:12]}")
         if candidate.edma_enabled:
             assert target_edma_m40 is not None
-            _require_current_protocol_file(target_edma_m40, "selected-model writem40")
+            edma_m40_path = filesystem_path(target_edma_m40)
+            _require_current_protocol_file(edma_m40_path, "selected-model writem40")
             log(
-                f"Jana2020 model protocol input: {target_edma_m40} · "
-                f"sites {_m40_model_count(target_edma_m40)} · "
-                f"SHA-256 {file_sha256(target_edma_m40)[:12]}"
+                f"Jana2020 model protocol input: {edma_m40_path} · "
+                f"sites {_m40_model_count(edma_m40_path)} · "
+                f"SHA-256 {file_sha256(edma_m40_path)[:12]}"
             )
-            live_protocol_sites = _m40_model_count(target_edma_m40)
+            live_protocol_sites = _m40_model_count(edma_m40_path)
             log(f"Selected model sites: {source_m40_sites}")
             log(f"Live Jana writem40 sites: {live_protocol_sites}")
             if source_m40_sites > 0 and live_protocol_sites <= 0:
@@ -5787,19 +5971,21 @@ def _return_phase_studio_result_staged(
                     "Jana2020 handoff was stopped because the selected model has sites "
                     "but the live writem40 artifact is empty."
                 )
-            _require_current_protocol_file(target_edma_m40, "selected-model writem40")
-            if file_sha256(target_edma_m40) != source_m40_hash:
+            _require_current_protocol_file(edma_m40_path, "selected-model writem40")
+            if file_sha256(edma_m40_path) != source_m40_hash:
                 raise RuntimeError("Jana2020 live writem40 does not match the selected EDMA candidate.")
-            log(f"Jana2020 model input for Jana import: {target_edma_m40}")
+            log(f"Jana2020 model input for Jana import: {edma_m40_path}")
             log(f"Jana2020 post-import model pathname: {target_m40}")
-        _validate_jana_m50(target_m50, "published m50")
-        if file_sha256(target_m50) != original_m50_hash:
+        published_m50 = filesystem_path(target_m50)
+        _validate_jana_m50(published_m50, "published m50")
+        if file_sha256(published_m50) != original_m50_hash:
             raise RuntimeError("Jana2020 published m50 does not match the captured project context.")
         log(
-            f"Jana2020 protocol output (m50): {target_m50} · {target_m50.stat().st_size} bytes · "
-            f"SHA-256 {file_sha256(target_m50)} · validation PASS"
+            f"Jana2020 protocol output (m50): {published_m50} · {published_m50.stat().st_size} bytes · "
+            f"SHA-256 {file_sha256(published_m50)} · validation PASS"
         )
         for path, role in ((target_m80, "m80"), (target_m81, "m81")):
+            path = filesystem_path(path)
             log(f"Jana2020 protocol output ({role}): {path} · {path.stat().st_size} bytes · SHA-256 {file_sha256(path)}")
         # Archive before writing the final success receipt. If archiving fails,
         # publication can roll back without leaving a false successful handoff.
@@ -7433,7 +7619,16 @@ def run_edma_on_xplor(
             fullcell_value = "no"
         f.write(f"scale fractional\nmaxima {maxima_value}\nfullcell {fullcell_value}\n")
         f.write(f"plimit {float(absolute_plimit):g}\n")
-        f.write(f"composition {ref_ctx.composition}\n")
+        # EDMA's composition grammar accepts only integer element counts of
+        # the FULL UNIT CELL (never per formula or per asymmetric unit).
+        # Fractional per-cell counts (partial occupancy x multiplicity) are
+        # rounded to the nearest integer; see integerize_composition_for_edma
+        # for why an exact LCM rescale is deliberately not used here.
+        edma_composition, composition_notes = integerize_composition_for_edma(ref_ctx.composition)
+        for note in composition_notes:
+            log(f"  [EDMA] {note}")
+        if edma_composition:
+            f.write(f"composition {edma_composition}\n")
         if str(numberofatoms or "").strip():
             f.write(f"numberofatoms {str(numberofatoms).strip()}\n")
         f.write("centerofcharge yes\n" if centerofcharge else "centerofcharge no\n")
@@ -8351,7 +8546,7 @@ INPUT_TOOLTIPS = {
     "manual_cell_gamma": "Manual unit-cell angle gamma in degrees.",
     "manual_spacegroup_number": "International Tables space-group number from 1 to 230.",
     "manual_spacegroup_symbol": "Recognized Hermann-Mauguin space-group symbol.",
-    "manual_composition": "Composition in the existing Superflip syntax, for example Ag196 S108 O40 B1000.",
+    "manual_composition": "Composition in the existing Superflip syntax with counts per UNIT CELL (not per formula unit or per asymmetric unit), for example Ag196 S108 O40 B1000.",
     "reference_cif": "Optional external reference. CIF/INS/RES files can provide metadata and atom sites; Jana/XPLOR/CCP4 maps can be Superflip reference densities.",
     "first_cycle_modelfile": "Optional external density or structure model for cycle 1. Supported Superflip modelfile inputs are XPLOR, CCP4 and CIF.",
     "work_dir": "Output directory for generated HKL files, Superflip inputs, maps, EDMA results, logs and metrics.",
@@ -8359,7 +8554,7 @@ INPUT_TOOLTIPS = {
     "edma_exe": "Absolute path to the Jana2020 EDMA executable used for peak extraction and structure export from XPLOR density maps. Default: C:\\Jana2020\\SUPERFLIP\\EDMA.exe.",
     "workflow_preset": "Applies a bundle of starting values for a common crystallographic workflow. 'Recommended' is a general-purpose baseline (matches the built-in defaults); the others tune settings for a specific sample type. All values remain individually editable afterward, and 'Custom' leaves everything untouched.",
     "cycles": "Number of iterative Superflip → EDMA → SharpED → EDMA cycles to run.",
-    "composition_override": "Optional Superflip composition string. Leave blank to derive composition from the reference CIF formula or atom list.",
+    "composition_override": "Optional Superflip composition string with counts per UNIT CELL. Leave blank to derive composition from the reference CIF formula or atom list.",
     "plimit_superflip": "Peak threshold as a multiplier of the XPLOR map sigma. Phase Studio converts it to EDMA's absolute 'plimit <value>'.",
     "plimit_deblur": "Peak threshold as a multiplier of the XPLOR map sigma. Phase Studio converts it to EDMA's absolute 'plimit <value>'.",
     "merge_distance": "Distance tolerance in Angstrom for reducing EDMA maxima to one representative per full space-group orbit before writing the CIF asymmetric unit. Jana runs write the CIF from EDMA's own m40 site selection instead (the exact model handed to Jana2020), so this tolerance then applies only to standalone result views and reference-site matching.",
@@ -9545,7 +9740,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             <p><b>View data</b> parses the selected HKL or .inflip reflection block and shows which h, k, l, value, sigma and phase fields were read. <b>Advanced Analysis</b> opens completeness and data-statistics plots (d<sub>min</sub>, resolution-dependent completeness, mean I/&sigma;(I)) for the selected data.</p>
             <h3>Crystal metadata</h3>
             <p><b>Metadata source</b> is the authoritative source for unit cell, space group and composition: <b>Jana2020 .inflip</b>, the selected <b>Reference file</b>, or <b>Manual</b> entry. Phase Studio does not silently combine metadata from more than one source.</p>
-            <p>When <b>Manual</b> is selected: <b>a, b, c</b> (&Aring;) and <b>alpha, beta, gamma</b> (&deg;) are the unit-cell parameters; <b>Number</b> (1-230) or <b>Symbol</b> identifies the space group; <b>Composition</b> uses Superflip syntax, for example <code>Ag196 S108 O40 B1000</code>.</p>
+            <p>When <b>Manual</b> is selected: <b>a, b, c</b> (&Aring;) and <b>alpha, beta, gamma</b> (&deg;) are the unit-cell parameters; <b>Number</b> (1-230) or <b>Symbol</b> identifies the space group; <b>Composition</b> uses Superflip syntax with counts per unit cell (not per formula unit or per asymmetric unit), for example <code>Ag196 S108 O40 B1000</code>.</p>
             <h3>Reference and initial model</h3>
             <p><b>Reference file</b> is an optional external reference: CIF/INS/RES files can supply metadata and atom sites used for comparison metrics; Jana/XPLOR/CCP4 maps can serve as a Superflip reference density (referencefile keyword), which also anchors the reciprocal-space origin from cycle 2 onward when no explicit reference is chosen.</p>
             <p><b>Initial model (cycle 1)</b> is an optional external density or structure model that seeds the first Superflip cycle. Supported inputs are XPLOR, CCP4 and CIF.</p>
@@ -13366,7 +13561,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         SharpED/validation/Map Feedback never reaches _finalize_completed_
         cycle(), so it was never appended to self.results in the first
         place; only genuinely finished cycles are ever eligible."""
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             self._append_execution_log(
                 "Jana2020 handoff is already in progress. Please wait for it to finish.",
                 level="STEP", subsystem="Jana2020",
@@ -15005,7 +15200,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         CycleResults become candidates)."""
         if self._jana_result_selector_open or self.autosolve_handoff_state == "selecting":
             return
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             self._append_execution_log(
                 "Jana2020 handoff is already in progress. Please wait for it to finish.",
                 level="STEP", subsystem="Jana2020",
@@ -15036,7 +15231,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         QTimer.singleShot(0, lambda: self._autosolve_open_result_selection(source))
 
     def _autosolve_open_result_selection(self, source: str) -> None:
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             return
         started = self.open_result_selector(
             "jana", dialog_parent=self.autosolve_dialog_parent, initial_source=source,
@@ -15416,7 +15611,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         `dialog_parent` lets a visible front end own the dialog."""
         if self._jana_result_selector_open:
             return False
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             self._append_execution_log(
                 "Jana2020 handoff is already in progress. Please wait for it to finish.",
                 level="STEP", subsystem="Jana2020",
@@ -15597,7 +15792,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
     ) -> None:
         """The one Jana2020 handoff authority (perform_jana_handoff in a
         worker thread), shared by Result Selection and guided Autosolve."""
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             return
         self._jana_handoff_in_progress = True
         self._jana_handoff_started_at = time.monotonic()
@@ -16444,7 +16639,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 code = 'significance_fwhm' if 'reflection_mode' in locals() and reflection_mode_has_fwhm(reflection_mode) and cfg.i_over_sigma_min > 0 else 'reflection_policy'
                 if code == 'significance_fwhm':
                     issues.append(ValidationIssue(str(exc), code, 'i_over_sigma_min', 'Superflip', True))
-                elif 'reflection_mode' in locals() and reflection_mode_has_fwhm(reflection_mode) and cfg.powder_wavelength <= 0:
+                elif 'reflection_mode' in locals() and reflection_mode_has_fwhm(reflection_mode) and (not math.isfinite(cfg.powder_wavelength) or cfg.powder_wavelength <= 0):
                     issues.append(ValidationIssue(str(exc), 'powder_wavelength', 'powder_wavelength', 'Map feedback'))
                 else:
                     issues.append(ValidationIssue(str(exc), code, 'reflection_data_mode', 'Input'))
@@ -16481,9 +16676,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             elif ref_suffix not in REFERENCE_FILE_SUFFIXES:
                 issues.append("The external reference format is not supported.")
                 details.append(f"Reference suffix: {ref_suffix or '(none)'}")
-        if cfg.redistribute_overlaps and cfg.cycles>cfg.powder_redistribution_from_cycle and not cfg.run_superflip:
+        if cfg.redistribute_overlaps and cfg.cycles>cfg.powder_redistribution_from_cycle and normalize_reconstruction_mode(cfg.reconstruction_mode) != "superflip":
             issues.append('Native powder repartitioning requires Superflip to run before feedback. Enable Superflip; diagnostic estimates are not used as native group membership.')
-        if cfg.redistribute_overlaps and cfg.powder_wavelength <= 0:
+        if cfg.redistribute_overlaps and (not math.isfinite(cfg.powder_wavelength) or cfg.powder_wavelength <= 0):
             issues.append(ValidationIssue(
                 "Powder overlap repartitioning is enabled, but no Wavelength (Å) could be resolved from a manual "
                 "entry, the Jana .m90 file, the .inflip file, or the reference file's _diffrn_radiation_wavelength tag.",
@@ -16608,7 +16803,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
 
     def start_run(self) -> None:
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             return
         if getattr(self, "_start_request_active", False):
             return
@@ -16621,7 +16816,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             self._start_request_active = False
 
     def _start_run_checked(self) -> None:
-        if self._jana_handoff_in_progress:
+        if getattr(self, "_jana_handoff_in_progress", False):
             return
         if self.worker and self.worker.is_alive():
             self._append_execution_log("Workflow is already running.", level="WARNING", subsystem="Workflow")
@@ -16871,7 +17066,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             if reflection_mode_has_fwhm(configured_data_mode):
                 from phase_studio.native_overlap import native_powder_keywords
                 native_powder_keywords(cfg.extra_superflip_keywords,cfg.powder_wavelength,cfg.powder_separation_factor)
-                if cfg.redistribute_overlaps and cfg.cycles>cfg.powder_redistribution_from_cycle and not cfg.run_superflip:
+                if cfg.redistribute_overlaps and cfg.cycles>cfg.powder_redistribution_from_cycle and normalize_reconstruction_mode(cfg.reconstruction_mode) != "superflip":
                     raise ValueError('Enable Superflip before native powder repartitioning; diagnostic estimates cannot authorize execution.')
             refl = merge_duplicate_reflections(refl_raw, configured_data_mode)
             filtered_reflections(refl,configured_data_mode,cfg.i_over_sigma_min)
@@ -16881,6 +17076,8 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 raise ValueError('Missing-reflection completion cannot assign measured FWHM to new HKL. Disable missing-reflection completion for FWHM input; intensity correction and overlap repartitioning remain available.')
             current_reflections = filtered_reflections(refl,configured_data_mode,0)
             self.log(f'Input data policy: {len(current_reflections)} valid nonnegative records; {len(refl)-len(current_reflections)} invalid value/width records excluded from execution and feedback.')
+            if not current_reflections:
+                ensure_executable_reflections(refl, current_reflections, configured_data_mode)
             if reflection_mode_has_fwhm(configured_data_mode):
                 self.log('FWHM input: observed significance filtering disabled (threshold 0); measured peak widths preserved.')
             self.log(f"  Reflections: {len(refl_raw)} parsed / {len(refl)} unique", level="DETAIL")
@@ -18189,7 +18386,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                             )
                         if redistribute:
                             from phase_studio.native_overlap import capture_native_overlap
-                            if not cfg.run_superflip:
+                            if normalize_reconstruction_mode(cfg.reconstruction_mode) != "superflip":
                                 raise ValueError('Native powder repartitioning requires a completed Superflip cycle with expandedlog yes. Enable Superflip; approximate diagnostic groups are not used for execution.')
                             native_grouping = capture_native_overlap(
                                 cycle_dir / f"{sf_prefix}.inflip", cycle_dir / f"{sf_prefix}.sflog",

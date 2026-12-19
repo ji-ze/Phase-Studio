@@ -39,8 +39,13 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
     settings.setValue('inputs/sentinel','retained')
     def state():return ui.UpdateState(QSettings(str(base/'updates.ini'),QSettings.IniFormat),base/'updates.lock')
     now=[1_800_000_000.]
-    installed=tuple(map(int,VERSION.split('.')));future=installed[:2]+(installed[2]+1,)
+    installed=tuple(map(int,VERSION.split('-')[0].split('.')));future=installed[:2]+(installed[2]+1,)
     next_release=Release(future,'https://github.com/ji-ze/Phase-Studio/releases/tag/v'+'.'.join(map(str,future)))
+    # 2.0.8-development is a prerelease: per is_newer(), a stable release
+    # with the same numeric version legitimately counts as an update. The
+    # "up to date" case therefore needs a strictly OLDER stable release
+    # rather than Release(installed).
+    up_to_date_release=Release(installed[:2]+(installed[2]-1,))
     store=state();store.set_enabled(False);assert not state().enabled()
     assert not state().claim_check(now[0]);assert state().claim_check(now[0],manual=True)
     store.set_enabled(True);store.cache(next_release,now[0])
@@ -55,7 +60,7 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
     assert not state().claim_check(now[0]+RETRY_INTERVAL+3599)
     assert state().claim_check(now[0]+RETRY_INTERVAL+3600)
     settings.remove('updates');settings.sync()
-    response=[Release(installed)];calls=[];threads=[];opened=[];gate=[None]
+    response=[up_to_date_release];calls=[];threads=[];opened=[];gate=[None]
     def fetch():
         calls.append(True);threads.append(threading.get_ident())
         if gate[0] is not None:gate[0].wait(3)
@@ -69,20 +74,37 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
     with patch.object(js,'_qt_imports',lambda:imports()|{'QSettings':factory}),patch.object(js,'credential_store',CredentialStore(backend=None)),patch.object(QDialog,'exec',lambda self:QDialog.Rejected),patch.object(js,'application_dir',lambda:jana),patch.object(js.SharpEDServerClient,'get_models',lambda self:SimpleNamespace(models=[js.SHARPED_ONE_CYCLE_MODEL,js.SHARPED_ITERATIVE_MODEL],default_model=js.SHARPED_ONE_CYCLE_MODEL)):
         def build():
             w=js._JanaWorkflowWizard([],source);w.run();w.dialog.show();settle();return w
+        def pump_models(wizard):
+            # The automatic model fetch is asynchronous (worker + refresh
+            # timer); drive it to completion like the navigation acceptance,
+            # otherwise Run stays gated on the catalogue placeholder.
+            deadline=time.monotonic()+5
+            while wizard.model_cache['inflight']:
+                settle();wizard.refresh_timer.timeout.emit();QTest.qWait(5)
+                assert time.monotonic()<deadline
+            settle()
         w=build();initial=QRect(w.dialog.geometry())
         def accessible():
             settle();w._size_stack_to_current_page(w.dialog.width());settle()
             assert available.contains(QRect(w.cancel_button.mapToGlobal(QPoint()),w.cancel_button.size()))
             assert w.scroll_area.horizontalScrollBar().maximum()==0
             w.scroll_area.verticalScrollBar().setValue(w.scroll_area.verticalScrollBar().maximum());settle()
-            for tile in (w.autosolve_tile,w.professional_mode_tile):
-                point=tile.mapTo(w.scroll_area.viewport(),tile.rect().bottomRight())
-                assert w.scroll_area.viewport().rect().contains(point),(point,w.scroll_area.viewport().rect())
-                for label in (tile.title_label,tile.subtitle_label,tile.runtime_label):
-                    if label.isVisible():assert label.height()>=label.heightForWidth(label.width())
+            # 2.0.8: workflow tiles are gone; the primary action lives in the
+            # footer below the scroll area, so verify it against the dialog.
+            point=w.primary_button.mapTo(w.dialog,w.primary_button.rect().bottomRight())
+            assert w.dialog.rect().contains(point),(point,w.dialog.rect())
+            assert w.primary_button.isVisible()
             w.scroll_area.verticalScrollBar().setValue(0);settle()
         accessible()
-        if scale==1:snap('01-initial-normal',w.dialog,breakpoint=w.summary_wide_minimum_width)
+        if scale==1:
+            # 2.0.8 layout diagnostics: the Wizard opens directly on the
+            # single processing page; the handoff-map group is intentionally
+            # hidden in the default Superflip + SharpED workflow (the SharpED
+            # map is always used there).
+            assert w.stack.currentWidget() is w.page2
+            assert w.processing_panel.isVisibleTo(w.dialog)
+            assert not w.map_group.isVisibleTo(w.dialog)
+        if scale==1:snap('01-initial-normal',w.dialog,page='2.0.8 single processing page')
         if scale==1.25:snap('04-initial-dpi-125',w.dialog)
         if scale==1.5:
             w.scroll_area.verticalScrollBar().setValue(w.scroll_area.verticalScrollBar().maximum());settle()
@@ -95,15 +117,22 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
             from phase_studio.ui_branding import clamp_window_to_available_screen
             clamp_window_to_available_screen(w.dialog)
             settle();accessible()
-            if scale==1 and height==825:snap('02-initial-reduced',w.dialog,breakpoint=w.summary_wide_minimum_width)
-        w.files_toggle.click();settle();accessible()
-        if scale==1:snap('03-advanced-input-expanded',w.dialog)
-        w.files_toggle.click();settle()
-        current=QRect(w.dialog.geometry());w.superflip_sharped_tile._trigger();settle()
+            if scale==1 and height==825:snap('02-initial-reduced',w.dialog,page='2.0.8 single processing page')
+        # 2.0.8: the workflow tiles and the former page1/page3 flow are gone.
+        # Interactions on the single processing page must not move geometry.
+        current=QRect(w.dialog.geometry())
+        w.cycles.setValue(max(1,w.cycles.value()-1));settle();accessible()
+        w.cycles.setValue(w.cycles.value()+1);settle();accessible()
         assert w.dialog.geometry()==current
-        w.primary_button.click();settle();assert w.dialog.geometry()==current and w.stack.currentWidget() is w.page3
-        w.back_button.click();w.back_button.click();settle();assert w.dialog.geometry()==current
-        w.dialog.setGeometry(initial);settle()
+        if scale==1:snap('03-processing-interactions',w.dialog)
+        # Controlled Run path (same harness as the About/navigation
+        # acceptance): the catalogue fetch is pumped to completion,
+        # requirements stubbed, result dialog auto-rejected.
+        pump_models(w)
+        w._ensure_workflow_requirements=lambda **kw: True
+        w.primary_button.click();settle()
+        assert w.result['action']=='recycle' and not w.dialog.isVisible()
+        w=build();w.dialog.setGeometry(initial);settle()
         assert w.brand_header.isAncestorOf(w.update_menu)
         menu=w.update_menu.menu();w.update_menu.setFocus();menu.popup(w.update_menu.mapToGlobal(QPoint(0,w.update_menu.height())));settle()
         assert available.contains(menu.frameGeometry())
@@ -131,7 +160,10 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         QTimer.singleShot(0,lambda:ticks.append(True));qt.processEvents();assert ticks
         gate[0].set();settle(service);gate[0]=None
         assert len(calls)==before and all(t!=threading.get_ident() for t in threads)
-        assert service.notice.title.text()=='Phase Studio is up to date'
+        # This checkout is 2.0.8-development: numeric (2,0,8) is ahead of the
+        # latest published stable, so the honest no-update notice title is
+        # 'Development version installed', exactly per UpdateNotice's logic.
+        assert service.notice.title.text()==('Development version installed' if up_to_date_release.version<installed else 'Phase Studio is up to date')
         def notice_capture(name):
             if capture:
                 label=QLabel('CONTROLLED MOCK GITHUB METADATA — NOT A LIVE RELEASE CHECK')
@@ -171,14 +203,13 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
             assert small_area.contains(small.dialog.frameGeometry())
             assert small_area.contains(QRect(small.cancel_button.mapToGlobal(QPoint()),small.cancel_button.size()))
             small.scroll_area.verticalScrollBar().setValue(small.scroll_area.verticalScrollBar().maximum());settle()
-            for tile in (small.autosolve_tile,small.professional_mode_tile):
-                assert small.scroll_area.viewport().rect().contains(tile.mapTo(small.scroll_area.viewport(),tile.rect().bottomRight()))
-            # Exercise the measured breakpoint at the component level.
-            small.input_summary_section.setFixedWidth(small.summary_wide_minimum_width-1);settle()
-            # Analysis is a dataset-wide toolbar below the responsive two-column
-            # scientific summary, rather than a third column competing for width.
-            assert small.input_summary_outer.direction().name=='LeftToRight'
-            assert small.hkl_buttons_column.direction().name=='LeftToRight'
+            # 2.0.8: in a genuinely reduced work area the dominant processing
+            # panel and the secondary account-status row must both be fully
+            # reachable by scrolling to the bottom.
+            viewport=small.scroll_area.viewport()
+            for section in (small.processing_panel,small.connection_row):
+                assert section.isVisibleTo(small.dialog),section
+                assert viewport.rect().contains(section.mapTo(viewport,section.rect().bottomRight())),section
             small.dialog.close()
         assert source.read_bytes()==original
 if capture:(OUT/('geometry-dpi-'+str(scale)+'.json')).write_text(json.dumps(records,indent=2),encoding='utf8')

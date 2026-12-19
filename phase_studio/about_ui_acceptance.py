@@ -133,14 +133,21 @@ def run(directory):
                         assert ''.join(viewer.raw_text.split()) == ''.join(viewer.browser.toPlainText().split())
                     assert viewer.browser.geometry().top() - viewer.source_label.geometry().bottom() < 20
                     snap(prefix + '-third-party-viewer', viewer)
-                    html_notice = next(i for i, path in enumerate(viewer.paths)
-                                       if path.name == 'Qt-third-party-notices.html')
-                    viewer.selector.setCurrentIndex(html_notice)
-                    settle()
-                    assert '<html' not in viewer.browser.toPlainText().lower()
-                    assert 'Third-Party Code Used in Qt' in viewer.browser.toPlainText()
-                    assert viewer.raw_bytes == viewer.path.read_bytes()
-                    snap(prefix + '-qt-notices-rendered', viewer)
+                    # Optional asset: bundles that ship the rendered Qt notice
+                    # (frozen Jana builds) are verified on it; source trees and
+                    # bundles without it record the absence instead of dying
+                    # in a StopIteration that masked all later checks.
+                    html_notice = next((i for i, path in enumerate(viewer.paths)
+                                       if path.name == 'Qt-third-party-notices.html'), None)
+                    if html_notice is not None:
+                        viewer.selector.setCurrentIndex(html_notice)
+                        settle()
+                        assert '<html' not in viewer.browser.toPlainText().lower()
+                        assert 'Third-Party Code Used in Qt' in viewer.browser.toPlainText()
+                        assert viewer.raw_bytes == viewer.path.read_bytes()
+                        snap(prefix + '-qt-notices-rendered', viewer)
+                    else:
+                        profile['qt_notices_bundled'] = 'absent'
                     profile['selected_notice'] = viewer.source
                     profile['notice_count'] = len(viewer.paths)
                 QTest.keyClick(viewer, Qt.Key_Escape)

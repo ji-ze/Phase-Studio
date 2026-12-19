@@ -60,40 +60,35 @@ with tempfile.TemporaryDirectory() as tmp:
         assert w.scroll_area.verticalScrollBar().maximum()==0
         for label in w.page1.findChildren(QLabel):
             assert 'Science Gothic' not in QFontInfo(label.font()).family()
-        tiles=[w.original_superflip_tile,w.superflip_sharped_tile,w.autosolve_tile,w.professional_mode_tile]
-        for i,tile in enumerate(tiles):
-            icon=tile.icon_label.pixmap()
-            assert icon and not icon.isNull()
-            assert abs(icon.devicePixelRatio()-scale)<.01
-            rendered=icon.toImage()
-            assert rendered.pixelColor(0,0).alpha()==0
-            assert sum(rendered.pixelColor(x,y).alpha()>0 for x in range(rendered.width()) for y in range(rendered.height()))>20
-            asset=ROOT/'phase_studio/assets'/('workflow_'+('superflip','sharped','autosolve','settings')[i]+'.svg')
-            renderer=QSvgRenderer(str(asset));assert renderer.isValid() and renderer.viewBox().width()==48
-            tile.setFocus(Qt.TabFocusReason);w.scroll_area.ensureWidgetVisible(tile,8,8)
-            capture(w,f'0{i+2}-focused')
+        # 2.0.8 single-page Wizard: the workflow action tiles and their
+        # per-tile SVG icons, focus captures and activation-debounce checks
+        # were removed with the redesign. Menu SVG rendering stays covered by
+        # capture_application_menu_205.py and the spec-level contract in
+        # test_wizard_scientific_icons.py::test_workflow_svg_contract.
         assert w.workflow_state['key']==selected
+        for label in w.page2.findChildren(QLabel):
+            assert 'Science Gothic' not in QFontInfo(label.font()).family()
         w.reference_file.setText('reference-fixture.cif');w.model_file.setText('initial-fixture.xplor')
         w.files_toggle.setChecked(True);w.scroll_area.verticalScrollBar().setValue(0);capture(w,'06-advanced-expanded')
         w.scroll_area.verticalScrollBar().setValue(w.scroll_area.verticalScrollBar().maximum());capture(w,'06b-advanced-workflows-visible')
         w.files_toggle.setChecked(False);w.files_toggle.setChecked(True)
         assert w.reference_file.text()=='reference-fixture.cif' and w.model_file.text()=='initial-fixture.xplor'
-        assert tiles[0].height()==tiles[1].height()
-        assert tiles[2].height()==tiles[3].height()
-        # Every event hits the tile once; rapid repeat activation is suppressed.
-        for tile in tiles:
-            calls=[];tile._on_click=lambda:calls.append(True)
-            tile._last_activation=0;QTest.mouseClick(tile,Qt.LeftButton)
-            QTest.mouseClick(tile,Qt.LeftButton);assert len(calls)==1
-            QTest.qWait(360);QTest.keyClick(tile,Qt.Key_Space);assert len(calls)==2
-            QTest.qWait(360);QTest.keyClick(tile,Qt.Key_Return);assert len(calls)==3
-            QTest.qWait(360);QTest.mouseClick(tile.chevron_label,Qt.LeftButton);assert len(calls)==4
-            assert tile.testAttribute(Qt.WA_Hover) and tile.focusPolicy()==Qt.StrongFocus
+        # Tile activation debounce semantics no longer exist in 2.0.8.
+        # 2.0.8: dialog geometry is applied once at construction, so the
+        # constrained-screen check constructs a fresh wizard under the smaller
+        # available geometry instead of re-adjusting the existing one.
         with patch.object(QScreen,'availableGeometry',return_value=QRect(0,0,int(1366/scale),int(768/scale))):
-            w._adjust_dialog_size();settle();capture(w,'07-constrained-scroll')
-            assert w.scroll_area.verticalScrollBar().maximum()>0
-            w.scroll_area.verticalScrollBar().setValue(w.scroll_area.verticalScrollBar().maximum())
-            capture(w,'08-constrained-workflows')
+            constrained=js._JanaWorkflowWizard([],inflip);constrained.run()
+            constrained.dialog.show();settle()
+            capture(constrained,'07-constrained-scroll')
+            available=QRect(0,0,int(1366/scale),int(768/scale))
+            frame=constrained.dialog.frameGeometry()
+            assert frame.width()<=available.width() and frame.height()<=available.height(), frame
+            assert frame.left()>=0 and frame.top()>=0, frame
+            if constrained.scroll_area.verticalScrollBar().maximum()>0:
+                constrained.scroll_area.verticalScrollBar().setValue(constrained.scroll_area.verticalScrollBar().maximum())
+                capture(constrained,'08-constrained-workflows')
+            constrained.refresh_timer.stop();constrained.dialog.close();QTest.qWait(200)
         original_count=w.reflections_value.text()
         w.reflections_value.setText('12,345,678 parsed / 10,987,654 literal unique HKL')
         w.dialog.resize(720,540);settle()

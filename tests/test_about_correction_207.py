@@ -25,7 +25,10 @@ def test_about_font_and_reader_matrix(scale, tmp_path):
         assert profile['geometry'][2:] == [760, 440]
         assert profile['reader_font']['point_size'] >= 10
     assert report['narrow']['geometry'][2] <= 480
-    assert len(report['screenshots']) == 28
+    # The two Qt-notice screenshots only exist when the bundle ships the
+    # rendered Qt notice; source trees without that asset record its absence.
+    qt_notices = any(p.get('qt_notices_bundled') != 'absent' for p in report['profiles'])
+    assert len(report['screenshots']) == (28 if qt_notices else 26)
 
 
 def test_about_resolves_ui_font_without_application_styles(tmp_path):
@@ -70,7 +73,9 @@ def test_reader_renders_bundled_html_and_avoids_duplicate_mit_heading():
     assert app.clipboard().text() == mit.raw_text
     mit.close()
     viewer = about_ui.DocumentDialog(None, 'THIRD_PARTY_NOTICES.md', third_party=True)
-    index = next(i for i, path in enumerate(viewer.paths) if path.name == 'Qt-third-party-notices.html')
+    index = next((i for i, path in enumerate(viewer.paths) if path.name == 'Qt-third-party-notices.html'), None)
+    if index is None:
+        pytest.skip('Qt-third-party-notices.html not bundled in this tree')
     viewer.selector.setCurrentIndex(index)
     raw = viewer.path.read_bytes()
     plain = viewer.browser.toPlainText()

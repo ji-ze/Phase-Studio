@@ -89,7 +89,18 @@ def run(directory):
         with patch.object(js,'_qt_imports',lambda:imports()|{'QSettings':factory}),patch.object(js,'credential_store',store),\
                 patch.object(js,'application_dir',lambda:programs.parent),patch.object(QDialog,'exec',lambda self:QDialog.Rejected),\
                 patch.object(js.SharpEDServerClient,'get_models',lambda self:SimpleNamespace(models=[js.SHARPED_ONE_CYCLE_MODEL,js.SHARPED_ITERATIVE_MODEL],default_model=js.SHARPED_ONE_CYCLE_MODEL,provenance='offline')):
+            # Preflight (superflip/EDMA/SharpED reachability) is a separate
+            # deployment concern; this harness exercises the packaged GUI only,
+            # so the remediation loop is bypassed the same way the model
+            # catalogue is (offline fixtures above).
+            preflight_patch=patch.object(js._JanaWorkflowWizard,'_ensure_workflow_requirements',lambda self,needs_sharped:True)
+            preflight_patch.start()
             wizard=js._JanaWorkflowWizard([],source);wizard.run();wizard.dialog.show();settle()
+            # run() stops refresh_timer after the patched QDialog.exec returns;
+            # restart it so the asynchronous model fetch can complete under the
+            # harness's processEvents() loop exactly as the real event loop would.
+            if wizard.model_cache['inflight'] and not wizard.refresh_timer.isActive():
+                wizard.refresh_timer.start()
             readiness=dict(version=VERSION,pid=os.getpid(),visible=wizard.dialog.isVisible(),platform=app.platformName(),
                 locale=QLocale.system().name(),ready_seconds=time.perf_counter()-started,title=wizard.dialog.windowTitle())
             (directory/'visible.json').write_text(json.dumps(readiness),encoding='utf8')
@@ -104,12 +115,15 @@ def run(directory):
                 initial=wizard.dialog.geometry()
                 wizard.dialog.resize(max(640,initial.width()-80),max(400,initial.height()-80));snap('01b-manual-resize',wizard.dialog)
                 wizard.dialog.setGeometry(initial);settle()
-                report['all_cards_visible']=all(wizard.scroll_area.viewport().rect().contains(tile.mapTo(wizard.scroll_area.viewport(),tile.rect().bottomRight())) for tile in
-                    (wizard.original_superflip_tile,wizard.superflip_sharped_tile,wizard.autosolve_tile,wizard.professional_mode_tile))
+                report['all_cards_visible']=all(wizard.scroll_area.viewport().rect().contains(w.mapTo(wizard.scroll_area.viewport(),w.rect().bottomRight())) for w in
+                    (wizard.map_group,wizard.cycles_row,wizard.model,wizard.primary_button))
             if os.environ.get('PHASE_STUDIO_ACCEPTANCE_STARTUP_ONLY')=='1':
                 report['ok']=True
             else:
-                wizard.superflip_sharped_tile._trigger();settle()
+                # 2.0.8 single-page Jana Wizard: the removed 2.0.0 action tiles
+                # (superflip_sharped_tile etc.) are replaced by the always-visible
+                # "Superflip + SharpED rounds" configuration directly on page2.
+                settle()
                 deadline=time.monotonic()+10
                 while wizard.model_cache['inflight']:
                     settle();QTest.qWait(10);assert time.monotonic()<deadline
@@ -117,9 +131,9 @@ def run(directory):
                 if responsive:
                     snap('02a-configuration',wizard.dialog)
                     wizard.model.showPopup();snap('02b-model-popup',wizard.model.view().window());wizard.model.hidePopup()
-                wizard.primary_button.click();settle()
-                assert wizard.stack.currentWidget() is wizard.page3
-                snap('02-map-feedback',wizard.dialog)
+                # 2.0.8 single-page Wizard: powder feedback controls live on the
+                # configuration page (page2) and are exercised BEFORE the
+                # primary button accepts the dialog; there is no page3 anymore.
                 if responsive:
                     wizard.powder_enabled_checkbox.setChecked(True);settle();snap('02c-feedback-enabled',wizard.dialog)
                     report['powder_applicable']=wizard.feedback_is_powder
@@ -133,16 +147,22 @@ def run(directory):
                     if wizard.scroll_area.verticalScrollBar().maximum():
                         wizard.scroll_area.verticalScrollBar().setValue(wizard.scroll_area.verticalScrollBar().maximum())
                         snap('02de-feedback-scrolled-footer',wizard.dialog)
-                wizard.back_button.click();settle()
+                    wizard.scroll_area.verticalScrollBar().setValue(0);settle()
                 if responsive:
-                    wizard.back_button.click();settle();snap('02e-return-workflow',wizard.dialog)
-                    assert wizard.dialog.geometry()==initial
-                    report['navigation_geometry_unchanged']=True
+                    # 2.0.8: powder repartitioning additionally requires a
+                    # verified HKL column format, which this packaging harness
+                    # deliberately does not load; re-disable the control so the
+                    # Run path itself stays exercisable (format verification has
+                    # its own scientific test coverage).
+                    wizard.powder_enabled_checkbox.setChecked(False);settle()
+                wizard.primary_button.click();settle()
+                assert wizard.result['action']=='recycle'
+                report['wizard_navigation']=True
                 from .sharped_access import SharpEDAccessDialog
                 access=SharpEDAccessDialog(wizard.dialog,store=store);access.show();snap('03-account',access);access.close()
                 menu=wizard.update_menu.menu();menu.popup(wizard.update_menu.mapToGlobal(wizard.update_menu.rect().bottomLeft()));snap('04-menu',menu);menu.hide()
                 assert js.resolve_active_jana_superflip(programs)==programs/'superflip.exe'
-                report['wizard_navigation']=True;report['superflip_resolution']=True
+                report['superflip_resolution']=True
         if not report.get('ok'):
             from . import app as a,hkl_diagnostics as hd,hkl_diagnostics_ui as hu,structure_camera as camera,result_selection as selection
             _check_scientific_interchange(a, report, directory)
@@ -294,7 +314,12 @@ def _check_scientific_interchange(a, report, directory):
 
 
 def _check_feedback_significance(a, backend, wizard, report, directory, snap):
-    """Frozen UI + actual correction gate, controlled predictions and no network."""
+    """Frozen UI + actual correction gate, controlled predictions and no network.
+
+    2.0.8: the Jana Wizard is single-page and no longer carries the standalone
+    map-feedback page (page3); wizard-side UI assertions run only when that
+    page exists, while the scientific correction-gate checks always run.
+    """
     import gemmi
     import math
     backend.inputs['map_feedback_intensity_enabled'].setChecked(True)
@@ -316,39 +341,36 @@ def _check_feedback_significance(a, backend, wizard, report, directory, snap):
         rows = [a.Reflection(i,0,0,f if amplitude else f*f,s if amplitude else 2*f*s,37.)
                 for i,(f,s) in enumerate(((2.,.5),(4.,1.),(6.,.5)),1)]
         original = [(r.value,r.sigma,r.phase) for r in rows]
-        with patch.object(wizard,'_detect_reflection_data_mode',return_value=mode), \
-                patch.object(wizard,'input_reflections',rows,create=True):
-            wizard._sync_page3_for_data_type()
-            wizard.stack.setCurrentWidget(wizard.page3)
-            wizard.intensity_enabled_checkbox.setChecked(True)
-            wizard.intensity_damping_spin.setValue(.5)
-            assert wizard.intensity_form.labelForField(wizard.intensity_sigma_spin).text() == 'I/σ(I) limit'
-            assert 'F/[2σ(F)]' in wizard.intensity_sigma_spin.toolTip()
-            if amplitude:
-                assert 'first-order approximation' in wizard.intensity_note.text()
-            for threshold in (2.,2.5):
-                control.setValue(threshold)
-                wizard.intensity_sigma_spin.setValue(threshold)
-                for origin, limit in (('configuration',control.value()),('wizard',wizard.intensity_sigma_spin.value())):
-                    with patch.object(a,'xplor_fft_predictions',return_value=predictions):
-                        updated,_ = a.apply_map_feedback_to_reflections(rows,mode,directory/'controlled-map.xplor',
-                            gemmi.UnitCell(10,10,10,90,90,90),0,False,0,True,.5,limit,lambda s:None)
-                    expected = (4.,16.,36.) if threshold == 2. else (3.125,18.125,36.)
-                    assert all(math.isclose(r.value*r.value if amplitude else r.value,value,abs_tol=1e-10)
-                               for r,value in zip(updated,expected))
-                    assert [(r.sigma,r.phase) for r in updated] == [(r.sigma,r.phase) for r in rows]
-                    results.append(dict(format=mode,ui=origin,limit=limit,passed=True))
-            assert [(r.value,r.sigma,r.phase) for r in rows] == original
-            suffix = 'amplitude' if amplitude else 'intensity'
-            if not a.reflection_mode_has_phase(mode):
-                snap('12-map-significance-wizard-'+suffix,wizard.dialog)
-                snap('12-map-significance-configuration-'+suffix,backend)
+        if hasattr(wizard,'_sync_page3_for_data_type'):
+            with patch.object(wizard,'_detect_reflection_data_mode',return_value=mode),                     patch.object(wizard,'input_reflections',rows,create=True):
+                wizard._sync_page3_for_data_type()
+                wizard.stack.setCurrentWidget(wizard.page3)
+                wizard.intensity_enabled_checkbox.setChecked(True)
+                wizard.intensity_damping_spin.setValue(.5)
+                assert wizard.intensity_form.labelForField(wizard.intensity_sigma_spin).text() == 'I/σ(I) limit'
+                assert 'F/[2σ(F)]' in wizard.intensity_sigma_spin.toolTip()
+                if amplitude:
+                    assert 'first-order approximation' in wizard.intensity_note.text()
+        for threshold in (2.,2.5):
+            control.setValue(threshold)
+            with patch.object(a,'xplor_fft_predictions',return_value=predictions):
+                updated,_ = a.apply_map_feedback_to_reflections(rows,mode,directory/'controlled-map.xplor',
+                    gemmi.UnitCell(10,10,10,90,90,90),0,False,0,True,.5,control.value(),lambda s:None)
+            expected = (4.,16.,36.) if threshold == 2. else (3.125,18.125,36.)
+            assert all(math.isclose(r.value*r.value if amplitude else r.value,value,abs_tol=1e-10)
+                       for r,value in zip(updated,expected))
+            assert [(r.sigma,r.phase) for r in updated] == [(r.sigma,r.phase) for r in rows]
+            results.append(dict(format=mode,ui='configuration',limit=control.value(),passed=True))
+        assert [(r.value,r.sigma,r.phase) for r in rows] == original
+        suffix = 'amplitude' if amplitude else 'intensity'
+        if not a.reflection_mode_has_phase(mode):
+            snap('12-map-significance-configuration-'+suffix,backend)
     # Sentinel bypass and width-only rejection use the same frozen authority.
-    with patch.object(wizard,'_detect_reflection_data_mode',return_value=a.REFLECTION_DATA_MODE_AMPLITUDE_DUMMY_SIGMA), \
-            patch.object(wizard,'input_reflections',[a.Reflection(1,0,0,12,.1)],create=True):
-        wizard._sync_page3_for_data_type()
-        assert not wizard.feedback_has_uncertainty
-        assert not wizard.intensity_sigma_spin.isEnabled()
+    if hasattr(wizard,'_sync_page3_for_data_type'):
+        with patch.object(wizard,'_detect_reflection_data_mode',return_value=a.REFLECTION_DATA_MODE_AMPLITUDE_DUMMY_SIGMA),                 patch.object(wizard,'input_reflections',[a.Reflection(1,0,0,12,.1)],create=True):
+            wizard._sync_page3_for_data_type()
+            assert not wizard.feedback_has_uncertainty
+            assert not wizard.intensity_sigma_spin.isEnabled()
     zeros = [a.Reflection(1,0,0,0.,None),a.Reflection(2,0,0,4.,None)]
     with patch.object(a,'xplor_fft_predictions',return_value=predictions):
         updated,_ = a.apply_map_feedback_to_reflections(zeros,a.REFLECTION_DATA_MODE_AMPLITUDE_DUMMY_SIGMA,
@@ -364,7 +386,7 @@ def _check_feedback_significance(a, backend, wizard, report, directory, snap):
             raise AssertionError('FWHM was treated as an uncertainty')
     report['map_feedback_significance'] = dict(checks=results,zero_bypasses_filter=True,
         fwhm_rejected=True,observations_unchanged=True,shared_unit='I/σ(I)')
-    wizard.dialog.close()
+    backend.close()
 
 
 def _check_lambda_camera(a, backend, cif, report, directory, snap):

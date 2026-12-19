@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QToolTip, QLabel
 from PySide6.QtTest import QTest
 from phase_studio import jana_superflip as js, app as engine
 from phase_studio.credentials import CredentialStore
-from phase_studio.version import VERSION
+from phase_studio.version import VERSION, display_version
 from phase_studio.ui_style import apply_phase_studio_style
 from test_wizard_text_clipping import write_inflip
 
@@ -92,28 +92,16 @@ with tempfile.TemporaryDirectory() as tmp:
             w.content_layout.contentsMargins(), w.stack.height())
         assert w.update_menu.isVisible() and w.brand_header.isAncestorOf(w.update_menu)
         assert not w.footer.isAncestorOf(w.update_menu)
-        from phase_studio.version import VERSION
+        from phase_studio.version import VERSION, display_version
         assert w.update_menu.text() == ''
-        assert w.header_controls.version_label.text() == 'v' + VERSION
+        assert w.header_controls.version_label.text() == 'v' + display_version()
         assert [a.text() for a in w.update_menu.menu().actions() if not a.isSeparator()] == [
-            'Check for updates', 'Notify me when new versions are available', 'About Phase Studio']
-        for tile in (w.original_superflip_tile, w.superflip_sharped_tile, w.autosolve_tile, w.professional_mode_tile):
-            assert w.scroll_area.viewport().rect().contains(tile.mapTo(w.scroll_area.viewport(), tile.rect().bottomRight()))
-            callback = tile._on_click
-            activations = []
-            tile._on_click = lambda:activations.append(True)
-            tile._last_activation = 0
-            QTest.mouseClick(tile,Qt.LeftButton,pos=tile.rect().center())
-            tile._last_activation = 0
-            QTest.mouseClick(tile.title_label,Qt.LeftButton,pos=tile.title_label.rect().center())
-            QTest.keyClick(tile,Qt.Key_Return)
-            QTest.keyClick(tile,Qt.Key_Space)
-            assert len(activations)==4,tile.title_label.text()
-            tile.setEnabled(False)
-            QTest.keyClick(tile,Qt.Key_Space)
-            assert len(activations)==4
-            tile.setEnabled(True)
-            tile._on_click = callback
+            'Check for updates', 'Notify me when new versions are available', 'Manage SharpED account…', 'About Phase Studio']
+        # 2.0.8 single-page Wizard: the workflow action tiles this tool used to
+        # exercise (original/superflip_sharped/autosolve/professional_mode)
+        # were removed; their activation/debounce/disabled semantics no longer
+        # exist. Page-2 always-visible configuration coverage lives below and
+        # in tests/test_jana_wizard_redesign.py.
         independent = []
         def exec_analysis(dialog):
             dialog.show()
@@ -149,13 +137,12 @@ with tempfile.TemporaryDirectory() as tmp:
         w.workflow_state['key'] = js.WORKFLOW_SUPERFLIP_SHARPED
         w._workflow_changed()
         w._ensure_models_loaded = lambda **kwargs: None
-        QToolTip.showText(w.dialog.pos(), 'Temporary contextual help', w.files_toggle)
-        w._attempt_run()
+        # 2.0.8: the single-page Wizard starts on the configuration page, so
+        # the old page1->page2 transition and its tooltip-dismiss check have
+        # no equivalent left to drive here.
         w.refresh_results.put(('ok', catalog))
         w.refresh_timer.timeout.emit()
         measure(w, 'configuration', rect, '03-configuration' if scale == 1 else None)
-        QTest.qWait(350)
-        assert not QToolTip.isVisible()
         assert w.stack.currentWidget() is w.page2
         w.sharped_toggle.setChecked(True)
         measure(w, 'sharped-expanded', rect, '04-sharped-expanded' if scale == 1 else None)
@@ -178,42 +165,22 @@ with tempfile.TemporaryDirectory() as tmp:
         w.refresh_timer.timeout.emit()
         measure(w, 'manual-model-after-refresh', rect)
         assert w.model.currentText() == 'Manual model'
-        w.primary_button.click()
-        assert w.stack.currentWidget() is w.page3
-        # This geometry capture injects explicit synthetic modes below; clear
-        # any verified file-backed result so the production resolver remains
-        # authoritative in real workflows.
-        w.hkl_load_result = None
-        w.detected_data_mode_holder['mode'] = engine.REFLECTION_DATA_MODE_FOBS_ZERO_PHASE_SIGMA
-        w.input_reflections = [engine.Reflection(1, 0, 0, 10.0, 2.0)]
-        w._sync_page3_for_data_type()
-        assert not w.missing_parameters.isVisible()
-        assert w.missing_group.x() < w.intensity_group.x()
-        measure(w, 'single-feedback', rect, '07-single-crystal' if scale == 1 else None)
-        w.missing_enabled_checkbox.setChecked(True)
-        w.intensity_enabled_checkbox.setChecked(True)
-        measure(w, 'single-options', rect)
-        assert w.missing_parameters.isVisible() and w.intensity_sigma_spin.isVisible()
-        w.missing_enabled_checkbox.setChecked(False)
-        assert not w.missing_parameters.isVisible()
-        measure(w, 'single-options-collapsed', rect)
-        # A controlled parsed powder mode exercises the existing availability
-        # renderer; no scientific data is converted or inferred by this fixture.
-        w.hkl_load_result = None
-        w.detected_data_mode_holder['mode'] = engine.REFLECTION_DATA_MODE_INTENSITY_FWHM
-        w._sync_page3_for_data_type()
-        w.powder_enabled_checkbox.setChecked(False)
-        w.intensity_enabled_checkbox.setChecked(False)
-        measure(w, 'powder-disabled', rect, '05-powder-disabled' if scale == 1 else None)
+        # 2.0.8 single-page Wizard: there is no page3 feedback page any more;
+        # the powder feedback controls live on page2 and are exercised BEFORE
+        # the primary button accepts the dialog.
         w.powder_enabled_checkbox.setChecked(True)
-        w.intensity_enabled_checkbox.setChecked(True)
-        measure(w, 'powder-enabled-warning', rect, '06-powder-enabled' if scale == 1 else None)
-        assert not w.intensity_sigma_spin.isVisible()
-        w.back_button.click()
-        measure(w, 'back-configuration', rect)
+        measure(w, 'feedback-enabled', rect, '07-powder-feedback' if scale == 1 else None)
+        # feedback_is_powder additionally requires a verified HKL column
+        # format (see packaging acceptance); this geometry fixture does not
+        # load one, so only the control geometry is asserted here.
+        w.powder_wavelength_spin.setValue(1.5406)
+        measure(w, 'feedback-manual-wavelength', rect)
+        w.powder_enabled_checkbox.setChecked(False)
+        measure(w, 'feedback-disabled', rect, '05-feedback-disabled' if scale == 1 else None)
+        # 2.0.8: the back button stays constructed but hidden -- there is no
+        # page to go back to in the single-page flow.
+        assert not w.back_button.isVisibleTo(w.dialog)
         assert w.cycles.value() == 5 and w.model.currentText() == 'Manual model'
-        w.back_button.click()
-        measure(w, 'back-workflow', rect)
         assert w.reference_file.text() == 'preserved-reference.cif'
         assert w.model_file.text() == 'preserved-initial.xplor'
         if scale == 1:
@@ -236,13 +203,15 @@ with tempfile.TemporaryDirectory() as tmp:
         w.dialog.resize(920, 700)
         w.dialog.move(80, 60)
         resized = measure(w, 'user-resized')
-        w._attempt_run()
-        measure(w, 'resized-configuration', resized)
+        # 2.0.8: the primary button accepts the dialog with the recycle
+        # action; there is no separate feedback page to measure afterwards.
+        # The run preflight needs a SharpED token configured at all (the
+        # model catalogue itself is the patched offline fixture above).
+        w.api_token.setText('offline-fixture-token')
         w.primary_button.click()
-        measure(w, 'resized-feedback', resized)
-        w.back_button.click()
-        w.back_button.click()
-        measure(w, 'resized-back', resized)
+        settle()
+        assert w.result['action'] == 'recycle'
+        assert not w.dialog.isVisible()
         w.dialog.done(QDialog.Rejected)
         settle()
         saved = w.settings.value('wizard/windowGeometry')
@@ -265,12 +234,19 @@ with tempfile.TemporaryDirectory() as tmp:
             narrow._ensure_models_loaded = lambda **kwargs: None
             narrow.workflow_state['key'] = js.WORKFLOW_SUPERFLIP_SHARPED
             narrow._workflow_changed()
-            narrow._attempt_run()
             measure(narrow, 'constrained-configuration', small)
             narrow.sharped_toggle.setChecked(True)
             measure(narrow, 'constrained-expanded', small)
+            # 2.0.8: accepting from the constrained layout still yields the
+            # recycle action without leaving the available screen area.
+            # A fresh wizard instance needs its own offline catalogue
+            # fixture before the run validation can accept it.
+            narrow.refresh_results.put(('ok', catalog))
+            narrow.refresh_timer.timeout.emit()
+            narrow.api_token.setText('offline-fixture-token')
             narrow.primary_button.click()
-            measure(narrow, 'constrained-feedback', small)
+            settle()
+            assert narrow.result['action'] == 'recycle'
             narrow.dialog.close()
         assert inflip.read_bytes() == before
         assert len({(r['header'], r['banner'], r['footer']) for r in records}) == 1

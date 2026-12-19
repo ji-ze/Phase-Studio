@@ -21,7 +21,7 @@ from PySide6.QtTest import QTest
 from phase_studio import jana_superflip as js, update_ui as ui, app as engine
 from phase_studio.credentials import CredentialStore
 from phase_studio.update_checker import Release, CheckResult, CHECK_INTERVAL
-from phase_studio.version import VERSION
+from phase_studio.version import VERSION, display_version
 from phase_studio.ui_branding import create_phase_studio_brand_header
 from phase_studio.about_ui import AboutDialog
 from test_wizard_text_clipping import write_inflip
@@ -66,7 +66,9 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
     factory = lambda org, name: QSettings(str(base/(name+'.ini')), QSettings.IniFormat)
     state = ui.UpdateState(factory('PhaseStudio', 'updates'), base/'updates.lock')
     state.set_enabled(False)
-    parts = tuple(map(int, VERSION.split('.')))
+    # Version strings may carry a PEP 440 suffix (e.g. 2.0.8-development);
+    # only the leading numeric triple participates in release arithmetic.
+    parts = tuple(map(int, VERSION.split('-')[0].split('.')))
     future = Release(parts[:2]+(parts[2]+1,))
     response = [Release(parts)]
     now = [1800000000.]
@@ -90,7 +92,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         initial = QRect(w.dialog.geometry())
         button, label = w.update_menu, w.header_controls.version_label
         assert isinstance(button, QToolButton) and isinstance(label, QLabel)
-        assert label.text() == 'v'+VERSION and button.text() == ''
+        assert label.text() == 'v'+display_version() and button.text() == ''
         assert label.focusPolicy() == Qt.NoFocus and label.textInteractionFlags() == Qt.NoTextInteraction
         assert 'Science Gothic' not in label.font().family()
         assert button.accessibleName() == 'Phase Studio menu'
@@ -110,10 +112,16 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         control_area = QRect(w.header_controls.mapTo(w.brand_header,QPoint()),w.header_controls.size())
         capture('08-control-close-up',w.brand_header,control_area.adjusted(-8,-4,8,4))
         menu = button.menu()
+        # 2.0.8: a wizard launched with a known single source auto-skips the
+        # source-selection page, so the start page may be page2. The contract
+        # under test is that clicking the inert version label neither opens
+        # the menu nor navigates anywhere.
+        page_before_click = w.stack.currentWidget()
         QTest.mouseClick(label, Qt.LeftButton)
-        assert not menu.isVisible() and w.stack.currentWidget() is w.page1
+        assert not menu.isVisible() and w.stack.currentWidget() is page_before_click
         assert [a.text() for a in menu.actions() if not a.isSeparator()] == [
-            'Check for updates','Notify me when new versions are available','About Phase Studio']
+            'Check for updates','Notify me when new versions are available',
+            'Manage SharpED account…','About Phase Studio']
         for key in (Qt.Key_Return,Qt.Key_Enter,Qt.Key_Space):
             observed=[]
             def close_menu():
@@ -125,11 +133,21 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             button.setFocus();QTimer.singleShot(40,close_menu);QTest.keyClick(button,key)
             settle();assert observed==[True] and not menu.isVisible()
         # Mouse clicks throughout the hit area open the same single popup.
+        # QToolButton may open its menu with a press-and-hold delay, so the
+        # recorder polls for visibility instead of sampling a fixed 40 ms.
         for point in (QPoint(2,2),button.rect().center(),button.rect().bottomRight()-QPoint(2,2)):
             observed=[]
             def close_clicked_menu():
+                for _ in range(400):
+                    if menu.isVisible(): break
+                    app.processEvents()
                 observed.append(menu.isVisible());menu.close()
             QTimer.singleShot(40,close_clicked_menu);QTest.mouseClick(button,Qt.LeftButton,pos=point)
+            # QTest.mouseClick on an InstantPopup QToolButton returns while the
+            # menu is shown non-modally; real time must pass for the 40 ms
+            # recorder timer, so wait for it instead of just pumping events.
+            deadline=time.time()+2.0
+            while not observed and time.time()<deadline: app.processEvents()
             assert observed==[True]
         for available in (area,QRect(-1280,0,1280,800)):
             with patch.object(QScreen,'availableGeometry',return_value=available):
@@ -152,29 +170,37 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert not temporary_button.update_available
         temporary_button.deleteLater();service.known_release=None
         response[0]=future;service.check(w.dialog,manual=True);settle(service)
-        assert button.update_available and label.text()=='v'+VERSION
+        assert button.update_available and label.text()=='v'+display_version()
         service.notice.close();settle()
         menu.popup(button.mapToGlobal(QPoint(0,button.height())));settle();menu.close()
         assert button.update_available
         capture('03-verified-newer-release-fixture',w.dialog)
         now[0]+=CHECK_INTERVAL;button.show_release(future);assert not button.update_available
-        for reply in (CheckResult(error='network',detail='TimeoutError'),Release(parts)):
+        for reply in (CheckResult(error='network',detail='TimeoutError'),
+                # A release that does not supersede the running build. Under the
+                # documented prerelease semantics a stable release with the same
+                # numeric triple DOES supersede a -development build, so the
+                # historical Release(parts) fixture would legitimately light the
+                # indicator while VERSION carries a development suffix.
+                Release(parts[:2]+(parts[2]-1,))):
             response[0]=reply;service.check(w.dialog,manual=True);settle(service)
             assert not button.update_available
             service.notice.close();settle()
-        for tile in (w.original_superflip_tile,w.superflip_sharped_tile,w.autosolve_tile):
-            tile._trigger();settle()
-            while w.model_cache['inflight']:
-                w.refresh_timer.timeout.emit();settle()
-            assert w.dialog.geometry()==initial and w.update_menu is button
-            assert w.scroll_area.horizontalScrollBar().maximum()==0
-            if tile is w.superflip_sharped_tile:
-                capture('04-configuration',w.dialog)
-                w.primary_button.click();settle();capture('05-map-feedback',w.dialog)
-                assert w.dialog.geometry()==initial
-                w.back_button.click();settle()
-            while w.stack.currentWidget() is not w.page1:
-                w.back_button.click();settle()
+        # 2.0.8 single-page Wizard: the removed 2.0.0 workflow action tiles
+        # (original_superflip_tile/superflip_sharped_tile/autosolve_tile)
+        # are replaced by the always-visible "Superflip + SharpED rounds"
+        # configuration directly on page2, so the per-tile navigation checks
+        # collapse into one always-visible-configuration check.
+        settle()
+        deadline=time.monotonic()+10
+        while w.model_cache['inflight']:
+            w.refresh_timer.timeout.emit();settle();assert time.monotonic()<deadline
+        assert w.dialog.geometry()==initial and w.update_menu is button
+        assert w.scroll_area.horizontalScrollBar().maximum()==0
+        capture('04-configuration',w.dialog)
+        # The old '05-map-feedback' capture exercised a tile-triggered
+        # configuration sub-view; in 2.0.8 the run itself is covered by the
+        # packaging acceptance suite and is deliberately not driven here.
         # Inspect the actual existing modal About, then dismiss its nested loop.
         def inspect_about():
             dialog=app.activeModalWidget()
@@ -189,7 +215,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
                 patch.object(engine.IterativeSuperflipPipelineQtGUI,'save_settings',lambda self:None), \
                 patch.object(engine.IterativeSuperflipPipelineQtGUI,'refresh_sharped_models',lambda self:None):
             main=engine.IterativeSuperflipPipelineQtGUI();main.show();settle()
-            assert main.header_controls.version_label.text()=='v'+VERSION
+            assert main.header_controls.version_label.text()=='v'+display_version()
             assert main.version_menu.accessibleName()=='Phase Studio menu'
             main.version_menu.menu().actions()[-1].trigger();settle()
             assert isinstance(main._phase_studio_about,AboutDialog)

@@ -18,7 +18,7 @@ def events():
 def angles(axis):return tuple(round(float(getattr(axis,k)),7) for k in ('elev','azim','roll'))
 with patch.multiple(a.IterativeSuperflipPipelineQtGUI,load_settings=lambda self:None,
                    save_settings=lambda self:None,refresh_sharped_models=lambda self:None):
-    window,results=fixture.build_window(a)
+    window,results=fixture.build_window(a,launch_mode='standalone')
 window.timer.stop();window.results=results
 atoms=a.parse_cif_atoms(Path(results[0].superflip_edma_cif))
 for role,attribute in [('reference','reference_atoms_for_plot'),('superflip','superflip_atoms_for_plot'),('deblur','deblur_atoms_for_plot')]:

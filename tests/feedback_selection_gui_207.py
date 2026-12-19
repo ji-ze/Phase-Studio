@@ -52,8 +52,19 @@ with tempfile.TemporaryDirectory() as tmp,patch.multiple(a.IterativeSuperflipPip
             assert dialog._preview_section.rect().contains(dialog._feedback_label.geometry())
             assert dialog._preview_section.rect().contains(dialog._feedback_details_button.geometry())
         texts=[]
-        for source,button in (('superflip',dialog._superflip_btn),('deblurred',dialog._sharped_btn)):
-            button.click();events()
+        # 2.0.8 (Addendum 3.15.12 P0.2): the Jana2020 handoff is SharpED-only;
+        # in the Jana context the charge-flipping family is not displayed at
+        # all, so only the standalone selector exposes both families.
+        if context=='jana':
+            # A single-family workflow opens directly on its one available
+            # table with no family switch at all.
+            assert dialog._superflip_btn is None and dialog._sharped_btn is None
+            sources=[('deblurred',None)]
+        else:
+            sources=[('superflip',dialog._superflip_btn),('deblurred',dialog._sharped_btn)]
+        for source,button in sources:
+            if button is not None:
+                button.click();events()
             view=dialog._views[source]
             candidate=next(c for c in view.ordered if c.cycle==8)
             view.selected=candidate;events()
@@ -73,7 +84,9 @@ with tempfile.TemporaryDirectory() as tmp,patch.multiple(a.IterativeSuperflipPip
             # No new numeric column hides or relabels the independent quality metrics.
             assert any('F0.5' in view.table.horizontalHeaderItem(i).text() for i in range(view.table.columnCount()))
             dialog.grab().save(str(out/f'{context}-{source}.png'))
-        assert texts[0]==texts[1]
+        # Cross-family text equality is a standalone-selector contract; the
+        # Jana handoff only exposes the SharpED family.
+        if context!='jana': assert texts[0]==texts[1]
         dialog._feedback_details_button.click();events()
         details=dialog._feedback_dialog
         assert details.cycle.currentData()==7 and details.report['target_cycle']==8

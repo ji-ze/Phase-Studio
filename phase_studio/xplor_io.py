@@ -104,6 +104,35 @@ def _xplor_float_values(line: str) -> List[float]:
     return values
 
 
+# Fast-path alphabet for value lines produced with %12.5E fixed-width fields:
+# digits, sign, exponent letter, decimal point and whitespace only. Anything
+# else (D exponents, letters such as nan/inf, underscores) drops the layer to
+# the strict regex path above, preserving the exact legacy semantics.
+_XPLOR_FAST_ALPHABET = "0123456789+-.Ee \t"
+
+
+def _xplor_fast_layer_values(fast_lines: List[str]) -> Optional[np.ndarray]:
+    """Parse joined fixed-width value lines with one vectorized NumPy pass.
+
+    Returns None when the joined text is not a clean sequence of 12-character
+    float fields; the caller must then re-parse those lines with the strict
+    regex path. Equivalence: a chunk that NumPy accepts as a float is a single
+    numeric token of the regex grammar with the same value, and a chunk that
+    NumPy rejects triggers the fallback, so accepted fast-path results match
+    the legacy per-token parse exactly.
+    """
+    blob = "".join(fast_lines)
+    if not blob or len(blob) % 12 != 0 or not blob.isascii():
+        return None
+    if blob.strip(_XPLOR_FAST_ALPHABET):
+        return None
+    try:
+        chunks = np.frombuffer(blob.encode("ascii"), dtype=np.dtype("S12"))
+        return chunks.astype(np.float64)
+    except (ValueError, UnicodeEncodeError):
+        return None
+
+
 def read_xplor_map(path: Path) -> XplorMap:
     lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
     i = 0
@@ -153,30 +182,118 @@ def read_xplor_map(path: Path) -> XplorMap:
     layer_size = nx * ny
     if nx <= 0 or ny <= 0 or nz <= 0:
         raise RuntimeError(f"XPLOR grid dimensions must be positive in {path}")
-    values: List[float] = []
+    pieces: list = []
+    n_lines = len(lines)
     for layer in range(nz):
-        layer_values: List[float] = []
-        while i < len(lines) and not lines[i].strip():
+        layer_pieces: list = []
+        layer_tokens = 0
+        fast_disabled = False
+        while i < n_lines and not lines[i].strip():
             i += 1
-        if i < len(lines):
+        if i < n_lines:
             marker = lines[i].strip()
             if re.fullmatch(r"[+-]?\d+", marker) and int(marker) == layer:
                 i += 1
-        while len(layer_values) < layer_size:
-            if i >= len(lines):
-                raise RuntimeError(f"XPLOR map ended inside layer {layer} in {path}")
-            raw = lines[i].strip()
-            i += 1
-            if not raw:
-                continue
-            try:
-                layer_values.extend(_xplor_float_values(raw))
-            except Exception as exc:
-                raise RuntimeError(f"Cannot read XPLOR density values in {path}") from exc
-        if len(layer_values) > layer_size:
-            raise RuntimeError(f"XPLOR layer {layer} has too many density values in {path}")
-        values.extend(layer_values)
-    data = np.asarray(values, dtype=np.float64)
+        retry_layer = True
+        while retry_layer:
+            retry_layer = False
+            fast_lines: List[str] = []
+            fast_count = 0
+            fast_start_i = -1
+            while True:
+                if layer_tokens + fast_count >= layer_size:
+                    break
+                if i >= n_lines:
+                    if fast_lines:
+                        # Account for pending fast values before declaring a
+                        # truncated layer: on success the true counts may
+                        # already complete the layer (the fast count can
+                        # under-report token counts only for lines whose
+                        # vectorized parse then fails, which rewinds below).
+                        arr = _xplor_fast_layer_values(fast_lines)
+                        if arr is not None:
+                            layer_pieces.append(arr)
+                            layer_tokens += arr.size
+                            fast_lines = []
+                            fast_count = 0
+                            continue
+                        i = fast_start_i
+                        fast_disabled = True
+                        retry_layer = True
+                        break
+                    raise RuntimeError(f"XPLOR map ended inside layer {layer} in {path}")
+                orig = lines[i]
+                # Fast path: the unstripped line is a whole number of
+                # fixed-width 12-char float fields over the XPLOR numeric
+                # alphabet and taking it whole cannot overshoot the layer.
+                # It is counted as len(orig)//12 tokens, which equals the
+                # legacy regex token count whenever the vectorized parse
+                # below succeeds (a chunk NumPy accepts is a single token of
+                # the same value). If the parse fails, the buffered lines
+                # are rewound (i = fast_start_i) and re-read through the
+                # legacy path with fast disabled for this layer, so the
+                # line-consumption order and error behaviour are exactly
+                # the legacy ones. The unstripped line is used because
+                # %12.5E pads positive values with a leading space that
+                # .strip() would remove, breaking field alignment.
+                if (
+                    not fast_disabled
+                    and len(orig) % 12 == 0
+                    and orig.isascii()
+                    and not orig.strip(_XPLOR_FAST_ALPHABET)
+                    and layer_tokens + fast_count + len(orig) // 12 <= layer_size
+                ):
+                    if not fast_lines:
+                        fast_start_i = i
+                    fast_lines.append(orig)
+                    fast_count += len(orig) // 12
+                    i += 1
+                    continue
+                raw = orig.strip()
+                i += 1
+                if not raw:
+                    continue
+                if fast_lines:
+                    arr = _xplor_fast_layer_values(fast_lines)
+                    if arr is not None:
+                        layer_pieces.append(arr)
+                        layer_tokens += arr.size
+                        fast_lines = []
+                        fast_count = 0
+                    else:
+                        i = fast_start_i
+                        fast_disabled = True
+                        retry_layer = True
+                        break
+                try:
+                    line_values = _xplor_float_values(raw)
+                except Exception as exc:
+                    raise RuntimeError(f"Cannot read XPLOR density values in {path}") from exc
+                layer_pieces.append(line_values)
+                layer_tokens += len(line_values)
+            if fast_lines:
+                arr = _xplor_fast_layer_values(fast_lines)
+                if arr is not None:
+                    layer_pieces.append(arr)
+                    layer_tokens += arr.size
+                else:
+                    i = fast_start_i
+                    fast_disabled = True
+                    retry_layer = True
+            if not retry_layer:
+                if layer_tokens > layer_size:
+                    raise RuntimeError(f"XPLOR layer {layer} has too many density values in {path}")
+                if len(layer_pieces) == 1 and isinstance(layer_pieces[0], np.ndarray):
+                    pieces.append(layer_pieces[0])
+                else:
+                    pieces.append(np.asarray(
+                        [v for chunk in layer_pieces for v in chunk], dtype=np.float64))
+    if pieces and all(isinstance(p, np.ndarray) for p in pieces):
+        data = pieces[0] if len(pieces) == 1 else np.concatenate(pieces)
+        if not isinstance(data, np.ndarray) or data.dtype != np.float64:
+            data = np.asarray(data, dtype=np.float64)
+    else:
+        data = np.asarray([v for chunk in pieces for v in chunk], dtype=np.float64)
     expected = nx * ny * nz
     if data.size != expected:
         raise RuntimeError(f"XPLOR map {path} has {data.size} values, expected {expected}")

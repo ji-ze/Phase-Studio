@@ -1,4 +1,10 @@
-"""Real Qt interaction/captures; remote states are explicit controlled fixtures."""
+"""Real Qt interaction/captures; remote states are explicit controlled fixtures.
+
+2.0.8 adaptation: the Jana workflow wizard is a single processing page (no
+workflow tiles, no map-feedback page3, no back navigation). The primary button
+runs the preflight directly; map-feedback completion checkboxes no longer
+exist and only the powder repartitioning control remains.
+"""
 import hashlib
 import json
 import os
@@ -17,13 +23,12 @@ os.environ.pop('SHARPED_API_TOKEN', None)
 from PySide6.QtCore import QPoint, QSettings, QRect, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QScreen
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox
+from PySide6.QtWidgets import QApplication, QDialog
 from phase_studio import jana_superflip as js, update_ui
 from phase_studio.about_ui import AboutDialog, RELEASES_URL, show_about_dialog
 from phase_studio.credentials import CredentialStore
-from phase_studio.sharped_access import SharpEDAccessDialog, account_state
+from phase_studio.sharped_access import SharpEDAccessDialog
 from phase_studio.ui_style import apply_phase_studio_style
-from phase_studio.version import VERSION
 from test_wizard_text_clipping import write_inflip
 
 scale = float(os.environ.get('QT_SCALE_FACTOR', '1'))
@@ -63,7 +68,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
     response = dict(provenance='offline', fail=False,
                     models=[js.SHARPED_ONE_CYCLE_MODEL, js.SHARPED_ITERATIVE_MODEL, 'Long manual model fixture'])
 
-    def models(_self):
+    def models(_client):
         if response['fail']: raise TimeoutError('Controlled catalogue timeout')
         return SimpleNamespace(models=list(response['models']), default_model=response['models'][0],
                                provenance=response['provenance'])
@@ -86,16 +91,19 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w._observed_filter_threshold() == 0
         assert '432 HKL records' in w.reflections_value.text()
         capture('01-workflow', w.dialog)
-        w.superflip_sharped_tile._trigger();pump(w)
+        # 2.0.8: the wizard opens directly on the single processing page and
+        # the automatic model fetch is already in flight from construction;
+        # the 2.0.5 workflow tiles no longer exist.
+        pump(w)
+        assert w.stack.currentWidget() is w.page2
         w.cycles.setValue(1);settle()
-        assert w.primary_button.text() == 'Next: Map feedback →'
-        assert 'Map feedback' in w.processing_progress.text()
+        assert w.primary_button.text() == 'Run phasing'
+        assert 'SharpED results' in w.processing_progress.text()
         assert w.model.currentText() == js.SHARPED_ONE_CYCLE_MODEL
         capture('02-one-cycle-peak', w.dialog)
         for count in (2, 3):
             w.cycles.setValue(count)
-            assert w.primary_button.text() == 'Next: Map feedback →'
-            assert 'Map feedback' in w.processing_progress.text()
+            assert w.primary_button.text() == 'Run phasing'
             assert w.model.currentText() == js.SHARPED_ITERATIVE_MODEL
         capture('03-three-cycle-seed', w.dialog)
         w.model.setCurrentIndex(2);w.model.activated.emit(2)
@@ -137,50 +145,40 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             assert expected in w.account_state['connection']
         capture('07-verified-authorization-fixture', w.dialog)
         # Actual existing account dialog, owned by this Wizard; no browser/login.
+        # 2.0.8: account management goes through the requirement remediation
+        # entry point, which still shows the real SharpEDAccessDialog.
+        store._access_verification = {js.DEFAULT_SERVER_URL: (fingerprint, 'Connected')}
         def inspect_account(dialog):
             assert isinstance(dialog, SharpEDAccessDialog) and dialog.parentWidget() is w.dialog
             dialog.show();settle();assert dialog.isVisible()
             dialog.reject()
             return QDialog.Rejected
         with patch('phase_studio.sharped_access.credential_store', store), patch.object(QDialog, 'exec', inspect_account):
-            w.sharped_account_button.click()
+            w._manage_sharped_access()
         assert w.connection_status.text() == 'Connected · Authorization verified'
+        # 2.0.8: the primary button drives the run preflight from the single
+        # processing page; with the requirement probe refusing, the click is
+        # inert and there is no page3 or back navigation any more.
         checks = []
         w._ensure_workflow_requirements = lambda **kw: checks.append(kw) or False
         w.cycles.setValue(1)
-        w.model_policy_error = 'Required automatic model is unavailable. Refresh models.'
         w.primary_button.click()
-        assert not checks and w.stack.currentWidget() is w.page3
-        assert 'unavailable' in w._check_page3_validity()
-        w.primary_button.click()
-        assert not checks and w.stack.currentWidget() is w.page3
-        w.back_button.click()
-        w.model_policy_error = ''
+        for _ in range(20): app.processEvents()
+        assert checks == [{'needs_sharped': True}] and w.stack.currentWidget() is w.page2
         w.cycles.setValue(3)
-        w.primary_button.click();settle()
-        assert w.stack.currentWidget() is w.page3 and not checks
-        capture('08-single-crystal-feedback', w.dialog)
-        w.missing_enabled_checkbox.setChecked(True)
-        w.intensity_enabled_checkbox.setChecked(True)
-        w.back_button.click();w.cycles.setValue(1)
         w.primary_button.click()
-        assert not checks and w.stack.currentWidget() is w.page3
-        w.primary_button.click()
-        assert checks == [{'needs_sharped': True}] and w.stack.currentWidget() is w.page3
-        assert w.result['action'] == 'cancel'
-        w._go_to_map_feedback();settle()
-        assert not w.missing_enabled_checkbox.isEnabled()
-        assert w.feedback_cycle_summary.text().startswith('1 cycle configured')
-        w.back_button.click();w.cycles.setValue(3);w.primary_button.click();settle()
-        assert w.missing_enabled_checkbox.isChecked() and w.missing_enabled_checkbox.isEnabled()
-        w.back_button.click()
+        for _ in range(20): app.processEvents()
+        assert len(checks) == 2 and w.stack.currentWidget() is w.page2
+        capture('08-processing-run-preflight', w.dialog)
         # Real powder parser/metadata path, using a separate synthetic input.
         powder = base/'powder.inflip'
         powder.write_text('title powder_fixture\nperform CF\ndimension 3\ncell 10 11 12 90 90 90\n'
             'spacegroup P1\ncomposition C2\ndataformat intensity fwhm\nfbegin\n1 0 0 10 0.1\nendf\n')
-        p = js._JanaWorkflowWizard([], powder);p.run();p.dialog.show()
-        p.superflip_sharped_tile._trigger();pump(p);p.cycles.setValue(3);p.primary_button.click();settle()
+        p = js._JanaWorkflowWizard([], powder);p.run();p.dialog.show();pump(p)
+        p.cycles.setValue(3);settle()
         assert p.feedback_is_powder
+        assert p.powder_enabled_checkbox.isEnabled()
+        p.powder_enabled_checkbox.setChecked(True);settle()
         capture('09-powder-feedback', p.dialog)
         p.dialog.close()
         w.update_menu.menu().actions()[-1].trigger();settle()
@@ -196,12 +194,14 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             next(b for b in about.findChildren(QPushButton) if b.text() == 'Official releases').click()
             open_url.assert_called_once_with(QUrl(RELEASES_URL))
         geometry = about.geometry()
-        about.cards[1].click();settle()
+        # 2.0.8: the About dialog uses tab sections instead of expandable
+        # cards; switch to the License tab and open the real document viewer.
+        about.tabs.setCurrentIndex(1);settle()
         viewer = about.open_document('LICENSE');settle()
         assert (ROOT/'LICENSE').read_bytes() == viewer.raw_bytes
         viewer.close();settle()
         assert about.geometry() == geometry and area.contains(about.frameGeometry())
-        about.cards[0].click();QTest.keyClick(about, Qt.Key_Escape);settle()
+        about.tabs.setCurrentIndex(0);QTest.keyClick(about, Qt.Key_Escape);settle()
         assert not about.isVisible()
         about = show_about_dialog(w.dialog, jana=False);settle()
         assert any('Standalone application' in label.text() for label in about.findChildren(QLabel))
@@ -218,34 +218,36 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         capture('12-ellipsis-menu', menu);menu.close()
         w.dialog.close()
         # Exercise actual run() serialization, not only helpers or checkboxes.
-        for direct in (False, True):
-            run_w = js._JanaWorkflowWizard([], source)
+        # 2.0.8: one-cycle single crystal (PEAK model, feedback disabled) and
+        # the powder branch with repartitioning enabled; both end with the
+        # recycle action from the single processing page.
+        for powder_case in (False, True):
+            run_w = js._JanaWorkflowWizard([], powder if powder_case else source)
             def execute(dialog):
                 dialog.show();settle()
+                pump(run_w)
                 assert run_w._observed_filter_threshold() == 0
-                run_w.superflip_sharped_tile._trigger();pump(run_w)
-                run_w.cycles.setValue(3);run_w.primary_button.click()
-                run_w.missing_enabled_checkbox.setChecked(True)
-                run_w.intensity_enabled_checkbox.setChecked(True)
-                run_w.powder_enabled_checkbox.setChecked(True)
-                run_w.back_button.click();run_w.cycles.setValue(1)
-                if direct:
-                    run_w._go_to_map_feedback()
-                else:
-                    run_w.primary_button.click()
-                    assert run_w.stack.currentWidget() is run_w.page3
+                run_w.cycles.setValue(3)
+                if powder_case:
+                    assert run_w.feedback_is_powder and run_w.powder_enabled_checkbox.isEnabled()
+                    # The synthetic powder fixture carries no wavelength;
+                    # automatic detection legitimately finds none, so the
+                    # measured value is entered the way a user would.
+                    run_w.powder_wavelength_spin.setValue(1.5418)
+                    run_w.powder_mix_spin.setValue(50.0)
+                    run_w.powder_enabled_checkbox.setChecked(True)
                 run_w._ensure_workflow_requirements = lambda **kw: True
-                run_w.primary_button.click()
+                run_w.primary_button.click();settle()
                 assert run_w.result['action'] == 'recycle'
-                assert run_w.stack.currentWidget() is run_w.page3
+                assert not run_w.dialog.isVisible()
                 return QDialog.Accepted
             with patch.object(QDialog, 'exec', execute):
                 options = run_w.run()
-            assert options.cycles == 1 and options.model == js.SHARPED_ONE_CYCLE_MODEL
-            assert not any((options.enable_missing_completion, options.enable_intensity_correction,
-                            options.enable_powder_repartition))
-            records['one-cycle-direct-page' if direct else 'one-cycle-normal-navigation'] = dict(
-                cycles=options.cycles, action=options.action, model=options.model, feedback_enabled=False)
+            assert options.cycles == 3 and options.model == js.SHARPED_ITERATIVE_MODEL
+            assert options.enable_powder_repartition == powder_case
+            assert not any((options.enable_missing_completion, options.enable_intensity_correction))
+            records['three-cycle-powder' if powder_case else 'three-cycle-single-crystal'] = dict(
+                cycles=options.cycles, action=options.action, model=options.model, powder=options.enable_powder_repartition)
         assert source.read_bytes() == original
 (out/'acceptance.json').write_text(json.dumps(records, indent=2), encoding='utf8')
 print('PASS navigation, serialization, catalogue/account separation, About and screenshots at', scale)

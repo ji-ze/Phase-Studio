@@ -63,9 +63,11 @@ def run(directory):
             about.show();settle()
             labels = [label.text() for label in about.findChildren(QLabel)]
             assert any('Ji\u0159\u00ed Zelenka' in text and 'zelenka@fzu.cz' in text for text in labels)
-            assert len(about.cards) == 4 and about.cards[0].isChecked()
+            # The card-based About design was replaced by the tabbed dialog
+            # before this acceptance module was committed; use its API.
+            assert about.tabs.count() == 4 and about.tabs.currentIndex() == 0
             snap(name+'-about',about)
-            about.cards[1].click();settle()
+            about.tabs.setCurrentIndex(1);settle()
             viewer=about.open_document('LICENSE');settle()
             assert viewer.raw_text.replace('\r\n', '\n') == source_text('LICENSE')
             viewer.search.setText('permission');viewer.find_next()

@@ -49,6 +49,11 @@ packages = ["phase_studio"]
 [tool.setuptools.package-data]
 phase_studio = ["assets/*.svg", "assets/*.xpm", "assets/*.ico", "assets/fonts/*.ttf", "assets/fonts/*.txt"]
 
+[tool.pytest.ini_options]
+markers = [
+  "edma_integration: runs the real EDMA executable on saved evidence maps (skipped when EDMA.exe is absent)",
+]
+
 [tool.setuptools.dynamic]
 # Single source of truth for the package version: phase_studio/version.py
 # (the same file every runtime display -- window titles, splash screen,

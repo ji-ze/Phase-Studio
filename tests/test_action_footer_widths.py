@@ -61,9 +61,15 @@ for context, launch_mode in (("standalone", "standalone"), ("jana", "full_config
         label = win.jana_action_btn.text()
         problems = clipped(win)
         print(f"MAIN {context} {width} label={label!r} actual={win.width()} " + ("OK" if not problems else "CLIPPED " + "; ".join(problems)))
-    all_superflip = [c for c in win._result_candidates() if c.source == "superflip"]
+    # 2.0.8 (Addendum 3.15.12 P0.2): the Jana2020 result selector is
+    # SharpED-only, so the Jana context must be exercised with deblurred
+    # candidates; the standalone selector keeps the charge-flipping family.
+    if context == "jana":
+        pool = [c for c in win._result_candidates() if c.source == "deblurred"]
+    else:
+        pool = [c for c in win._result_candidates() if c.source == "superflip"]
     for count in COUNTS:
-        win._result_candidates = lambda n=count, **kwargs: all_superflip[:n]
+        win._result_candidates = lambda n=count, **kwargs: pool[:n]
         opened.clear()
         win.open_result_selector("jana" if context == "jana" else "standalone")
         dialog = opened[-1]
@@ -176,13 +182,13 @@ def main():
             )
             review_rows = [line for line in out.splitlines() if line.startswith("REVIEW ")]
             for line in review_rows:
-                if "CLIPPED" in line or "seen=9" not in line:
+                if "CLIPPED" in line or "seen=5" not in line:
                     print("   " + line)
             check(
-                f"{tag}: Autosolve Review -- both panels' four actions never clipped at logical widths "
+                f"{tag}: Autosolve Review -- the single SharpED panel's actions never clipped at logical widths "
                 f"{WIDTHS[0]}-{WIDTHS[-1]}",
                 len(review_rows) == len(WIDTHS)
-                and all("CLIPPED" not in line and "seen=9" in line for line in review_rows),
+                and all("CLIPPED" not in line and "seen=5" in line for line in review_rows),
             )
             labels = {line.split("label=")[1].split(" actual=")[0] for line in lines}
             check(f"{tag}: both primary labels exercised", {"'Save map and model'", "'Pass to Jana2020'"} <= labels)

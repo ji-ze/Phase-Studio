@@ -62,6 +62,58 @@ souborů, `git status`). Přítomnost oprav doložena:
 - Experimentální metodická vylepšení zůstávají oddělená (nejsou ve výchozím
   workflow); žádné neověřené metody nebyly začleněny.
 
+## W6 — Nativní Jana import matice (2026-12-17, Addendum 3.16.4 §1)
+
+Kompletní validace monokrystalických importních scénářů v distribuovaném EXE +
+izolované Jana2020 instalaci. 7 scénářů, všech **PASS** (plné trojice souřadnic,
+occupancy, typy, per-atom Pnma operace, SHA-256 identity modelů):
+
+doporučené kolo · jiné než doporučené kolo · dřívější kolo po dalších kolech ·
+po změně EDMA threshold (0.50→1.40 σ, přepočet prokázán) · po opakovaném
+přepínání výsledků · standardní kontrolní běh · „use previously prepared input
+file". Důkazy: `jana_test_install/jobs/w6_import_A/evidence/`
+(W6_IMPORT_MATRIX_RESULTS.md, snapshoty importů, verifikační skript + JSON).
+
+Otevřeno: rozdíl externí model vs. vlastní řešení Jana vs. vlastní typizace
+v dalších režimech; pre-handoff kontrola artefaktů (integrita/umístění) —
+kódu nelze dosud přisoudit explicitní gate (viz §Nevyřízeno).
+
+## W7 — Prášková nativní importní matice (2026-12-17, Addendum 3.16.5 §1) — COMPLETE
+
+PbSO4 (Pnma, 81 nativních překryvových skupin, 5 kol Superflip+SharpED),
+test-install, EXE s PS-BUG-208 fix. Matice P-A…P-D **4/4 PASS**:
+
+- **P-A/P-B** (doporučené kolo bez/za repartitioningu): handoff PASS,
+  konzervace intenzit 81/81 skupin × 4 cykly, 0 violací (nezávislý
+  full-HKL skript `verify_powder_repartitioning_full.py`).
+- **P-C (dřívější kolo po repartitioningu):** run_0003 (mix 0.500,
+  λ 1.54187), vybráno kolo 3 → manifest Cycle 3; `_tmp.m40` SHA-256 ==
+  cycle_003 deblurred EDMA m40; `-deb.xplor` SHA-256 == cycle_003 xplor
+  (byte-identické); density_alignment correlation 0.9999999998. Jana
+  dostala mapu, model i reflexní data kola 3. PASS.
+- **P-D (Jana-side nativní import):** Jana → Run Superflip → Use SharpED +
+  „use previously prepared input file" (checkbox funkční, honored) →
+  wrapper (5 kol) → Pass to Jana2020 (kolo 4) → **nativní publikace do
+  souborů jobu** `PbSO4.m40/.m50/.m80/.m81` (SHA-256 shoda se staged
+  artefakty, 4/4) → „Accept last solution" import modelu (Pb1/S1/O1). PASS.
+
+Důkazy: `docs/evidence/W7_POWDER_IMPORT_MATRIX_RESULTS.md`
+(+ `repartitioning_conservation_report.json`, manifesty run_0001–0005).
+
+Nová zjištění (W7): (1) Jana spouští wrapper přes `HKLM\…\Jana2020\Path`
+z `C:\Jana2020\SharpED` — tamní EXE je build 12-16 **bez PS-BUG-208 fixe**;
+bug se projeví jen při repartitioningu v Jana-launchované cestě (short-circuit
+jinak). Deployment opraveného EXE do C:\Jana2020 je release akce — záměrně
+NEPROVEDENA (constraint). (2) Jana-regenerovaný .inflip postrádá `lambda` →
+wizard wavelength = 0 bez varování (kandidátní validace). (3) Wizard mix=0
+no-op guard funguje. (4) Pixel-click výběru řádku v result dialogu je
+spolehlivější než UIA DataItem klik (workaround, nikoli produktový defekt).
+
+
+Dokumentována Jana chování (ne defekty PS): „previously prepared" přepisuje
+inflip na disku (obsah deterministicky identický); „Return to Phase Studio"
+drží wrapper živý; default běhy nejsou seed-reprodukovatelné.
+
 Poznámka k diagnostice PROJECT B (test_preflight_ui): původní „hang“ od 01:41
 byl MSYS job-control suspend (ThreadState 5, diagnostika
 `audit/diag_test_preflight_ui_hang_20261216.md`); dnešní re-run bez MSYS
@@ -69,3 +121,22 @@ suspendu progreduje a odhalil druhý, samostatný defekt — zastaralou navigaci
 v TESTU (stará vícestránková flow „workflow page → SharpED settings → Map
 Feedback“ neexistuje; v 2.0.8 klik na „Run phasing“ na jediné stránce spouští
 preflight/run cestu). Detailní stack: `audit/preflight_ui_stackdump.log`.
+
+### Fix ledger — W7 práškový workflow (2026-12-17)
+
+**PS-BUG-208 (P0, opraveno + ověřeno):** `RunConfig` neměl atribut
+`run_superflip` (odstraněn v 5bda1dc „2.0.7 consolidated“), ale tři místa v
+`app.py` (16870–16878, 18186–18198 ×2) jej v podmínce
+`if cfg.run_superflip and …` dále četla. Důsledek: povolení „Enable powder
+overlap repartitioning“ v plné GUI vedlo po „Run phasing“ k okamžitému
+`AttributeError` a dialogu „Superflip did not complete successfully“ —
+práškový repartitioning nebyl od 2.0.7 spustitelný. Oprava: tři podmínky
+přepsány na `normalize_reconstruction_mode(cfg.reconstruction_mode) != "superflip"`
+(guard smí vyžadovat pouze `reconstruction_mode == "superflip"`). RED test
+`tests/test_208_powder_repartition_guard.py` (3/3 PASS, offscreen
+QApplication). Sestavení nového EXE (PyInstaller `_test_jana_developer.spec`,
+6.22.3) a swap do test-install `…/Jana2020/SharpED/Phase_studio.exe`
+(původní zálohován). OVĚŘENO end-to-end: repartitioning běžel 5 cyklů
+(`cycle_001..005_powder_repartitioning.log` + `…_map_feedback_for_superflip.hkl`),
+běh doběhl k výběru výsledku a handoff „Pass to Jana2020“ proběhl
+(HANDED TO JANA: YES, protocol parity PASS).

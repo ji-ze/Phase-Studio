@@ -27,7 +27,10 @@ with tempfile.TemporaryDirectory() as tmp,patch.multiple(a.IterativeSuperflipPip
     with patch.object(camera,'QSettings',lambda *args:settings):
         reference=cif(root/'reference.cif',BASE)
         candidate=cif(root/'partial_edma.cif',BASE[[0,1,3,4]]+[2,-1,3])
-        backend,results=fixture.build_window(a,cycles=3);backend.timer.stop()
+        # 2.0.8: this contract exercises the full standalone three-panel
+        # Structure Comparison layout; Wizard-launched runs show the single
+        # SharpED viewer instead (see test_lambda_camera_207.py).
+        backend,results=fixture.build_window(a,cycles=3,launch_mode='standalone');backend.timer.stop()
         backend.structure_cell=a.parse_cif_cell_and_sg(reference)[0]
         backend.last_run_config.reference_cif=reference
         backend.results=[replace(r,superflip_edma_cif=candidate,deblur_edma_cif=candidate) for r in results]
@@ -72,7 +75,10 @@ with tempfile.TemporaryDirectory() as tmp,patch.multiple(a.IterativeSuperflipPip
         expected=present_structure(candidate,policy='reference',reference_path=reference,metric_cell=backend.structure_cell)
         assert len(expected['atoms'])==4 and expected['alignment']['matched_reference_sites']==4
         assert ordered(backend._structure_depth_artists[1].atom_coordinates)==ordered(expected['coords'])
-        assert ordered(execution._structure_depth_artists[1].atom_coordinates)==ordered(expected['coords'])
+        # 2.0.8: every AutosolveWindow launch is Jana-origin, rendering the
+        # single SharpED structure viewer (index 0) -- no Reference/Superflip
+        # panels any more.
+        assert ordered(execution._structure_depth_artists[0].atom_coordinates)==ordered(expected['coords'])
         assert ordered(selector._preview_fit_coords)==ordered(expected['coords'])
         for canvas in canvases:
             for axis in canvas.figure.axes:

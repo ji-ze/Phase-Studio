@@ -58,14 +58,21 @@ def main() -> int:
         check(edma_resolved == edma, "EDMA resolved from Jana root")
 
         # 4. Missing binaries fail loudly with a repair message.
+        # Isolate from the developer machine's persisted preflight
+        # preference: a remembered native executable is a deliberate
+        # development-launch fallback and is orthogonal to this check.
         empty_root = root / "Empty"
         (empty_root / "SharpED").mkdir(parents=True)
+        saved_preference = js._saved_native_preference
+        js._saved_native_preference = lambda *args, **kwargs: None
         try:
             js.resolve_active_jana_superflip(empty_root / "SharpED")
             raise AssertionError("missing Superflip must raise")
         except FileNotFoundError as exc:
             check("not found" in str(exc) or "not found or resolves" in str(exc),
                   "clear missing-binary error")
+        finally:
+            js._saved_native_preference = saved_preference
 
         # 5. Development-only test root: takes effect for non-frozen runs,
         #    isolated from production configuration.
@@ -87,13 +94,18 @@ def main() -> int:
 
         # 6. Without the override, a source-directory launch fails with a
         #    development hint, not a production-defect classification.
+        # Same saved-preference isolation as check 4.
         dev_source_dir = root / "exported_source"
+        saved_preference = js._saved_native_preference
+        js._saved_native_preference = lambda *args, **kwargs: None
         try:
             js.resolve_active_jana_superflip(dev_source_dir)
             raise AssertionError("source-dir launch without test root must raise")
         except FileNotFoundError as exc:
             check("development launch" in str(exc),
                   "development launch failure is not classified as production defect")
+        finally:
+            js._saved_native_preference = saved_preference
 
     print(f"test_jana_native_resolution_208: {checks} checks passed")
     return 0

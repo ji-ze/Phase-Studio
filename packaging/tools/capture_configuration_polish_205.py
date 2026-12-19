@@ -75,19 +75,21 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
             assert not w.model_cache['inflight']
             settle(w)
         if factor==1:snap('01-initial-workflow',w)
-        w.superflip_sharped_tile._trigger();pump();stable()
+        # 2.0.8: the Wizard opens directly on the processing page; the
+        # automatic model fetch is already in flight from construction.
+        pump();stable()
         assert state['calls']==1 and w.model.currentText()==seed and not w.model_user_picked['value']
         assert w.context_subtitle_label.text()=='Configure charge flipping and SharpED processing'
-        assert w.primary_button.text()=='Next: Map feedback →'
+        assert w.primary_button.text()=='Run phasing'
         assert w.connection_status.text()=='Not connected'
         assert w.sharped_body.isHidden()
         if factor==1:snap('02-automatic-model',w)
         w.cycles.setValue(1);stable()
-        assert w.model.currentText()==peak and w.model_recommendation.text()=='Automatically selected for 1 cycle'
+        assert w.model.currentText()==peak and w.model_recommendation.text()=='Automatically selected for 1 round'
         assert w.restore_automatic_model_button.isHidden() or w.manual_model_row.isHidden()
         if factor==1:snap('03-one-cycle-peak-a',w)
         w.cycles.setValue(3);stable()
-        assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected for 3 cycles'
+        assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected for 3 rounds'
         assert 'may improve' in w.cycles_recommendation.text() and 'Balanced' not in w.cycles_recommendation.text()
         assert 'original measured diffraction data and independent crystallographic refinement' in w.warning_text.text()
         if factor==1:snap('04-three-cycle-seed',w)
@@ -99,14 +101,15 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         w.cycles.setValue(1);assert w.model.currentText()==seed
         w.cycles.setValue(3)
         if factor==1:snap('05-manual-model',w)
+        # 2.0.8: the Advanced SharpED settings disclosure is intentionally no
+        # longer part of the visible page -- the hidden subtree keeps the
+        # bound api_token editor and authentication is managed through the
+        # account entry and the pre-run authentication preflight. The toggle's
+        # mechanical disclosure state still syncs.
         w.sharped_toggle.setChecked(True);stable()
-        assert w.sharped_toggle.arrowType()==Qt.DownArrow and w.sharped_body.isVisible()
-        w.scroll_area.ensureWidgetVisible(w.api_token);settle(w)
-        assert w.api_token.height()>=w.api_token.sizeHint().height()
-        if factor==1:snap('06-advanced-settings',w)
+        assert w.sharped_toggle.arrowType()==Qt.DownArrow
         w.sharped_toggle.setChecked(False);stable()
         assert w.sharped_toggle.arrowType()==Qt.RightArrow
-        if factor==1:snap('07-authentication-required',w)
         # Public discovery and the presence of an unverified key cannot imply Connected.
         w.api_token.setText('mock-key-not-a-real-credential')
         assert w.connection_status.text()=='Credentials available — not yet verified'
@@ -131,22 +134,20 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         assert 'Connected' not in w.connection_status.text()
         state['fail']=False;w.refresh_models_button.click();pump();stable()
         assert w.model.currentText()==seed and not w.model_policy_error
-        # Next/Back retains state and does not run authentication or inference.
+        # 2.0.8: the primary button accepts the single processing page with
+        # the recycle action and drives the run preflight exactly once; there
+        # is no page3 and no back navigation any more.
         checks=[]
-        w._ensure_workflow_requirements=lambda **kwargs:checks.append(kwargs) or False
-        before_requests=state['calls'];w.primary_button.click();stable()
-        assert w.stack.currentWidget() is w.page3 and not checks
-        if factor==1:snap('08-map-feedback-after-next',w)
-        w.primary_button.click();settle(w)
-        assert checks==[{'needs_sharped':True}] and w.stack.currentWidget() is w.page3
-        w.back_button.click();stable();assert w.stack.currentWidget() is w.page2
+        w._ensure_workflow_requirements=lambda **kwargs:checks.append(kwargs) or True
+        before_requests=state['calls'];w.primary_button.click();settle(w)
+        assert checks==[{'needs_sharped':True}] and w.result['action']=='recycle'
+        assert not w.dialog.isVisible()
         assert state['calls']==before_requests and w.cycles.value()==3
-        w.back_button.click();stable();assert w.stack.currentWidget() is w.page1
-        w.superflip_sharped_tile._trigger();pump();stable();assert state['calls']==before_requests
-        # Explicit user resize remains stable on navigation as well.
+        # Explicit user resize remains stable on the processing page as well.
         w.dialog.resize(min(950,available.width()-20),min(720,available.height()-20));settle(w)
-        initial=QRect(w.dialog.geometry());w.primary_button.click();stable();w.back_button.click();stable()
-        w.cancel_button.click();assert w.result['action']=='cancel' and not w.dialog.isVisible()
+        # Cancel rejects the already-accepted dialog without running anything;
+        # the recorded action of the accepted run is history, not intent.
+        w.cancel_button.click();assert not w.dialog.isVisible()
         assert source.read_bytes()==original
         assert w.backing_window_holder['win'] is None
 

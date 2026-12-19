@@ -12,6 +12,7 @@ the verified legacy layout that replaced that file with a wrapper.
 from __future__ import annotations
 
 import os
+import hashlib
 import json
 import queue
 import re
@@ -539,6 +540,45 @@ def find_inflip_arg(args: Sequence[str], cwd: Path) -> Optional[Tuple[int, Path]
     return None
 
 
+def validate_startup_inflip(path: Path) -> None:
+    """Reject missing, unreadable and structurally invalid launcher input.
+
+    This is startup routing, not the later scientific validation. A valid cell
+    record is the minimum native context shared by Superflip INFLIP and Jana
+    handoff inputs; detailed reflection/model checks remain in the workflow.
+    """
+    import math
+
+    source = Path(path)
+    if not source.is_file():
+        raise ValueError(f"The Jana2020 INFLIP does not exist or is not a regular file: {source}")
+    try:
+        text = source.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError as exc:
+        raise ValueError(f"The Jana2020 INFLIP is not readable: {source}: {exc}") from exc
+    if "\x00" in text:
+        raise ValueError(f"The Jana2020 INFLIP contains binary NUL data: {source}")
+    cell = None
+    for line in text.splitlines():
+        parts = split_inflip_line(line)
+        if parts and parts[0].lower() == "cell":
+            cell = parts[1:]
+            break
+    if cell is None or len(cell) < 6:
+        raise ValueError(f"The Jana2020 INFLIP has no valid six-parameter cell record: {source}")
+    try:
+        values = [float(value) for value in cell[:6]]
+    except ValueError as exc:
+        raise ValueError(f"The Jana2020 INFLIP cell contains non-numeric values: {source}") from exc
+    lengths, angles = values[:3], values[3:]
+    if (
+        not all(math.isfinite(value) for value in values)
+        or any(value <= 0 for value in lengths)
+        or any(not 0.0 < value < 180.0 for value in angles)
+    ):
+        raise ValueError(f"The Jana2020 INFLIP cell is outside finite crystallographic bounds: {source}")
+
+
 def resolve_original_superflip(exe_dir: Path) -> Path:
     """Compatibility binary for the old in-place wrapper installation only."""
     candidates = [
@@ -688,6 +728,28 @@ def log_wrapper_runtime_identity(log: Callable[[str], None]) -> None:
     wrapper_path = Path(sys.executable).resolve() if getattr(sys, "frozen", False) else Path(__file__).resolve()
     log(f"Phase Studio version: {__version__}")
     log(f"Jana wrapper path: {wrapper_path}")
+    # Startup identity diagnostics (Addendum 3.16.6 §3.2): build hash,
+    # packaging mode, PyInstaller extraction root and parent process, so a
+    # Jana2020 launch can be told apart from a standalone/development launch
+    # from the project log alone. Never logs credentials or tokens.
+    try:
+        sha = hashlib.sha256(wrapper_path.read_bytes()).hexdigest()
+        log(f"Wrapper executable SHA-256: {sha}")
+    except Exception as exc:
+        log(f"Wrapper executable SHA-256: unavailable ({exc})")
+    log(f"sys.frozen: {bool(getattr(sys, 'frozen', False))}")
+    meipass = getattr(sys, "_MEIPASS", None)
+    log(
+        "sys._MEIPASS: "
+        + (str(meipass) if meipass else "not set (ONEDIR or source launch)")
+    )
+    try:
+        import psutil  # type: ignore
+
+        parent = psutil.Process(os.getppid())
+        log(f"Parent process: PID {parent.pid} ({parent.name()})")
+    except Exception as exc:
+        log(f"Parent process: PID {os.getppid()} (name unavailable: {exc})")
     jana_root = resolve_jana_installation_root(exe_dir)
     log(f"Jana installation root: {jana_root}")
     log(f"Phase Studio integration root: {exe_dir}")
@@ -1077,6 +1139,7 @@ def _qt_imports():
             QPushButton,
             QRadioButton,
             QScrollArea,
+            QSlider,
             QSizePolicy,
             QSpinBox,
             QStackedWidget,
@@ -1114,6 +1177,7 @@ def _qt_imports():
         "QPushButton": QPushButton,
         "QRadioButton": QRadioButton,
         "QScrollArea": QScrollArea,
+        "QSlider": QSlider,
         "QSettings": QSettings,
         "QSizePolicy": QSizePolicy,
         "QSpinBox": QSpinBox,
@@ -1782,7 +1846,7 @@ class _JanaWorkflowWizard:
         if self.powder_enabled_checkbox.isChecked():
             import math
             wavelength, _source = self._map_feedback_wavelength()
-            if self.powder_wavelength_spin.value() == 0 and (wavelength <= 0 or not math.isfinite(wavelength)):
+            if wavelength <= 0 or not math.isfinite(wavelength):
                 return ("Disabled: no wavelength was detected from the project's .m90/.inflip/reference. "
                         "Enter a positive measured wavelength (Å).")
         return ""
@@ -1816,7 +1880,7 @@ class _JanaWorkflowWizard:
         if total_cycles > 1 and self.powder_enabled_checkbox.isChecked():
             wavelength, _source = self._map_feedback_wavelength()
             import math
-            if self.powder_wavelength_spin.value() == 0 and (wavelength <= 0 or not math.isfinite(wavelength)):
+            if wavelength <= 0 or not math.isfinite(wavelength):
                 return "Enter a positive wavelength (Å) for powder repartitioning; automatic detection found none."
         # 2.0.8 (Addendum 3.15.12 P0.3): zero map-ratio mixing means measured
         # intensities only -- repartitioning would be a scientific no-op and
@@ -1830,10 +1894,33 @@ class _JanaWorkflowWizard:
             and self.powder_enabled_checkbox.isChecked()
             and self.powder_mix_spin.value() <= 0.0
         ):
-            return ("Map-ratio mixing is 0 (measured intensities only): powder overlap "
-                    "repartitioning would be a no-op. Enter a positive mixing ratio "
-                    "(0 < ratio ≤ 1), or explicitly disable powder overlap repartitioning.")
+            return ("Map contribution is 0 % (original measured intensities only): powder "
+                    "intensity repartitioning would be a no-op. Enter a positive map "
+                    "contribution (0 % < contribution ≤ 100 %), or explicitly disable "
+                    "powder intensity repartitioning.")
         return None
+
+    def _refresh_input_metadata_line(self) -> None:
+        """(Addendum 3.16.13) compact line: project + verified data type."""
+        if not hasattr(self, "input_metadata_line"):
+            return
+        inflip = getattr(self, "inflip_path", None)
+        project = inflip.stem if isinstance(inflip, Path) else ""
+        result = getattr(self, "hkl_load_result", None)
+        if result is not None and getattr(result, "format_verified", False):
+            try:
+                from phase_studio.app import format_reflection_data_mode
+                data_type = format_reflection_data_mode(getattr(result, "data_mode", "") or "")
+            except Exception:
+                data_type = "verified diffraction data"
+            parts = [project or "Jana2020 project", data_type or "verified diffraction data"]
+        elif result is not None:
+            parts = [project or "Jana2020 project", "Input format not verified"]
+        elif project:
+            parts = [project, "Verifying diffraction data…"]
+        else:
+            parts = ["No Jana2020 input selected"]
+        self.input_metadata_line.setText(" · ".join(part for part in parts if part))
 
     def _refresh_run_validation_message(self) -> None:
         message = self._check_run_validity()
@@ -1884,9 +1971,8 @@ class _JanaWorkflowWizard:
     def _workflow_changed(self) -> None:
         key = self._current_workflow()
         self.processing_progress.setVisible(key == WORKFLOW_SUPERFLIP_SHARPED)
-        if hasattr(self, 'execution_summary'):
-            self.execution_summary.setVisible(key in (WORKFLOW_SUPERFLIP_SHARPED, WORKFLOW_PHASE_RECYCLING))
-            self._update_execution_summary()
+        # (Addendum 3.16.13) the workflow summary line is removed as
+        # redundant: the processing panel itself shows rounds and model.
         # 2.0.8: workflow cards no longer exist (single-workflow Wizard).
         cycles_visible = key in (WORKFLOW_SUPERFLIP_SHARPED, WORKFLOW_PHASE_RECYCLING)
         self.cycles.setVisible(cycles_visible)
@@ -2381,6 +2467,7 @@ class _JanaWorkflowWizard:
             self._input_validation_error = error
             set_readiness('Invalid', sanitize_error_details(error))
             self.reflections_value.setText('Input validation failed')
+            self._refresh_input_metadata_line()
         def load_completed(payload):
             key, request, result = payload
             if not input_is_current():
@@ -2448,10 +2535,12 @@ class _JanaWorkflowWizard:
             self.input_reflections = result.reflections
             self.hkl_load_result = result
             self.detected_data_mode_holder["mode"] = result.data_mode if result.format_verified else None
-            if hasattr(self, "intensity_group"):
-                self._sync_powder_availability()
-                if self.stack.currentWidget() is self.page3:
-                    self._refresh_run_validation_message()
+            self._refresh_input_metadata_line()
+            # 2.0.8: page3 and the intensity-group page no longer exist;
+            # every verified load refreshes powder availability and the
+            # run-validation message on the single processing page.
+            self._sync_powder_availability()
+            self._refresh_run_validation_message()
             from phase_studio.app import reflection_mode_has_fwhm
             self.format_value.setText(format_reflection_data_mode(result.data_mode)+
                 (' · σ unavailable' if reflection_mode_has_fwhm(result.data_mode) else ''))
@@ -2705,12 +2794,33 @@ class _JanaWorkflowWizard:
         self.page2_layout = QVBoxLayout(self.page2)
         self.page2_layout.setContentsMargins(0, 0, 0, 0)
         self.page2_layout.setSpacing(5)
+        # (Addendum 3.16.13) short input metadata line: project and the
+        # verified diffraction-data type, replacing scattered summary rows.
+        self.input_metadata_line = QLabel("")
+        self.input_metadata_line.setObjectName("inputMetadataLine")
+        self.input_metadata_line.setStyleSheet("color:#52658b;")
+        self.input_metadata_line.setWordWrap(True)
+        # 2.0.8 Addendum 3.16.13 visual hierarchy: the processing
+        # configuration is the dominant section -- a restrained light-blue
+        # panel with a stronger heading, so the number of Superflip + SharpED
+        # rounds and the model selection receive the highest visual priority.
+        # Secondary panels (Jana2020 handoff map, powder, account status)
+        # deliberately stay outside the panel.
+        self.processing_panel = qt["QFrame"]()
+        self.processing_panel.setObjectName("processingPanel")
+        self.processing_panel.setStyleSheet(
+            "QFrame#processingPanel { background-color:#eef4fc;"
+            " border:1px solid #c9dcf2; border-radius:6px; }"
+        )
+        self.processing_panel_layout = QVBoxLayout(self.processing_panel)
+        self.processing_panel_layout.setContentsMargins(12, 8, 12, 10)
+        self.processing_panel_layout.setSpacing(6)
         self.processing_progress = QLabel('Configure processing → <b>Run</b> → SharpED results → Jana2020 selection')
         self.processing_progress.setStyleSheet('color:#52658b;')
-        self.page2_layout.addWidget(self.processing_progress)
+        self.processing_panel_layout.addWidget(self.processing_progress)
         self.processing_heading = QLabel('PROCESSING CONFIGURATION')
-        self.processing_heading.setStyleSheet('color:#2264b8; font-weight:600;')
-        self.page2_layout.addWidget(self.processing_heading)
+        self.processing_heading.setStyleSheet('color:#173c6d; font-weight:700; letter-spacing:0.4px;')
+        self.processing_panel_layout.addWidget(self.processing_heading)
 
         self.map_group = QGroupBox("Map used for Jana2020 handoff")
         self.map_group_layout = QVBoxLayout(self.map_group)
@@ -2729,12 +2839,13 @@ class _JanaWorkflowWizard:
         self.map_buttons.addButton(self.superflip_map_radio)
         self.map_group_layout.addWidget(self.sharped_map_radio)
         self.map_group_layout.addWidget(self.superflip_map_radio)
+        # (Addendum 3.16.13) the handoff-map choice is secondary: the group is
+        # added below the dominant processing panel, not above it.
         saved_next_cycle = str(self.settings.value("next_cycle_modelfile", "deblurred_xplor")).strip().lower()
         if saved_next_cycle == "superflip_xplor":
             self.superflip_map_radio.setChecked(True)
         else:
             self.sharped_map_radio.setChecked(True)
-        self.page2_layout.addWidget(self.map_group)
 
         self.processing_form = QFormLayout()
         self.processing_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
@@ -2829,7 +2940,12 @@ class _JanaWorkflowWizard:
         self.model_recommendation.setObjectName("modelRecommendation")
         self.model_recommendation.setStyleSheet("color: #52658b;")
         self.model_recommendation.setWordWrap(True)
-        self.page2_layout.addLayout(self.processing_form)
+        self.page2_layout.addWidget(self.input_metadata_line)
+        self.processing_panel_layout.addLayout(self.processing_form)
+        self.page2_layout.addWidget(self.processing_panel)
+        # (Addendum 3.16.13) secondary: the Jana2020 handoff-map choice
+        # follows the dominant processing panel.
+        self.page2_layout.addWidget(self.map_group)
 
         self.refresh_row = QWidget()
         self.refresh_layout = QHBoxLayout(self.refresh_row)
@@ -2955,10 +3071,9 @@ class _JanaWorkflowWizard:
             self._size_stack_to_current_page(self.dialog.width())
 
         self.sharped_toggle.toggled.connect(sync_sharped_disclosure)
-        self.advanced_heading = QLabel("ADVANCED SETTINGS AND SCIENTIFIC VALIDATION")
-        self.advanced_heading.setStyleSheet('color:#2264b8; font-weight:600;')
-        self.advanced_heading.setWordWrap(True)
-        self.page2_layout.addWidget(self.advanced_heading)
+        # (Addendum 3.16.13) the orphaned "ADVANCED SETTINGS AND SCIENTIFIC
+        # VALIDATION" heading is removed: its only section ("Advanced SharpED
+        # settings") is intentionally not part of the visible page in 2.0.8.
         # 2.0.8: the "Advanced SharpED settings" disclosure is no longer part
         # of the visible page. The hidden sharped_group subtree keeps the
         # bound api_token editor (credential storage / build_options read
@@ -3067,10 +3182,14 @@ class _JanaWorkflowWizard:
                     payload, subsystem="SharpED", operation="Load model catalog",
                 )
                 self.model_policy_error = "The live SharpED model catalogue is unavailable. Use Refresh models to retry."
-                self.model_status.setText(catalogue_status() + " · Live catalogue unavailable"
-                                          if self.model_cache['loaded'] else "Model list unavailable — Refresh to retry")
+                # (Addendum 3.16.13) unified catalogue status: one formatter
+                # for every state (count + provenance); the retry hint lives
+                # in the tooltip instead of ad-hoc status suffixes.
+                self.model_status.setText(catalogue_status())
                 self.model_status.setToolTip(
-                    ('Previously loaded entries have not been reverified.\n\n' if self.model_cache['loaded'] else '') +
+                    ('Previously loaded entries have not been reverified; the live '
+                     'catalogue is unavailable. Use Refresh models to retry.\n\n' if self.model_cache['loaded'] else
+                     'The model list is unavailable. Use Refresh models to retry.\n\n') +
                     f"{report.summary}\n\n{report.guidance}\n\n{report.technical_details}"
                 )
                 return
@@ -3198,18 +3317,9 @@ class _JanaWorkflowWizard:
         self.omit_checkbox.toggled.connect(sync_rfree_dependency)
         sync_rfree_dependency()
 
-        self.execution_summary = QLabel()
-        self.execution_summary.setWordWrap(True)
-        self.execution_summary.setStyleSheet("color: #33456e;")
-        def update_execution_summary(*_):
-            mode = "Manually selected" if self.model_user_picked["value"] else "Automatically selected"
-            self.execution_summary.setText(f"{self.cycles.value()} round{'s' if self.cycles.value() != 1 else ''} · Superflip + SharpED\n{mode} model: {self.model.currentText()}")
-        self.cycles.valueChanged.connect(update_execution_summary)
-        self.model.currentTextChanged.connect(update_execution_summary)
-        self.model.activated.connect(update_execution_summary)
-        self._update_execution_summary = update_execution_summary
-        update_execution_summary()
-        self.page2_layout.addWidget(self.execution_summary)
+        # (Addendum 3.16.13) the standalone workflow-summary label
+        # ("N rounds · Superflip + SharpED") is removed as redundant -- the
+        # processing panel's rows already carry this information.
         self.page2_layout.addStretch(1)
         self.stack.addWidget(self.page2)
 
@@ -3237,53 +3347,94 @@ class _JanaWorkflowWizard:
         QDoubleSpinBox = qt["QDoubleSpinBox"]
         QFormLayout = qt["QFormLayout"]
         QGroupBox = qt["QGroupBox"]
+        QHBoxLayout = qt["QHBoxLayout"]
         QLabel = qt["QLabel"]
+        QSlider = qt["QSlider"]
         QSpinBox = qt["QSpinBox"]
         QVBoxLayout = qt["QVBoxLayout"]
+        QWidget = qt["QWidget"]
 
-        self.powder_group = QGroupBox("Powder overlap repartitioning")
+        self.powder_group = QGroupBox("Powder intensity repartitioning")
         self.powder_group.setToolTip(
-            "Repartition overlapping powder intensities between rounds using the "
-            "Superflip-derived map. Preserves native overlap-group membership and "
-            "measured overlap-group intensity sums. The original experimental "
-            "input files are never modified."
+            "Redistributes intensity within overlapping powder reflection groups "
+            "between rounds using the Superflip-derived map. Preserves native "
+            "overlap-group membership and measured overlap-group intensity sums. "
+            "The original experimental input files are never modified."
         )
         self.powder_group.setVisible(False)  # hidden until a verified powder load
         self.powder_body = QVBoxLayout(self.powder_group)
         self.powder_body.setSpacing(4)
+        # (Addendum 3.16.13) short description: always visible with the group,
+        # so the collapsed section still states what repartitioning does.
         self.powder_note = QLabel(
-            "Applies map-supported overlap repartitioning after the chosen round. "
-            "Original experimental input files are never modified."
+            "Redistributes intensity within overlapping powder reflection groups "
+            "after the chosen round. Original experimental input files are never modified."
         )
         self.powder_note.setWordWrap(True)
         self.powder_note.setStyleSheet("color:#8fa3bf;")
-        self.powder_note.setVisible(False)
         self.powder_body.addWidget(self.powder_note)
         self.powder_form = QFormLayout()
         self.powder_form.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
         self.powder_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         self.powder_form.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
 
-        self.powder_enabled_checkbox = QCheckBox("Enable powder overlap repartitioning")
+        self.powder_enabled_checkbox = QCheckBox("Enable powder intensity repartitioning")
         self.powder_form.addRow(self.powder_enabled_checkbox)
+        # (Addendum 3.16.13) all parameter controls live in one collapsible
+        # container: when repartitioning is unchecked, only the section
+        # heading, the short description and the enable checkbox remain.
+        # Hidden controls cannot accidentally activate repartitioning: the
+        # checkbox state alone drives build_options.
+        self.powder_parameters = QWidget()
+        self.powder_parameters_layout = QFormLayout(self.powder_parameters)
+        self.powder_parameters_layout.setContentsMargins(18, 0, 0, 0)
+        self.powder_parameters_layout.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
+        self.powder_parameters_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
+        self.powder_parameters_layout.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
         self.powder_start_cycle_spin = QSpinBox()
         self.powder_start_cycle_spin.setRange(1, 999)
         self.powder_start_cycle_spin.setValue(1)
         self.powder_start_cycle_spin.setToolTip("First round AFTER which repartitioning is applied.")
-        self.powder_form.addRow("Start after round", self.powder_start_cycle_spin)
+        self.powder_parameters_layout.addRow("Start after round", self.powder_start_cycle_spin)
         self.powder_separation_spin = QDoubleSpinBox()
         self.powder_separation_spin.setDecimals(3)
         self.powder_separation_spin.setRange(0.001, 89.999)
         self.powder_separation_spin.setValue(1.0)
-        self.powder_separation_spin.setToolTip("Half-width separation of overlapping reflections, in degrees 2\u03b8.")
-        self.powder_form.addRow("Overlap separation factor (\u00b12\u03b8)", self.powder_separation_spin)
+        # (Addendum 3.16.13) the factor is dimensionless: the tooltip now
+        # states its actual FWHM-based definition instead of "degrees 2theta".
+        self.powder_separation_spin.setToolTip(
+            "Dimensionless multiplier on the average measured peak width: two "
+            "reflections join an overlap group while \u0394(2\u03b8) \u2264 factor \u00d7 (FWHM\u2081 + FWHM\u2082) / 2, "
+            "matching Superflip's own fwhmseparation convention. FWHM is each "
+            "reflection's declared full width at half maximum."
+        )
+        self.powder_parameters_layout.addRow("Overlap separation factor", self.powder_separation_spin)
+        # (Addendum 3.16.13) map contribution is presented as 0-100% with a
+        # slider and an editable numeric value; build_options converts back
+        # to the preserved backend range 0-1 (see build_options).
         self.powder_mix_spin = QDoubleSpinBox()
-        self.powder_mix_spin.setDecimals(3)
-        self.powder_mix_spin.setRange(0.0, 1.0)
-        self.powder_mix_spin.setSingleStep(0.05)
+        self.powder_mix_spin.setDecimals(1)
+        self.powder_mix_spin.setRange(0.0, 100.0)
+        self.powder_mix_spin.setSingleStep(5.0)
         self.powder_mix_spin.setValue(0.0)
-        self.powder_mix_spin.setToolTip("Mixing ratio between measured and map-predicted intensities (0 = measured only, 1 = map only).")
-        self.powder_form.addRow("Map-ratio mixing", self.powder_mix_spin)
+        self.powder_mix_spin.setSuffix(" %")
+        self.powder_mix_spin.setToolTip(
+            "Map contribution to the repartitioned intensities: 0 % keeps the "
+            "original measured intensity ratios, 100 % uses the map-predicted "
+            "ratios for each overlap group."
+        )
+        self.powder_mix_slider = QSlider(qt["Qt"].Horizontal)
+        self.powder_mix_slider.setRange(0, 100)
+        self.powder_mix_slider.setValue(0)
+        self.powder_mix_slider.setToolTip(self.powder_mix_spin.toolTip())
+        self.powder_mix_slider.setSizePolicy(qt["QSizePolicy"].Expanding, qt["QSizePolicy"].Fixed)
+        powder_mix_row = QWidget()
+        powder_mix_row_layout = QHBoxLayout(powder_mix_row)
+        powder_mix_row_layout.setContentsMargins(0, 0, 0, 0)
+        powder_mix_row_layout.setSpacing(8)
+        powder_mix_row_layout.addWidget(self.powder_mix_slider, 1)
+        powder_mix_row_layout.addWidget(self.powder_mix_spin)
+        self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
         self.powder_wavelength_spin = QDoubleSpinBox()
         self.powder_wavelength_spin.setDecimals(6)
         self.powder_wavelength_spin.setRange(0.0, 20.0)
@@ -3293,24 +3444,25 @@ class _JanaWorkflowWizard:
             "from the project (.inflip / .m90 / reference); the source is shown below."
         )
         self.powder_wavelength_spin.setSpecialValueText("Automatic")
-        self.powder_form.addRow("Wavelength (\u00c5)", self.powder_wavelength_spin)
+        self.powder_parameters_layout.addRow("Wavelength, \u03bb (\u00c5)", self.powder_wavelength_spin)
         self.powder_wavelength_status = QLabel("")
         self.powder_wavelength_status.setStyleSheet("color:#8fa3bf;")
         self.powder_wavelength_status.setWordWrap(True)
-        self.powder_form.addRow("", self.powder_wavelength_status)
+        self.powder_parameters_layout.addRow("", self.powder_wavelength_status)
+        # verified input provenance (compact, shown only for powder input)
+        self.reflection_type_value = QLabel("")
+        self.reflection_type_value.setStyleSheet("color:#8fa3bf;")
+        self.reflection_format_value = QLabel("")
+        self.reflection_format_value.setStyleSheet("color:#8fa3bf;")
+        self.powder_parameters_layout.addRow("Verified input type", self.reflection_type_value)
+        self.powder_parameters_layout.addRow("Input column format", self.reflection_format_value)
+        self.powder_form.addRow(self.powder_parameters)
         self.powder_availability_note = QLabel("")
         self.powder_availability_note.setWordWrap(True)
         self.powder_availability_note.setStyleSheet("color:#c9a95c;")
         self.powder_availability_note.setVisible(False)
         self.powder_form.addRow("", self.powder_availability_note)
         self.powder_body.addLayout(self.powder_form)
-        # verified input provenance (compact, shown only for powder input)
-        self.reflection_type_value = QLabel("")
-        self.reflection_type_value.setStyleSheet("color:#8fa3bf;")
-        self.reflection_format_value = QLabel("")
-        self.reflection_format_value.setStyleSheet("color:#8fa3bf;")
-        self.powder_form.addRow("Verified input type", self.reflection_type_value)
-        self.powder_form.addRow("Input column format", self.reflection_format_value)
         # run validation message (moved from the deleted Map feedback page)
         self.run_validation_label = QLabel("")
         self.run_validation_label.setWordWrap(True)
@@ -3321,8 +3473,11 @@ class _JanaWorkflowWizard:
 
         def sync_powder_dependency(_value=None) -> None:
             enabled = self.powder_enabled_checkbox.isChecked()
+            # (Addendum 3.16.13) unchecked repartitioning collapses all
+            # parameter controls; enabling expands them immediately.
+            self.powder_parameters.setVisible(enabled)
             for control in (self.powder_start_cycle_spin, self.powder_separation_spin,
-                            self.powder_mix_spin, self.powder_wavelength_spin):
+                            self.powder_mix_spin, self.powder_mix_slider, self.powder_wavelength_spin):
                 control.setEnabled(enabled)
             if getattr(self, "hkl_load_result", None) is not None:
                 if self.powder_wavelength_spin.value() == 0:
@@ -3350,6 +3505,22 @@ class _JanaWorkflowWizard:
         self.powder_wavelength_spin.valueChanged.connect(sync_powder_dependency)
         self.cycles.valueChanged.connect(sync_powder_dependency)
         sync_powder_dependency()
+
+        # (Addendum 3.16.13) the 0-100 % slider and the editable numeric
+        # value stay two-way synchronized; each writer suppresses the other's
+        # feedback loop while updating.
+        def sync_mix_slider(value: float) -> None:
+            self.powder_mix_slider.blockSignals(True)
+            self.powder_mix_slider.setValue(int(round(value)))
+            self.powder_mix_slider.blockSignals(False)
+
+        def sync_mix_spin(value: int) -> None:
+            self.powder_mix_spin.blockSignals(True)
+            self.powder_mix_spin.setValue(float(value))
+            self.powder_mix_spin.blockSignals(False)
+
+        self.powder_mix_spin.valueChanged.connect(sync_mix_slider)
+        self.powder_mix_slider.valueChanged.connect(sync_mix_spin)
 
         # Start-round maximum follows the outer round count; a user's later
         # start is kept intact if rounds are reduced (Run validation explains
@@ -3520,6 +3691,7 @@ class _JanaWorkflowWizard:
             self._set_compact_body_margins()
             self._sync_powder_availability()
             self._refresh_run_validation_message()
+            self._refresh_input_metadata_line()
             # 2.0.8: the Wizard opens directly on the processing page.
             self.stack.setCurrentWidget(self.page2)
             self.back_button.setVisible(False)
@@ -3652,7 +3824,7 @@ class _JanaWorkflowWizard:
                 powder_start_cycle=self.powder_start_cycle_spin.value(),
                 powder_wavelength=self._map_feedback_wavelength()[0] if effective_map_feedback_enabled() and self.powder_enabled_checkbox.isChecked() else self.powder_wavelength_spin.value(),
                 powder_separation_factor=self.powder_separation_spin.value(),
-                powder_map_ratio_mix=self.powder_mix_spin.value(),
+                powder_map_ratio_mix=self.powder_mix_spin.value() / 100.0,
                 # Kept only for the adaptive Autosolve backend's compatibility
                 # contract. The ordinary Superflip + SharpED route has no
                 # objective state; users choose the exact family/cycle later.
@@ -4095,6 +4267,12 @@ def launch_autosolve_from_jana(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    # PyInstaller onefile starts a parent bootloader and a child application.
+    # A spawned multiprocessing worker must be consumed before any diagnostic
+    # or GUI routing; otherwise its private arguments can open another GUI.
+    from multiprocessing import freeze_support
+    freeze_support()
+
     diagnostic_args=list(sys.argv if argv is None else argv)
     if '--packaging-acceptance' in diagnostic_args:
         from phase_studio.packaging_acceptance import run
@@ -4153,12 +4331,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         logger(f"Received arguments count: {len(args)}")
         for i, arg in enumerate(args, 1):
             logger(f"arg[{i}] = {arg}")
+        if args and inflip_path is None:
+            raise ValueError(
+                "The Jana2020 launcher arguments do not contain a readable .inflip file. "
+                "Phase Studio will not substitute standalone mode for an invalid Jana2020 request."
+            )
         if not args:
             logger("No arguments; opening Phase Studio GUI.")
             return launch_phase_studio_from_jana(
                 None, JanaRunOptions(action="edit"), diagnostic_log=logger,
             )
 
+        if inflip_path is not None:
+            validate_startup_inflip(inflip_path)
         options = show_jana_dialog(args, inflip_path)
         if options.action == "cancel":
             logger("Cancelled by user.")

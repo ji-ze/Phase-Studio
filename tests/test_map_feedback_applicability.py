@@ -293,14 +293,20 @@ class FeedbackTests(unittest.TestCase):
         w.cycles.setValue(3)
         self.assertTrue(w.powder_group.isVisibleTo(w.dialog))
         self.assertTrue(w.powder_enabled_checkbox.isEnabled())
-        self.assertIn('round', w.powder_form.labelForField(w.powder_start_cycle_spin).text().lower())
+        # (Addendum 3.16.13) parameter rows live in the collapsible
+        # powder_parameters container, not on the outer powder form.
+        self.assertIn('round', w.powder_parameters_layout.labelForField(w.powder_start_cycle_spin).text().lower())
         w.powder_start_cycle_spin.setValue(2)
         self.assertEqual(w.powder_start_cycle_spin.value(), 2)
         w.cycles.setValue(2)
         self.assertLessEqual(w.powder_start_cycle_spin.value(), w.cycles.value())
         self.assertEqual(w.inflip_path.read_bytes(), before)
         w.powder_enabled_checkbox.setChecked(False)
-        self.assertFalse(w.powder_note.isVisible())
+        # (Addendum 3.16.13) powder_note is the section's static short
+        # description and stays with the visible group; what collapses
+        # when unchecked is the parameter area.
+        self.assertTrue(w.powder_note.isVisibleTo(w.powder_group))
+        self.assertFalse(w.powder_parameters.isVisibleTo(w.dialog))
 
     def test_powder_panels_independent_and_no_fake_sigma(self):
         w = self.wizard()
@@ -451,14 +457,25 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn('positive wavelength',w._check_run_validity())
         w.powder_wavelength_spin.setValue(1.5406)
         # 2.0.8 (Addendum 3.15.12 P0.3): a valid wavelength alone is not
-        # enough -- zero map-ratio mixing is a scientific no-op and blocks
+        # enough -- a zero map contribution is a scientific no-op and blocks
         # the run until the user raises it or disables repartitioning.
-        self.assertIn('Map-ratio mixing is 0',w._check_run_validity())
-        w.powder_mix_spin.setValue(0.5)
+        self.assertIn('Map contribution is 0',w._check_run_validity())
+        w.powder_mix_spin.setValue(50.0)
         self.assertIsNone(w._check_run_validity())
         w.powder_wavelength_spin.setValue(0)
         w.powder_enabled_checkbox.setChecked(False)
         self.assertIsNone(w._check_run_validity())
+
+    def test_nonfinite_resolved_wavelength_cannot_bypass_wizard_guard(self):
+        from unittest.mock import patch
+        w = self.wizard()
+        w.powder_enabled_checkbox.setChecked(True)
+        w.powder_mix_spin.setValue(50.0)
+        for invalid in (float('nan'), float('inf'), -1.0, 0.0):
+            with self.subTest(invalid=invalid), \
+                 patch.object(w, '_map_feedback_wavelength', return_value=(invalid, 'manual entry')), \
+                 patch.object(w.powder_wavelength_spin, 'value', return_value=1.0):
+                self.assertIn('positive wavelength', w._check_run_validity())
 
     def test_expanded_form_geometry_and_fixed_footer(self):
         from PySide6.QtWidgets import QLabel
@@ -511,9 +528,9 @@ class FeedbackTests(unittest.TestCase):
         w.powder_enabled_checkbox.setChecked(True)
         w.powder_wavelength_spin.setValue(0)
         self.assertEqual(w._map_feedback_wavelength()[0],1.541866)
-        # 2.0.8 (Addendum 3.15.12 P0.3): positive mixing ratio required for
-        # the repartitioning to be scientifically effective.
-        w.powder_mix_spin.setValue(0.5)
+        # 2.0.8 (Addendum 3.15.12 P0.3): positive map contribution required
+        # for the repartitioning to be scientifically effective.
+        w.powder_mix_spin.setValue(50.0)
         self.assertIsNone(w._check_run_validity())
         from PySide6.QtWidgets import QDialog
         path=self.input_file()

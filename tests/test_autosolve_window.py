@@ -173,7 +173,12 @@ def main():
     # No reference -> exactly 2 tiles; reference available -> exactly 3.
     # =====================================================================
     win, backend = make_window("A")
-    check("initial search has one solution tile and no empty prediction tile", len(win.structure_axes) == 1)
+    # 2.0.8 (Addendum 3.15.13): Jana-origin execution renders the SharpED
+    # viewer only. Before the first result there are NO structure tiles at
+    # all -- not even a placeholder -- which is the strongest form of the
+    # original "no empty prediction tile" contract.
+    check("initial search shows no placeholder tiles before the first result",
+          len(win.structure_axes) == 0)
     win.close()
 
     win, backend = make_window("A")
@@ -182,7 +187,9 @@ def main():
         appmod.AtomSite(label="O1", element="O", frac=np.array([0.5, 0.4, 0.35])),
     ]
     win._refresh_tick()
-    check("initial search with reference has two tiles", len(win.structure_axes) == 2)
+    check("initial search with reference opens no reference tile (single-viewer execution)",
+          len(win.structure_axes) == 0
+          and not win.reference_column.isVisible())
     win.close()
 
     # =====================================================================
@@ -369,8 +376,8 @@ def main():
     )
     figure_texts = [t.get_text() for t in win.structure_figure.texts]
     check(
-        "each structure panel reports its OWN best cycle (Superflip 1, SharpED 2)",
-        figure_texts.count("Best · Cycle 1") == 1 and figure_texts.count("Best · Cycle 2") == 1,
+        "the single SharpED panel reports its OWN best cycle (2), and no Superflip best-cycle caption is rendered",
+        figure_texts.count("Best · Cycle 2") == 1 and figure_texts.count("Best · Cycle 1") == 0,
     )
     header_texts = win.status_headline.text() + " " + win.status_secondary.text()
     check(
@@ -448,15 +455,20 @@ def main():
         stage_index=1, stage_total=4, detail="running", busy=True,
     ))
     ordinary._refresh_tick()
-    check("Superflip stage gives the Charge-flipping solution panel a stage-aware placeholder",
-          "Superflip running…" in panel_text(ordinary))
+    # 2.0.8: no Charge-flipping-solution panel exists; the Superflip stage
+    # is reflected on the single Model prediction panel, which correctly
+    # reports that it is waiting for the Superflip map.
+    check("Superflip stage keeps the Model prediction panel on its Superflip-waiting placeholder",
+          "Waiting for the Superflip map…" in panel_text(ordinary))
     backend._apply_cycle_progress_state(appmod.CycleProgressState(
         cycle_index=1, cycle_total=1, stage_name="EDMA · Superflip map",
         stage_index=2, stage_total=4, busy=True,
     ))
     ordinary._refresh_tick()
-    check("Charge-flipping solution EDMA stage replaces the preparation placeholder",
-          "EDMA structure extraction running…" in panel_text(ordinary))
+    # The EDMA extraction on the charge-flipping side does not change what
+    # the Model prediction panel is waiting for.
+    check("Charge-flipping-solution EDMA stage still waits for the Superflip map on the prediction panel",
+          "Waiting for the Superflip map…" in panel_text(ordinary))
     backend._apply_cycle_progress_state(appmod.CycleProgressState(
         cycle_index=1, cycle_total=1, stage_name="SharpED",
         stage_index=3, stage_total=4, busy=True,
@@ -493,9 +505,12 @@ def main():
     # Source and cycle are named once, directly above the structure -- the
     # label below carries the chemical formula ONLY (no duplicated source).
     candidates = appmod.result_candidates_from_results(backend.results)
+    # 2.0.8: only the Model prediction panel is rendered, so only the
+    # selected SharpED candidate's composition label exists.
     expected_formulas = [
         f"EDMA asymmetric-unit composition: {candidate.edma_asu_composition}"
         for candidate in candidates
+        if candidate.source == "deblurred"
     ]
     check("the composition labels use each selected EDMA candidate's ASU composition",
           formula_texts == expected_formulas)
@@ -699,9 +714,12 @@ def main():
     one_sided = _dataclasses.replace(make_result(1, 0.7, 0.7), deblur_quality=None)
     backend.results = [one_sided]
     win._refresh_tick()
-    check("one-sided result (Superflip only): structure actions enable on the first valid model",
-          bool(win._structure_interactive_axes)
-          and all(b.isEnabled() for b in (win.fit_button, win.reset_button, win.auto_rotate_button)))
+    # 2.0.8 (Addendum 3.15.13): a one-sided (Superflip-only) result renders
+    # no structure at all -- the viewer waits for the first SharpED model --
+    # so the view actions legitimately stay disabled.
+    check("one-sided result (Superflip only): no structure renders until the first SharpED model",
+          not win._structure_interactive_axes
+          and not any(b.isEnabled() for b in (win.fit_button, win.reset_button, win.auto_rotate_button)))
     backend.results = [make_result(1, 0.7, 0.7)]
     win._refresh_tick()
     check("both sides rendered: structure actions stay enabled",
@@ -1208,7 +1226,9 @@ def main():
     win._rendered_once = False
     win._refresh_tick()
     app.processEvents()
-    for label, axis_index in (("Superflip (O-C-C-O + remote peak)", 0), ("SharpED (6-ring)", 1)):
+    # 2.0.8: the Superflip panel no longer exists; only the SharpED (6-ring)
+    # fragment panel is rendered and framed.
+    for label, axis_index in (("SharpED (6-ring)", 0),):
         axis = win.structure_axes[axis_index]
         coords = win._structure_depth_artists[axis_index].atom_coordinates
         fractions, all_inside = [], True
@@ -1223,19 +1243,23 @@ def main():
             0.70 <= max(fractions) <= 0.85,
         )
         check(f"{label}: no atom is cropped at any rotation", all_inside)
+    single_axis = win.structure_axes[0]
+    _fit_center, _fit_radius = win._axis_fits[single_axis]
     check(
-        "each panel is framed on its OWN fragment (different fit centers per panel)",
-        not np.allclose(win._axis_fits[win.structure_axes[0]][0], win._axis_fits[win.structure_axes[1]][0]),
+        "the single panel is framed on its OWN fragment (fragment-sized fit radius, not the whole cell)",
+        len(win._axis_fits) == 1 and _fit_radius < 10.0,
     )
     win._on_structure_scroll(_Event(inaxes=win.structure_axes[0], button="up"))
     zoomed = [win._structure_axis_limits(a) for a in win.structure_axes]
+    single_fit_radius = win._axis_fits.get(single_axis, (None, 0.0))[1]
+    single_limits = zoomed[0]
+    half_span = abs((single_limits[0][1] - single_limits[0][0]) / 2.0) if single_limits else None
     check(
-        "wheel zoom changes only the active panel",
-        abs((zoomed[0][0][1] - zoomed[0][0][0]) / 2.0 - win._axis_fits[win.structure_axes[0]][1] * 0.9) < 1e-6
-        and all(
-            abs((lim[0][1] - lim[0][0]) / 2.0 - win._axis_fits[a][1]) < 1e-6
-            for a, lim in zip(win.structure_axes[1:], zoomed[1:])
-        ),
+        "wheel zoom changes the active (single) panel",
+        len(zoomed) == 1
+        and single_fit_radius
+        and half_span is not None
+        and abs(half_span - single_fit_radius * 0.9) < 1e-6,
     )
     win._fit_structure_view()
     check(
@@ -1295,20 +1319,28 @@ def main():
             current_cif=cif_path, threshold_sigma=sigma,
         )
 
+    # 2.0.8: the camera-refit contract is driven through the rendered
+    # Structure prediction panel (the observed panel no longer renders).
+    def predicted_panel_for(cycle: int, cif_path):
+        return guided.ReviewPanel(
+            role=guided.ROLE_PREDICTED, cycle=cycle, map_path=map_file(f"refit{cycle}.xplor"),
+            current_cif=cif_path, threshold_sigma=2.0,
+        )
+
     win, backend = make_window("A")
-    win._render_structures(panel_for(1, small_cif("refit_c1_small.cif")), None)
+    win._render_structures(None, predicted_panel_for(1, small_cif("refit_c1_small.cif")))
     check("camera refit: first render fits (zoom reset to 1.0)", win._view_zoom == 1.0)
     win._view_zoom = 0.4
     win._view_pan = np.array([0.1, 0.0, 0.0])
 
     # Same cycle, a different (re-extracted) CIF with a near-identical
     # extent -- an ordinary +/- atoms nudge. Must NOT refit.
-    win._render_structures(panel_for(1, small_cif("refit_c1_nudge.cif", dx=0.01)), None)
+    win._render_structures(None, predicted_panel_for(1, small_cif("refit_c1_nudge.cif", dx=0.01)))
     check("camera refit: same cycle + similar extent (an ordinary threshold nudge) preserves the user's zoom/pan",
           win._view_zoom == 0.4 and win._view_pan[0] == 0.1)
 
     # Same cycle, but the extent changes a lot (a big threshold move).
-    win._render_structures(panel_for(1, big_cif("refit_c1_big.cif")), None)
+    win._render_structures(None, predicted_panel_for(1, big_cif("refit_c1_big.cif")))
     check("camera refit: same cycle + materially different extent DOES refit",
           win._view_zoom == 1.0 and win._view_pan[0] == 0.0)
 
@@ -1316,7 +1348,7 @@ def main():
     win._view_pan = np.array([0.1, 0.0, 0.0])
     # A genuinely new candidate (cycle change), even with a similar extent
     # to the immediately-prior one -- refits regardless.
-    win._render_structures(panel_for(2, small_cif("refit_c2_small.cif")), None)
+    win._render_structures(None, predicted_panel_for(2, small_cif("refit_c2_small.cif")))
     check("camera refit: a new candidate (cycle change) DOES refit even if the extent is similar",
           win._view_zoom == 1.0 and win._view_pan[0] == 0.0)
     win.close()
@@ -1482,12 +1514,15 @@ def main():
     win.show()
     backend.results = [make_result(1, 0.7, 0.7)]
     backend.results[0].superflip_edma_cif.write_text(legend_cif, encoding="utf-8")
-    backend.results[0].deblur_edma_cif.write_text(CIF, encoding="utf-8")
+    # 2.0.8: only the SharpED (prediction) panel renders, so the legend's
+    # element universe is the prediction CIF. H is placed there to keep the
+    # "H hidden like the renderer" contract on the actually-rendered panel.
+    backend.results[0].deblur_edma_cif.write_text(CIF + "H1 H 0.52 0.41 0.36\n", encoding="utf-8")
     win._rendered_once = False
     win._refresh_tick()
     app.processEvents()
     entries = dict(win.legend_entries())
-    check("legend: follows the rendered structures (union over panels, H hidden like the renderer)", set(entries) == {"Ag", "S", "O"})
+    check("legend: follows the rendered structures (single SharpED panel, H hidden like the renderer)", set(entries) == {"Ag", "O"})
     check("legend: no duplicate entries", len(win.legend_entries()) == len(entries))
     check(
         "legend: every colour equals the renderer's own colour for that element",
@@ -1506,7 +1541,7 @@ def main():
     check("legend: visible, compact, one line for few elements", win._legend_strip.isVisibleTo(win) and win.element_legend.height() <= 2.2 * win.element_legend.fontMetrics().height())
     win.full_cell_view_button.setChecked(True)
     app.processEvents()
-    check("legend: still valid in Full cell (union of the rendered elements)", set(dict(win.legend_entries())) == {"Ag", "S", "O"})
+    check("legend: still valid in Full cell (union of the rendered elements)", set(dict(win.legend_entries())) == {"Ag", "O"})
     check("legend: no 'Unassigned peak' entry while no such layer is visible", "Unassigned peak" not in win.element_legend.text())
     win.close()
 

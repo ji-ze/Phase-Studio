@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as temporary:
     factory = lambda org, name: QSettings(str(base / (name + '.ini')), QSettings.IniFormat)
     state = ui.UpdateState(factory('', 'updates'), base / 'updates.lock')
     state.set_enabled(False)
-    version = tuple(map(int, VERSION.split('.')))
+    version = tuple(map(int, VERSION.split('-')[0].split('.')))
     future = version[:2] + (version[2] + 1,)
     release = Release(future, 'https://github.com/ji-ze/Phase-Studio/releases/tag/v' + '.'.join(map(str, future)))
     service = ui.UpdateService(qt, state=state, fetcher=lambda: release, automatic_allowed=False)

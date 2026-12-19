@@ -47,13 +47,16 @@ def run(directory):
                 main.category_tabs.setCurrentIndex(int(advanced));tabs=main.advanced_tabs if advanced else main.basic_tabs
                 tabs.setCurrentIndex(next(i for i in range(tabs.count()) if tabs.tabText(i)==name));snap(('advanced-' if advanced else 'basic-')+name.lower(),main)
             about=AboutDialog(main,jana=profile=='jana');about.show();settle()
-            for index,name in enumerate(('authors','license','third-party','citation')):about.cards[index].click();snap('about-'+name,about)
+            # 2.0.8: the About dialog uses tab sections (QTabBar + stack)
+            # instead of expandable cards; select each tab the same way a
+            # user does.
+            for index,name in enumerate(('authors','license','third-party','citation')):about.tabs.setCurrentIndex(index);settle();snap('about-'+name,about)
             original_size=about.size()
             for width,height in ((480,520),(640,360)):
                 about.resize(width,height)
                 settle();expected_size=about.size()
                 for index,name in enumerate(('authors','license','third-party','citation')):
-                    about.cards[index].click();snap(f'about-{width}x{height}-{name}',about)
+                    about.tabs.setCurrentIndex(index);settle();snap(f'about-{width}x{height}-{name}',about)
                     assert about.size()==expected_size, 'Section changes must preserve geometry'
                     assert about.rect().contains(about.close_button.geometry().bottomRight())
             about.resize(original_size)
@@ -138,7 +141,8 @@ def run(directory):
                 wizard.dialog.resize(size);wizard.scroll_area.verticalScrollBar().setValue(position);settle()
             responsive_wizard('wizard-workflow')
             assert hasattr(wizard, 'hkl_load_result'), 'Wizard must display parsed input, not an unavailable fixture'
-            wizard.superflip_sharped_tile._trigger();settle()
+            # 2.0.8: workflow tiles and the map-feedback page are gone;
+            # the Wizard is a single configuration page, opened directly.
             for _ in range(80):
                 if not wizard.model_cache['inflight']:break
                 wizard.refresh_timer.timeout.emit();app.processEvents();time.sleep(.005)
@@ -147,15 +151,13 @@ def run(directory):
             wizard.model.setCurrentIndex(selected);wizard.model.activated.emit(selected)
             snap('wizard-processing',wizard.dialog)
             responsive_wizard('wizard-processing')
-            wizard._go_to_map_feedback();settle();snap('feedback-disabled',wizard.dialog)
-            responsive_wizard('wizard-feedback')
-            wizard.cycles.setValue(1);snap('feedback-single-cycle',wizard.dialog)
+            # 2.0.8: repartitioning is available whenever more than one round
+            # is configured (single round disables it).
+            wizard.cycles.setValue(1)
             assert not wizard.powder_enabled_checkbox.isEnabled()
             wizard.cycles.setValue(3)
+            assert wizard.powder_enabled_checkbox.isEnabled()
             wizard.powder_enabled_checkbox.setChecked(True);snap('feedback-powder',wizard.dialog)
-            wizard.intensity_enabled_checkbox.setChecked(True);wizard.intensity_damping_spin.setValue(0);snap('feedback-zero-damping',wizard.dialog)
-            wizard.scroll_area.verticalScrollBar().setValue(wizard.scroll_area.verticalScrollBar().maximum());snap('feedback-zero-damping-controls',wizard.dialog)
-            wizard.intensity_damping_spin.setValue(.25);snap('feedback-positive-damping',wizard.dialog)
             wizard.dialog.close()
     rows['metadata']=dict(phase=phase,scale=scale,physical_display=False,real_saved_input=bool(provided),profile=profile,scientific_workflow=False,settings_isolated=True,executable_resolution='mock path; not executed',remote_models='controlled offline catalogue')
     assert source.read_bytes()==original

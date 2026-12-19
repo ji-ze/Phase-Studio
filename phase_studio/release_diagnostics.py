@@ -52,7 +52,9 @@ def run_release_ui_check(output_path):
                 for _ in range(25): app.processEvents()
                 assert wizard.reflections_value.text() == '2 HKL records · 2 unique indices'
                 geometry = wizard.dialog.geometry()
-                wizard.superflip_sharped_tile._trigger()
+                # 2.0.8: the Wizard opens directly on the single processing
+                # page; the automatic model fetch starts at construction and
+                # the 2.0.5 workflow tiles no longer exist.
                 deadline = time.monotonic() + 5
                 while wizard.model_cache['inflight']:
                     app.processEvents()
@@ -62,19 +64,17 @@ def run_release_ui_check(output_path):
                 assert wizard.model.currentText() == models[0]
                 assert not hasattr(wizard, 'observed_threshold')
                 assert wizard._observed_filter_threshold() == 0
-                assert wizard.primary_button.text() == 'Next: Map feedback →'
+                assert wizard.stack.currentWidget() is wizard.page2
+                assert wizard.primary_button.text() == 'Run phasing'
                 wizard._ensure_workflow_requirements = lambda **kwargs: False
                 wizard.primary_button.click()
-                assert wizard.stack.currentWidget() is wizard.page3
-                assert wizard.primary_button.text() == 'Run phasing'
-                wizard.primary_button.click()
-                assert wizard.stack.currentWidget() is wizard.page3
-                wizard.back_button.click()
+                for _ in range(10): app.processEvents()
                 assert wizard.stack.currentWidget() is wizard.page2
                 wizard.cycles.setValue(3)
                 assert wizard.model.currentText() == models[1]
                 wizard.primary_button.click()
-                assert wizard.stack.currentWidget() is wizard.page3
+                for _ in range(10): app.processEvents()
+                assert wizard.stack.currentWidget() is wizard.page2
                 assert wizard.dialog.geometry() == geometry
                 assert wizard.update_menu.menu().actions()
                 wizard.update_menu.menu().actions()[-1].trigger()

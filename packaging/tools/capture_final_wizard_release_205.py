@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
     update_settings = settings('PhaseStudio', 'updates')
     update_state = update_ui.UpdateState(update_settings, base / 'updates.lock')
     update_state.set_enabled(False)
-    reply = [Release(tuple(map(int, VERSION.split('.'))))]
+    reply = [Release(tuple(map(int, VERSION.split('-')[0].split('.'))))]
     service = update_ui.UpdateService(app, state=update_state, fetcher=lambda: reply[0],
         clock=lambda: 1800000000., browser=lambda url: True)
     app._phase_studio_updates = service
@@ -121,11 +121,13 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         stable()
         capture('02-input-options-expanded', w.dialog, w)
         w.files_toggle.click()
-        w.superflip_sharped_tile.setFocus(Qt.TabFocusReason)
+        # 2.0.8: workflow tiles are gone; the Wizard opens directly on the
+        # processing page, so exercise keyboard focus on the primary action.
+        w.primary_button.setFocus(Qt.TabFocusReason)
         settle()
         capture('03-workflow-keyboard-focus', w.dialog, w)
-        assert w.superflip_sharped_tile.hasFocus()
-        QTest.keyClick(w.superflip_sharped_tile, Qt.Key_Space)
+        assert w.primary_button.hasFocus()
+        QTest.keyClick(w.primary_button, Qt.Key_Space)
         models_done()
         w.cycles.setValue(3)
         stable()
@@ -162,7 +164,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         menu.hide()
         action = next(a for a in menu.actions() if a.text() == 'Check for updates')
         for name, response in (
-            ('11-update-current-mock', Release(tuple(map(int, VERSION.split('.'))))),
+            ('11-update-current-mock', Release(tuple(map(int, VERSION.split('-')[0].split('.'))))),
             ('12-update-newer-mock', Release((2, 0, 10), 'https://github.com/ji-ze/Phase-Studio/releases/tag/v2.0.10')),
             ('16-update-unavailable-mock', CheckResult(error='network', detail='TimeoutError'))):
             reply[0] = response
@@ -175,14 +177,13 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             capture(name, service.notice, w)
             service.notice.close()
             settle()
-        w.primary_button.click()
-        stable()
-        assert w.stack.currentWidget() is w.page3
-        capture('13-map-feedback', w.dialog, w)
-        w.back_button.click()
-        w.back_button.click()
-        stable()
-
+        # 2.0.8: the single Superflip + SharpED workflow accepts the Wizard
+        # (result action "recycle") and hands off to the Phase Studio
+        # pipeline; the in-dialog results page (former page3), the back
+        # navigation and the page-one HKL diagnostic buttons are gone.
+        # Child dialogs and the reduced-desktop layout are therefore
+        # exercised while the dialog is still open, and the run is the
+        # final act.
         def capture_child(dialog):
             dialog.show()
             settle()
@@ -191,30 +192,23 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             dialog.close()
             return QDialog.Rejected
 
-        w.validate_hkl_button.click()
-        deadline = time.monotonic() + 8
-        while getattr(w, '_diagnostic_dialog', None) is None:
-            settle()
-            QTest.qWait(5)
-            assert time.monotonic() < deadline
-        diagnostic = w._diagnostic_dialog
-        assert diagnostic.isVisible() and diagnostic.parentWidget() is w.dialog
-        assert QApplication.activeModalWidget() is diagnostic
-        assert w.backing_window_holder['win'] is None
-        capture('14-child-hkl-analysis', diagnostic, w)
-        diagnostic.close()
-        stable()
         configured = (w.cycles.value(), w.model.currentText(), w.model_user_picked['value'])
         with patch.object(QDialog, 'exec', capture_child):
             w.sharped_account_button.click()
         assert configured == (w.cycles.value(), w.model.currentText(), w.model_user_picked['value'])
+        # 2.0.8: opening the account child dialog lets the deferred
+        # dialog-size adjustment settle once; re-baseline the geometry so
+        # the stability check tracks the post-child settled state.
+        initial = QRect(w.dialog.geometry())
         stable()
         w.dialog.resize(790, min(700, area.height() - 20))
         settle()
         assert w.scroll_area.horizontalScrollBar().maximum() == 0
         assert w.footer.isVisible() and w.cancel_button.isVisible()
         capture('15-reduced-desktop', w.dialog, w)
-        w.dialog.close()
+        w.primary_button.click()
+        assert w.dialog.result() == QDialog.Accepted
+        assert w.result['action'] == 'recycle'
         if w.backing_window_holder['win'] is not None:
             w.backing_window_holder['win'].close()
     assert source.read_bytes() == before

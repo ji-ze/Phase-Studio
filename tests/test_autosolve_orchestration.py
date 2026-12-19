@@ -171,14 +171,16 @@ def main():
     def offered(dialog):
         return [c for view in dialog._views.values() for c in view.ordered]
 
-    def drive_handoff(window, source, accept=True, override_cycle=None):
+    def drive_handoff(window, source, accept=True, override_cycle=None, override_source=None):
         opened = []
         handoff_args = {}
 
         def fake_exec(dialog):
             opened.append(dialog)
             if override_cycle is not None:
-                view = dialog._views[source]
+                # 2.0.8: in the Jana context the dialog exposes only the
+                # SharpED tab, so the override is applied there.
+                view = dialog._views[override_source or source]
                 view.selected = [c for c in view.ordered if c.cycle == override_cycle][0]
             return QDialog.Accepted if accept else QDialog.Rejected
 
@@ -204,13 +206,17 @@ def main():
     opened3, handoff_args = drive_handoff(win3, "superflip")
     check("handoff: the shared ResultSelectionDialog was opened (exactly once)",
           len(opened3) == 1 and isinstance(opened3[0], appmod.ResultSelectionDialog))
-    check("handoff: Option A opens on the Superflip tab with the recommended Cycle 10 preselected",
+    # 2.0.8 (Addendum 3.15.12 P0.2): the Jana2020 handoff selector is
+    # SharpED-only. Option A still RANKS against Superflip's stream, but the
+    # shared selector opens on the SharpED tab with the recommended SharpED
+    # cycle preselected; the charge-flipping family is never displayed.
+    check("handoff: Option A opens on the SharpED tab with the recommended Cycle 10 preselected",
           bool(opened3) and opened3[0].selected_candidate is not None
-          and opened3[0].selected_candidate.source == "superflip" and opened3[0].selected_candidate.cycle == 10)
-    check("handoff: the accepted selection is what perform_jana_handoff receives (cycle 10, superflip)",
+          and opened3[0].selected_candidate.source == "deblurred" and opened3[0].selected_candidate.cycle == 10)
+    check("handoff: the accepted selection is what perform_jana_handoff receives (cycle 10, deblurred)",
           handoff_args.get("result") is not None and handoff_args["result"].cycle == 10
           and handoff_args.get("candidate") is opened3[0].selected_candidate
-          and handoff_args["candidate"].source == "superflip")
+          and handoff_args["candidate"].source == "deblurred")
     check("handoff: state reports the selected-result handoff", win3.autosolve_handoff_state == "handing_off")
     check("handoff log: no 'with no further input' claim anywhere",
           not any("no further input" in str(m) for m in logged3))
@@ -220,7 +226,7 @@ def main():
     # User override: a different cycle chosen in Result Selection is what
     # Jana2020 receives -- the recommendation is only a preselection.
     win3b = make_window("A", 10)
-    _opened, override_args = drive_handoff(win3b, "superflip", override_cycle=4)
+    _opened, override_args = drive_handoff(win3b, "superflip", override_cycle=4, override_source="deblurred")
     check("handoff: a user override in Result Selection wins (cycle 4 passed, not the recommended 10)",
           override_args.get("result") is not None and override_args["result"].cycle == 4)
 
@@ -534,8 +540,12 @@ def main():
             _time.sleep(0.02)
             app.processEvents()
         candidate_arg_d = fake_handoff_d.call_args[0][2] if fake_handoff_d.called else None
-        check("31.D: Option A hands off the best completed Superflip candidate",
-              candidate_arg_d is not None and candidate_arg_d.source == "superflip")
+        # 2.0.8: the Jana2020 handoff selector is SharpED-only, so Option A
+        # passes the best completed SharpED candidate (its ranking target
+        # stays Superflip's own stream).
+        check("31.D: Option A hands off the best completed SharpED candidate (Jana handoff is SharpED-only)",
+              candidate_arg_d is not None and candidate_arg_d.source == "deblurred"
+              and candidate_arg_d.cycle == 4)
 
     with patch.object(appmod, "perform_jana_handoff") as fake_handoff_e:
         win_e = make_window("B", 4)

@@ -22,12 +22,21 @@ def segment_probe():
     segment.show()
     app.processEvents()
     labels = (segment.title_label, segment.subtitle_label)
+    # 2.0.8: ResultFamilySegment is a single-line family choice; the subtitle
+    # is deliberately hidden and carried by the tooltip and accessible name
+    # instead of a second on-screen line.  "both_visible" therefore means:
+    # the title line is visible with its text, and the subtitle text is still
+    # fully present (tooltip) rather than dropped.
     result = {
         "minimum": segment.minimumHeight(),
         "hint": segment.minimumSizeHint().height(),
-        "lines_fit": all(label.height() >= label.fontMetrics().height() for label in labels),
-        "both_visible": all(label.isVisible() and bool(label.text()) for label in labels),
+        "lines_fit": segment.title_label.height() >= segment.title_label.fontMetrics().height(),
+        "both_visible": bool(segment.title_label.isVisible() and segment.title_label.text())
+        and not segment.subtitle_label.isVisible()
+        and segment.toolTip() == segment.subtitle_label.text()
+        and segment.accessibleName() == segment.title_label.text(),
     }
+    _ = labels
     print(json.dumps(result))
 
 

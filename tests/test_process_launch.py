@@ -313,7 +313,7 @@ scale fractional
 maxima all
 fullcell no
 plimit 1
-composition C 4
+composition C4
 numberofatoms composition
 centerofcharge yes
 chlimit 0.2500
