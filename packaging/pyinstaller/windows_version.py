@@ -9,7 +9,10 @@ from PyInstaller.utils.win32.versioninfo import (
 
 def version_resource(product, project_dir):
     version = runpy.run_path(str(Path(project_dir) / "phase_studio/version.py"))["VERSION"]
-    parts = tuple(int(part) for part in version.split(".")) + (0,)
+    # (3.16.17-B) VERSION carries a provenance suffix ("2.0.8-development");
+    # the fixed-file numeric fields use the dotted prefix only, while the
+    # display strings below keep the full provenance string.
+    parts = tuple(int(part) for part in version.split("-")[0].split(".")) + (0,)
     return VSVersionInfo(
         ffi=FixedFileInfo(filevers=parts, prodvers=parts, mask=0x3f, flags=0,
                           OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
