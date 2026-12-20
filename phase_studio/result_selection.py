@@ -1030,12 +1030,15 @@ class ResultSelectionDialog(QDialog):
         self._active_source = initial_source if initial_source in self._views else next(iter(self._views))
         self._sharped_expected = sharped_tab_available
         self._automatic_fallback = False
-        if jana_context and self._active_source == "deblurred":
-            sharped_ready = any(candidate_selection(c).ready for c in self._views['deblurred'].ordered)
-            superflip = self._views.get('superflip')
-            if not sharped_ready and superflip and any(candidate_selection(c).ready for c in superflip.ordered):
-                self._active_source = 'superflip'
-                self._automatic_fallback = True
+        # (Addendum 3.16.18 §2) FORBIDDEN SILENT FALLBACK REMOVED: when the
+        # Jana2020 context expects SharpED results, the selector never
+        # silently switches to a charge-flipping solution because no
+        # completed SharpED structure exists. The dialog stays on the SharpED
+        # view; the summary and warning callout state the unavailability, the
+        # primary action stays disabled and accept() refuses to hand anything
+        # off. A superflip-only view (explicit superflip-only recycle run,
+        # no SharED family at all) is an explicit workflow choice, never a
+        # substitution. The standalone application keeps both families.
         if self._superflip_btn is not None:
             (self._superflip_btn if self._active_source == "superflip" else self._sharped_btn).setChecked(True)
         else:
@@ -1334,6 +1337,16 @@ class ResultSelectionDialog(QDialog):
     def accept(self) -> None:
         snapshot = self.selection_snapshot
         rendered = getattr(self, '_resolved_preview', None)
+        if self._jana_context and self._sharped_expected and snapshot.candidate is not None \
+                and getattr(snapshot.candidate, 'source', None) == 'superflip':
+            # (Addendum 3.16.18 §2) hard handoff guard: a charge-flipping
+            # solution must never be passed to Jana2020 in place of an
+            # unavailable SharpED result.
+            self.set_fallback_message(
+                "No completed SharpED structure is available. A charge-flipping solution "
+                "cannot be passed to Jana2020 in this mode; nothing will be handed off.")
+            self._action_button.setEnabled(False)
+            return
         if not snapshot.ready:
             self._sync_action_button()
             return  # Keep the explanation visible; never substitute another row.
@@ -1364,6 +1377,11 @@ class ResultSelectionDialog(QDialog):
         mode = state.get("mode", "molecule")
         (self._cell_button if mode == "cell" else self._molecule_button).setChecked(True)
         source = state.get("source")
+        if source == "superflip" and self._jana_context and self._sharped_expected:
+            # (Addendum 3.16.18 §2) never restore a charge-flipping selection
+            # into the Jana2020 handoff dialog when SharpED results are
+            # expected, even from a previous session's state.
+            source = None
         if source in self._views:
             button = self._superflip_btn if source == "superflip" else self._sharped_btn
             if button is not None:
@@ -1531,6 +1549,17 @@ class ResultSelectionDialog(QDialog):
                        self._molecule_button, self._cell_button, self._auto_rotate_button):
             button.setEnabled(snapshot.geometry)
         usable_structure = candidate.usable_structure if candidate is not None else True
+        if (self._jana_context and self._sharped_expected and not snapshot.ready
+                and self._views.get('deblurred') is not None
+                and not any(candidate_selection(c, jana=True).ready
+                            for c in self._views['deblurred'].ordered)):
+            # (Addendum 3.16.18 §2) explicit, unambiguous explanation instead
+            # of the removed silent substitution: state that nothing can be
+            # handed off to Jana2020 and why. Only shown in the Jana context
+            # that expects SharpED results, when no SharED candidate is ready.
+            self.set_fallback_message(
+                "No completed SharpED structure is available. Nothing will be passed to "
+                "Jana2020; charge-flipping solutions are not handoff candidates in this mode.")
         self._action_button.setText(
             "Pass to Jana2020" if self._jana_context else
             ("Save map and model" if usable_structure else "Save available result")
@@ -1592,12 +1621,6 @@ class ResultSelectionDialog(QDialog):
             row = view.table.currentRow()
             if row >= 0:
                 view.table.item(row, 1).setToolTip(f"Round {candidate.cycle} · {snapshot.reason}")
-            if candidate.source == 'superflip' and snapshot.ready:
-                sharped = self._views.get('deblurred')
-                if self._sharped_expected and not any(candidate_selection(c, jana=self._jana_context).ready for c in (sharped.ordered if sharped else [])):
-                    message = ("No completed SharpED structure is available. A completed charge-flipping solution has been selected instead."
-                        if self._automatic_fallback else "No completed SharpED structure is available. The selected charge-flipping solution can be passed to Jana2020.")
-                    self.set_fallback_message(message)
             recommended = view.recommendation.recommended_candidate
             if snapshot.ready and recommended is not None and candidate != recommended and not candidate_selection(recommended, jana=self._jana_context).ready:
                 explanation = f"Scientific recommendation Round {recommended.cycle} is not handoff-ready. " + (
