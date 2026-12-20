@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         assert state['calls']==1 and w.model.currentText()==seed and not w.model_user_picked['value']
         assert w.context_subtitle_label.text()=='Configure charge flipping and SharpED processing'
         assert w.primary_button.text()=='Run phasing'
-        assert w.connection_status.text()=='Not connected'
+        assert w.connection_status.text()=='Not signed in · model discovery is public'
         assert w.sharped_body.isHidden()
         if factor==1:snap('02-automatic-model',w)
         w.cycles.setValue(1);stable()
@@ -90,8 +90,8 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         if factor==1:snap('03-one-cycle-peak-a',w)
         w.cycles.setValue(3);stable()
         assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected for 3 rounds'
-        assert 'may improve' in w.cycles_recommendation.text() and 'Balanced' not in w.cycles_recommendation.text()
-        assert 'original measured diffraction data and independent crystallographic refinement' in w.warning_text.text()
+        assert w.cycles_recommendation.text() == 'One Superflip → SharpED sequence per round.'
+        assert 'validate the selected' in w.warning_text.text() and 'measured diffraction data' in w.warning_text.text()
         if factor==1:snap('04-three-cycle-seed',w)
         if factor==1.25:snap('09-configuration-dpi-125',w)
         if factor==1.5:snap('10-configuration-dpi-150',w)

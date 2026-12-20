@@ -398,6 +398,16 @@ def _build_candidate_table(
             max((table.fontMetrics().horizontalAdvance(value) + 16 for value in values), default=0),
         )
         header.resizeSection(column, minimum)
+    # (Addendum 3.16.17-B §2.2) a metric that no candidate provides (e.g.
+    # Amplitude CC or C3 without reference data) must not consume a column
+    # in the primary table; the values stay available in the details dialog.
+    for column in range(metric_start, metric_end):
+        key = metric_columns[column - metric_start][2]
+        if all(format_result_metric(candidate.metrics.value(key)) == "n/a" for candidate in ordered):
+            table.setColumnHidden(column, True)
+    # Fill the pane width: the last column stretches instead of leaving a
+    # dead band to the right of the table.
+    header.setStretchLastSection(True)
     for row, candidate in enumerate(ordered):
         # The source is already stated in the table title and dynamic summary;
         # repeating it in every row consumed the table's 35–40% allocation.
@@ -623,18 +633,32 @@ class ResultSelectionDialog(QDialog):
         # its one available table with no switch at all. ---
         self._superflip_btn: Optional[QPushButton] = None
         self._sharped_btn: Optional[QPushButton] = None
-        if superflip_tab_available and sharped_tab_available:
+        if superflip_tab_available and sharped_tab_available and not jana_context:
+            # (Addendum 3.16.17-B §2.1) basic Jana mode shows only the SharpED
+            # candidates and NO charge-flipping source selector; the
+            # automatic fallback (no completed SharpED structure) still
+            # selects the charge-flipping solution and explains itself via
+            # the run status message. Standalone keeps both families behind
+            # a compact one-line selector instead of the former tall
+            # full-width HANDOFF OUTPUT block.
             switch_row = QHBoxLayout()
-            switch_row.setSpacing(0)
-            switch_label = QLabel("HANDOFF OUTPUT")
-            switch_label.setObjectName("sectionLabel")
-            content_layout.addWidget(switch_label)
-            superflip_btn = ResultFamilySegment("CHARGE-FLIPPING SOLUTION", "Superflip phase solution")
-            sharped_btn = ResultFamilySegment("STRUCTURE PREDICTION", "SharpED-processed map")
+            switch_row.setSpacing(6)
+            switch_label = QLabel("Source:")
+            switch_label.setObjectName("resultSourceLabel")
+            switch_row.addWidget(switch_label)
+            superflip_btn = QPushButton("Charge-flipping")
+            superflip_btn.setToolTip(
+                "Superflip phase solution from the selected completed cycle. "
+                "The EDMA structure below is extracted from the corresponding Superflip map.")
+            sharped_btn = QPushButton("SharpED")
+            sharped_btn.setToolTip(
+                "SharpED-processed map and EDMA structure from the selected completed cycle.")
             for btn in (superflip_btn, sharped_btn):
+                btn.setCheckable(True)
+                btn.setCursor(Qt.PointingHandCursor)
                 btn.setStyleSheet(
-                    "QPushButton { background:#ffffff; color:#001170; border:1px solid #3158a6; "
-                    "font-weight:600; text-align:center; }"
+                    "QPushButton { background:#ffffff; color:#001170; border:1px solid #3158a6;"
+                    " border-radius:3px; padding:2px 10px; font-weight:600; }"
                     "QPushButton:checked { background:#001170; color:#ffffff; border-color:#001170; }"
                     "QPushButton:focus { border:2px solid #1fa5ff; }"
                     "QPushButton:hover:!checked { background:#eef4ff; }"
@@ -645,6 +669,7 @@ class ResultSelectionDialog(QDialog):
             switch_group.addButton(sharped_btn)
             switch_row.addWidget(superflip_btn)
             switch_row.addWidget(sharped_btn)
+            switch_row.addStretch(1)
             content_layout.addLayout(switch_row)
             self._output_description = QLabel("")
             self._output_description.setObjectName("resultOutputDescription")
@@ -692,7 +717,9 @@ class ResultSelectionDialog(QDialog):
         warning_policy = self._warning_callout.sizePolicy()
         warning_policy.setRetainSizeWhenHidden(False)
         self._warning_callout.setSizePolicy(warning_policy)
-        self._warning_callout.setFixedHeight(self._warning_callout.fontMetrics().lineSpacing() * 2 + 8)
+        # (Addendum 3.16.17-B §2.6) one compact line; the full validation
+        # guidance moves to the tooltip instead of a two-line fixed block.
+        self._warning_callout.setFixedHeight(self._warning_callout.fontMetrics().lineSpacing() + 8)
         self._warning_callout.setVisible(False)
 
         reason_label = QLabel("")
@@ -701,6 +728,9 @@ class ResultSelectionDialog(QDialog):
         reason_label.setStyleSheet("color: #52658b;")
         reason_label.setVisible(False)
         self._reason_label = reason_label
+        # (Addendum 3.16.17-B §2.2) the recommendation rationale lives right
+        # above the candidate table instead of being a hidden dead label.
+        content_layout.addWidget(reason_label)
 
         self._stack = QStackedWidget()
         self._stack.setMinimumWidth(300)
@@ -776,10 +806,7 @@ class ResultSelectionDialog(QDialog):
         self._comparison_label.setVisible(False);preview_layout.addWidget(self._comparison_label)
         preview_label = QLabel("STRUCTURE PREVIEW")
         preview_label.setObjectName("sectionLabel")
-        toolbar = QHBoxLayout()
-        toolbar.setSpacing(6)
-        toolbar.addWidget(preview_label)
-        toolbar.addStretch(1)
+        preview_layout.addWidget(preview_label)
         self._previous_cycle_button = QToolButton()
         self._previous_cycle_button.setText("◀")
         self._previous_cycle_button.setToolTip("Show the previous completed cycle for this output family.")
@@ -820,17 +847,25 @@ class ResultSelectionDialog(QDialog):
         mode_group.setExclusive(True)
         mode_group.addButton(self._molecule_button)
         mode_group.addButton(self._cell_button)
-        for button in (self._previous_cycle_button, self._next_cycle_button, self._latest_cycle_button):
-            button.setCursor(Qt.PointingHandCursor)
-            toolbar.addWidget(button)
-        toolbar.addSpacing(10)
-        for button in (self._fit_button, self._fullscreen_button):
-            button.setCursor(Qt.PointingHandCursor)
-            toolbar.addWidget(button)
-        preview_layout.addLayout(toolbar)
+        # (Addendum 3.16.17-B §2.3) ONE wrapping toolbar owns every view
+        # control -- cycle navigation, fit/fullscreen, camera, EDMA
+        # threshold and representation. The former stacked trio (button row
+        # + flow row + always-on camera hint paragraph) is consolidated;
+        # the mouse instructions now live in the canvas tooltip.
         from phase_studio.app import FlowLayout
         view_controls=QWidget()
         view_toolbar=FlowLayout(view_controls,spacing=6)
+        cycle_group=QWidget()
+        cycle_layout=QHBoxLayout(cycle_group)
+        cycle_layout.setContentsMargins(0,0,0,0)
+        cycle_layout.setSpacing(2)
+        for button in (self._previous_cycle_button, self._next_cycle_button, self._latest_cycle_button):
+            button.setCursor(Qt.PointingHandCursor)
+            cycle_layout.addWidget(button)
+        view_toolbar.addWidget(cycle_group)
+        for button in (self._fit_button, self._fullscreen_button):
+            button.setCursor(Qt.PointingHandCursor)
+            view_toolbar.addWidget(button)
         threshold_group=QWidget()
         threshold_layout=QHBoxLayout(threshold_group)
         threshold_layout.setContentsMargins(0,0,0,0)
@@ -845,7 +880,6 @@ class ResultSelectionDialog(QDialog):
         representation_layout=QHBoxLayout(representation_group)
         representation_layout.setContentsMargins(0,0,0,0)
         representation_layout.setSpacing(6)
-        representation_layout.addWidget(QLabel("View:"))
         for button in (self._molecule_button, self._cell_button, self._auto_rotate_button):
             button.setCursor(Qt.PointingHandCursor)
             button.setMinimumWidth(button.sizeHint().width())
@@ -865,12 +899,13 @@ class ResultSelectionDialog(QDialog):
         if hint_font.pointSizeF() > 8.0:
             hint_font.setPointSizeF(8.0)
             camera_hint.setFont(hint_font)
-        preview_layout.addWidget(camera_hint)
+        camera_hint.hide()
         self._camera_hint = camera_hint
-        camera_hint.setVisible(True)
-        preview_canvas.setToolTip("")
+        # (3.16.17-B §2.3) mouse instructions belong in the canvas tooltip,
+        # not in a permanent caption under the toolbar.
+        preview_canvas.setToolTip(CAMERA_HELP_TEXT)
         self._metadata_label = PanelMetadataLabel()
-        self._metadata_label.setMaxLines(2)
+        self._metadata_label.setMaxLines(3)
         self._metadata_label.setObjectName("autosolveReviewDetail")
         self._metadata_label.setWordWrap(True)
         metadata_row=QHBoxLayout()
@@ -952,11 +987,15 @@ class ResultSelectionDialog(QDialog):
         self._selected_output_summary = QLabel("")
         self._selected_output_summary.setObjectName("selectedOutputSummary")
         self._selected_output_summary.setWordWrap(True)
-        self._selected_output_summary.setMinimumHeight(55)
+        # (Addendum 3.16.17-B §2.6) compact one-row output summary that sits
+        # directly beside the primary action button; the former wide two-line
+        # block with a fixed 55 px height is gone. Long provenance text
+        # belongs in the tooltip, not in the layout.
         self._selected_output_summary.setStyleSheet(
             "QLabel { background:#eef4ff; border:1px solid #b9cae8; border-radius:4px; "
-            "padding:4px 10px; color:#142b55; }"
+            "padding:3px 8px; color:#142b55; font-size:9pt; }"
         )
+        self._selected_output_summary.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         # One fixed footer owns both the selected-result statement and the
         # actions.  It sits outside the shrinking splitter/content region and
         # therefore always receives its complete sizeHint.
@@ -967,8 +1006,8 @@ class ResultSelectionDialog(QDialog):
         footer_layout.setContentsMargins(14, 4, 14, 5)
         footer_layout.setSpacing(4)
         footer_layout.addWidget(self._warning_callout)
-        footer_layout.addWidget(self._selected_output_summary)
         button_row = QHBoxLayout()
+        button_row.setSpacing(6)
         close_button = QPushButton("Return to Phase Studio")
         # Action labels must never be clipped: keep each button at least as
         # wide as its text so narrow footers cannot squeeze the glyphs.
@@ -977,6 +1016,7 @@ class ResultSelectionDialog(QDialog):
         button_row.addWidget(self._why_cycle_button)
         button_row.addWidget(self._execution_log_button)
         button_row.addStretch(1)
+        button_row.addWidget(self._selected_output_summary, 1)
         button_row.addWidget(action_button)
         footer_layout.addLayout(button_row)
         outer_layout.addWidget(footer, 0)
@@ -1019,6 +1059,16 @@ class ResultSelectionDialog(QDialog):
         from .feedback_selection import selected_input,compact_summary
         reports=self._feedback_history.reports()
         show=self._feedback_configured or bool(reports)
+        # (Addendum 3.16.17-B §2.5) when Map Feedback was not used, its
+        # history is not part of the main layout at all: no dead label, no
+        # disabled details button, no 'Unavailable' placeholder strings.
+        if not show:
+            self._feedback_label.setVisible(False)
+            self._feedback_details_button.setVisible(False)
+            self._feedback_label.setText("")
+            return
+        self._feedback_label.setVisible(True)
+        self._feedback_details_button.setVisible(True)
         for view in self._views.values():
             table=view.table
             column=next((i for i in range(table.columnCount())
@@ -1055,6 +1105,12 @@ class ResultSelectionDialog(QDialog):
             if disabled:
                 concise=disabled
                 text=disabled+'\n'+text
+        # (Addendum 3.16.17-B §2.5) dead placeholder strings never reach the
+        # layout; only lines carrying real provenance are displayed.
+        concise = "\n".join(
+            line for line in str(concise).splitlines()
+            if line.strip() and line.strip() not in {
+                "Unavailable", "Detailed changes unavailable", "Cumulative unavailable"})
         self._feedback_label.setText(concise)
         self._feedback_label.setToolTip(text)
         self._feedback_label.setAccessibleName(text)
@@ -1101,10 +1157,9 @@ class ResultSelectionDialog(QDialog):
         if hasattr(self, "_camera_hint"):
             self._camera_hint.setVisible(self.height() >= 800)
         if hasattr(self, "_reason_label"):
-            # The recommendation is already identified in the summary/table.
-            # On short work areas, yield this duplicate prose row to the
-            # scientific canvas while the fixed handoff footer stays visible.
-            self._reason_label.setVisible(False)
+            # (3.16.17-B §2.2) the rationale stays beside the table on normal
+            # work areas; only genuinely short windows yield it to the canvas.
+            self._reason_label.setVisible(self.height() >= 700 and bool(self._reason_label.text().strip()))
         if hasattr(self, "_splitter") and not getattr(self, "_splitter_user_resized", False):
             QTimer.singleShot(0, self._set_initial_splitter_sizes)
         if hasattr(self, '_preview_section'):
@@ -1420,7 +1475,9 @@ class ResultSelectionDialog(QDialog):
             "SharpED-processed map and EDMA structure from the selected completed cycle."
         )
         self._output_description.setText(family_explanation)
-        self._reason_label.setText(view.recommendation.reason)
+        self._reason_label.setText("★ " + view.recommendation.reason
+                                   + "  ·  ★ recommended round — highlighted row is your selection")
+        self._reason_label.setVisible(True)
         explanation = (view.recommendation.reason + " Compare within this family in order: "
             + " → ".join(metric.label for metric in self._definition.primary_metrics)
             + ". Each later metric breaks ties only (tolerance 1e-12). Missing tie-breakers are skipped. "
@@ -1486,30 +1543,50 @@ class ResultSelectionDialog(QDialog):
         self._remove_atoms_button.setEnabled(threshold_available and not pending)
         if candidate is not None and (snapshot.ready or snapshot.pending):
             family = "Charge-flipping solution" if candidate.source == "superflip" else "Structure prediction"
-            provenance = (
-                f" · {html.escape(candidate.reflection_input_provenance)}"
-                if candidate.reflection_input_provenance else ""
-            )
             threshold = (
                 f" · EDMA {candidate.edma_sigma:.2f} σ"
                 if candidate.edma_enabled and candidate.edma_sigma is not None else ""
             )
-            transfer = (
-                "<br>Scientific map + corresponding Jana model will be passed to Jana2020."
-                if self._jana_context and candidate.edma_enabled else
-                "<br>EDMA disabled — Jana2020 will determine the structure from the map."
-                if self._jana_context else ""
+            detected = candidate.detected_atom_count if candidate.detected_atom_count is not None else "n/a"
+            model_count = candidate.jana_model_site_count if candidate.jana_model_site_count is not None else "n/a"
+            # (Addendum 3.16.17-B §2.6) ONE compact line beside the primary
+            # action: method, round, EDMA threshold, the preview-vs-export
+            # site distinction, and whether original or modified reflections
+            # feed the transfer. Long explanations stay in the tooltip.
+            provenance_short = (
+                html.escape(candidate.reflection_input_provenance)
+                if candidate.reflection_input_provenance else "original reflections"
             )
             self._selected_output_summary.setText(
-                f"<b>Selected for {'Jana2020' if self._jana_context else 'export'}:</b> "
-                f"{family} · Round {candidate.cycle}{threshold}"
-                f"{provenance} · Preview: {candidate.detected_atom_count if candidate.detected_atom_count is not None else 'unavailable'} CIF sites"
-                f" · Jana model: {candidate.jana_model_site_count if candidate.jana_model_site_count is not None else 'unavailable'} atomic sites (native EDMA selection){transfer}"
+                f"<b>{'Jana2020 handoff' if self._jana_context else 'Export'}</b> · {family}"
+                f" · Round {candidate.cycle}{threshold} · {detected} CIF preview sites"
+                f" → native Jana model {model_count} sites · {provenance_short}"
             )
+            transfer = (
+                "Scientific map + corresponding Jana model will be passed to Jana2020."
+                if self._jana_context and candidate.edma_enabled else
+                "EDMA disabled — Jana2020 will determine the structure from the map."
+                if self._jana_context else ""
+            )
+            provenance = (
+                f" · {html.escape(candidate.reflection_input_provenance)}"
+                if candidate.reflection_input_provenance else ""
+            )
+            detail = (
+                f"Selected for {'Jana2020' if self._jana_context else 'export'}: "
+                f"{family} · Round {candidate.cycle}{threshold}{provenance}"
+                f" · Preview: {detected} CIF sites"
+                f" · Jana model: {model_count} atomic sites (native EDMA selection)"
+                + (f"\n{transfer}" if transfer else "")
+                + "\nThe star marks the scientific recommendation; the highlighted row is your selection."
+                " Reference-backed ranking is not independent validation; refine against the measured data."
+            )
+            self._selected_output_summary.setToolTip(detail)
         else:
             self._selected_output_summary.setText(
                 "<b>No result is ready to pass to Jana2020.</b> " + html.escape(snapshot.reason)
                 if self._jana_context else "No result is ready for export. " + html.escape(snapshot.reason))
+            self._selected_output_summary.setToolTip(html.escape(snapshot.reason))
         if candidate is not None:
             view = self._views[self._active_source]
             row = view.table.currentRow()
@@ -1839,9 +1916,19 @@ class ResultSelectionDialog(QDialog):
         )
         self._candidate_info.setEnabled(True)
         subscripts = (composition or 'Unavailable').translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
+        jana_count = candidate.jana_model_site_count if candidate.jana_model_site_count is not None else None
+        # (Addendum 3.16.17-B §2.4) the preview-vs-export distinction gets
+        # its own line: detected maxima visualized in the preview are a
+        # different quantity from the sites of the native EDMA Jana model
+        # that the handoff exports. It must not be buried in a tooltip.
+        model_line = (
+            f"<br><i>Preview: {detected_count} detected maxima (visualization) · "
+            f"Handoff: native EDMA Jana model with {jana_count} sites</i>"
+            if jana_count is not None else ""
+        )
         self._metadata_label.setText(
             f"<b>{html.escape(composition_label)}:</b> {html.escape(subscripts)}"
-            f" · Jana model: {candidate.jana_model_site_count if candidate.jana_model_site_count is not None else 'unavailable'} atomic sites<br>"
+            f" · Jana model: {jana_count if jana_count is not None else 'unavailable'} atomic sites{model_line}<br>"
             f"{html.escape(source)} · Round {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
         )
         self._metadata_label.setToolTip(

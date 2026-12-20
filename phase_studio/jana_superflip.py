@@ -1428,7 +1428,7 @@ class _JanaWorkflowWizard:
             # (Addendum 3.16.17-B) floor 450: a short monocrystal page must
             # never be padded with a blank band above the footer just to
             # reach the old 520 px minimum (user spec: height 450-550).
-            target = min(target, max(450, self._content_height_for_width(width) + chrome + 8))
+            target = min(target, max(450, self._content_height_for_width(width) + chrome + 16))
         available = self._available_screen_height()
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
@@ -1453,8 +1453,17 @@ class _JanaWorkflowWizard:
         signature = (
             bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
             bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+            # (3.16.17-B) powder warnings land AFTER the visibility fit: their
+            # text length is part of the signature so the page re-fits to
+            # include them instead of clipping the last row (Astra round 2).
+            # Model-status and other free text stays OUT: the window geometry
+            # must be stable while only text changes
+            # (capture_wizard_geometry_204 'long-model-status').
+            len(self.powder_wavelength_status.text() or "") if hasattr(self, "powder_wavelength_status") else 0,
+            len(self.run_validation_label.text() or "") if hasattr(self, "run_validation_label") else 0,
         )
-        if getattr(self, "_last_height_fit_signature", None) == signature:
+        previous = getattr(self, "_last_height_fit_signature", None)
+        if previous == signature:
             return
         self._last_height_fit_signature = signature
         from phase_studio.ui_style import PHASE_STUDIO_SPACING as spacing
@@ -1462,13 +1471,19 @@ class _JanaWorkflowWizard:
         self._size_stack_to_current_page(width)
         chrome = sum(widget.sizeHint().height() for widget in
                      (self.brand_header, self.context_banner, self.footer))
-        # (Addendum 3.16.17-B) floor 450 (user spec: 450-550) and only +8 px
-        # slack: the former 520 floor plus +24 slack padded every page with
-        # a blank band above the footer even when the content fit.
-        target = max(450, self._content_height_for_width(width) + chrome + 8)
+        # (Addendum 3.16.17-B) floor 450 (user spec: 450-550). +16 px slack:
+        # sizeHint underestimates laid-out wrapped labels by ~6 px, so +8
+        # clipped the last powder row mid-line (Astra round 2).
+        target = max(450, self._content_height_for_width(width) + chrome + 16)
         available = self._available_screen_height()
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+        if previous is not None and int(target) < int(self.dialog.height()):
+            # (3.16.17-B) grow-only after the first fit: the window may expand
+            # for the powder section and its late warnings, but must never
+            # shrink below the height the user already has
+            # (capture_wizard_geometry_204 'feedback-enabled' stability).
+            return
         if abs(int(target) - int(self.dialog.height())) >= 4:
             self.dialog.resize(width, int(target))
         from phase_studio.ui_branding import clamp_window_to_available_screen
@@ -1648,7 +1663,9 @@ class _JanaWorkflowWizard:
                     return
                 # Every page may both grow and shrink (catalogue status,
                 # warnings and disclosures). Re-pin only the scroll body at
-                # the user's current width, never the top-level window.
+                # the user's current width, never the top-level window: the
+                # dialog's geometry must stay stable while only text changes
+                # (capture_wizard_geometry_204 'long-model-status').
                 wizard._size_stack_to_current_page(wizard.dialog.width())
 
         watcher = _PageGrowthWatcher(page)
@@ -1710,15 +1727,13 @@ class _JanaWorkflowWizard:
                 if self.dialog.height() in (690, 760):
                     self.dialog.resize(self.dialog.width(), self._preferred_dialog_height())
             self.settings.setValue("wizard/contentGeometryV2", True)
-            # (Addendum 3.16.17 §6) the dialog height always fits the content.
-            # A persisted window taller than what the current page needs is
-            # stale -- earlier builds simply had more content. Such heights
-            # are shrunk to the content need once per page-fit; the user's
-            # width and position are preserved. Growing beyond the content
-            # (user-enlarged) is left alone.
-            _preferred_height = self._preferred_dialog_height()
-            if self.dialog.height() > _preferred_height + 24:
-                self.dialog.resize(self.dialog.width(), _preferred_height)
+            # (Addendum 3.16.17-B) the generic "shrink stale tall heights"
+            # rule was removed: it also crushed a deliberate user-enlarged
+            # window (capture_wizard_geometry_204 'user-resized' 920x700 was
+            # silently failing behind a pipe-masked exit code since 3.16.17
+            # §6). The legacy 690/760 defaults are already handled above under
+            # the contentGeometryV2 gate; every other persisted height is the
+            # user's explicit choice and must be restored verbatim.
             if not restored and self.jana_parent_rect is not None:
                 self.dialog.move(self.dialog.pos()+self.jana_parent_rect.center()-self.dialog.frameGeometry().center())
             from phase_studio.ui_branding import clamp_window_to_available_screen
@@ -1732,6 +1747,8 @@ class _JanaWorkflowWizard:
             self._last_height_fit_signature = (
                 bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
                 bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+                len(self.powder_wavelength_status.text() or "") if hasattr(self, "powder_wavelength_status") else 0,
+                len(self.run_validation_label.text() or "") if hasattr(self, "run_validation_label") else 0,
             )
         # Once this geometry is laid out, re-check the current page at the
         # width it really got (a vertical scrollbar on a short screen makes it
@@ -1970,6 +1987,11 @@ class _JanaWorkflowWizard:
             reason = ""  # already shown at the Wavelength field
         self.powder_availability_note.setText(reason or "")
         self.powder_availability_note.setVisible(bool(reason))
+        # (3.16.17-B) warnings can land after the visibility-driven height
+        # fit; re-fit now that their text is final. The signature includes
+        # the warning lengths, so this is a no-op when nothing changed and
+        # the window geometry stays stable for pure text changes elsewhere.
+        self._fit_dialog_height_to_content()
 
     def _powder_unavailable_reason(self) -> Optional[str]:
         """Why powder repartitioning cannot currently run, for verified powder input.
@@ -3195,12 +3217,13 @@ class _JanaWorkflowWizard:
         self.connection_row = QWidget()
         connection_layout = QHBoxLayout(self.connection_row)
         connection_layout.setContentsMargins(0,0,0,0)
+        connection_layout.setSpacing(6)
         connection_layout.addWidget(QLabel("SharpED account"))
         self.connection_status = QLabel('SharpED account access')
         self.connection_status.setWordWrap(True)
         self.connection_status.setStyleSheet('color:#52658b;')
         self.connection_status.setToolTip('Model discovery is public and does not verify account access. Authentication is checked by the existing sign-in and workflow preflight.')
-        connection_layout.addWidget(self.connection_status,1)
+        connection_layout.addWidget(self.connection_status)
         self.page2_layout.addWidget(self.connection_row)
 
         self.sharped_group = QWidget()
@@ -3254,6 +3277,9 @@ class _JanaWorkflowWizard:
         self.sharped_account_button.clicked.connect(self._manage_sharped_access)
         self.sharped_account_button.setVisible(False)
         connection_layout.addWidget(self.sharped_account_button)
+        # (Astra round 2) the action link must sit right beside the status
+        # text, not isolated at the far right edge of a full-width row.
+        connection_layout.addStretch(1)
         def update_account_presentation(_text=None):
             # A stored key alone does not establish an authenticated session.
             from phase_studio.sharped_access import account_state
@@ -3267,11 +3293,14 @@ class _JanaWorkflowWizard:
             if status == 'Connected':
                 shown = connection
             elif status == 'Not connected':
-                shown = 'Not signed in — model discovery is public; account access is verified by the workflow preflight'
+                shown = 'Not signed in · model discovery is public'
             else:
                 shown = status
             self.connection_status.setText(shown)
-            self.connection_status.setToolTip(f'Credentials: {credentials}\nServer connection: {connection}\nA live model catalogue does not verify inference authentication.')
+            self.connection_status.setToolTip(
+                'Signing in is optional for model discovery; account access is verified by '
+                f'the workflow preflight.\nCredentials: {credentials}\nServer connection: {connection}'
+                '\nA live model catalogue does not verify inference authentication.')
             self.sharped_account_button.setVisible(status != 'Connected')
         self._update_account_presentation = update_account_presentation
         self.api_token.textChanged.connect(update_account_presentation)
@@ -3626,6 +3655,7 @@ class _JanaWorkflowWizard:
         powder_header_layout.setSpacing(8)
         powder_heading = QLabel("POWDER INTENSITY REPARTITIONING")
         powder_heading.setStyleSheet("color:#173c6d; font-weight:700; letter-spacing:0.4px;")
+        self.powder_heading = powder_heading
         powder_header_layout.addWidget(powder_heading)
         powder_header_layout.addStretch(1)
         self.powder_enabled_checkbox = QCheckBox("Enabled")

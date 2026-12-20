@@ -2719,6 +2719,14 @@ class AutosolveWindow(QMainWindow):
                 cycle_stage_text = ""
             if run_status in {"ERROR", "CANCELLED", "STOPPED", "COMPLETE"}:
                 stage_label = {"ERROR": "Failed", "COMPLETE": "Completed"}.get(run_status, run_status.title())
+                # (Addendum 3.16.17-B, Astra round 3) a terminal run must not
+                # keep busy-state wording in the headline suffix: the detail
+                # row was already rewritten terminally ("Round 2 of 5 ·
+                # Superflip error"), so quote it instead of the last live
+                # progress text ("... · Running").
+                terminal_detail = backend.current_cycle_detail.text().strip()
+                if terminal_detail:
+                    cycle_stage_text = terminal_detail
             self.setWindowTitle(f"SharpED Autosolve — {stage_label}")
             self.status_headline.setText(f"SharpED Autosolve — {stage_label}" + (f" · {cycle_stage_text}" if cycle_stage_text else ""))
             if not running and not waiting:

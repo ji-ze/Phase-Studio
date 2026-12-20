@@ -94,10 +94,15 @@ def capture(main, directory, snap, rows, *, jana=False):
         snap(f'results-dense-{width}x{height}-scrolled',selector)
     selector._cell_button.click();snap('results-dense-full-cell',selector)
     selector._molecule_button.click();selector._request_preview_fit();snap('results-dense-fit',selector)
-    selector._superflip_btn.click();snap('results-dense-charge-flipping',selector)
-    assert selector.selected_candidate.source=='superflip'
-    selector._sharped_btn.click();snap('results-dense-sharped',selector)
-    assert selector.selected_candidate.source=='deblurred'
+    # (3.16.17-B §2.1) Jana mode has no source selector by design: only
+    # the standalone profile can switch families here.
+    superflip_btn = selector._superflip_btn
+    sharped_btn = selector._sharped_btn
+    if superflip_btn is not None and sharped_btn is not None:
+        superflip_btn.click();snap('results-dense-charge-flipping',selector)
+        assert selector.selected_candidate.source=='superflip'
+        sharped_btn.click();snap('results-dense-sharped',selector)
+        assert selector.selected_candidate.source=='deblurred'
     selector.close()
     rows['count_distinction']=dict(controlled_fixture=True,cif_sites=70,native_edma_selected_sites=1,
                                   model_not_rewritten=True,scientific_execution=False)

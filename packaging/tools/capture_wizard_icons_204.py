@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
         w=js._JanaWorkflowWizard([],inflip);w.run();w.dialog.show();settle()
         selected=w.workflow_state['key']
         capture(w,'01-default-compact')
-        assert 960<=w.dialog.width()<=1040
+        assert js._JanaWorkflowWizard.WIZARD_MIN_WIDTH<=w.dialog.width()<=js._JanaWorkflowWizard.WIZARD_MAX_WIDTH
         assert w.dialog.height()<=780
         assert w.scroll_area.verticalScrollBar().maximum()==0
         for label in w.page1.findChildren(QLabel):

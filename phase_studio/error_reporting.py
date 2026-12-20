@@ -562,6 +562,9 @@ def show_phase_studio_error(
             if path.is_file():
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
         native_log_button.clicked.connect(_open_native_log)
+        # (Astra round 2) never squeeze the label: the dialog's narrow
+        # moment truncated it to "pen native lo" when expanding details.
+        native_log_button.setMinimumWidth(native_log_button.sizeHint().width())
         button_row.addWidget(native_log_button)
     button_row.addStretch(1)
 

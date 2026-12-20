@@ -98,7 +98,9 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w.stack.currentWidget() is w.page2
         w.cycles.setValue(1);settle()
         assert w.primary_button.text() == 'Run phasing'
-        assert 'SharpED results' in w.processing_progress.text()
+        # (3.16.17-B) the old processing_progress strip was removed in the
+        # wizard compaction; the context subtitle carries the same fact.
+        assert 'SharpED' in w.context_subtitle_label.text()
         assert w.model.currentText() == js.SHARPED_ONE_CYCLE_MODEL
         capture('02-one-cycle-peak', w.dialog)
         for count in (2, 3):
@@ -125,7 +127,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         capture('05-offline-catalogue-fixture', w.dialog)
         response['provenance'] = 'live';w.refresh_models_button.click();pump(w)
         assert 'Live server catalogue' in w.model_status.text()
-        assert w.connection_status.text() == 'Not connected'
+        assert w.connection_status.text() == 'Not signed in · model discovery is public'
         capture('13-live-catalogue-fixture', w.dialog)
         response['fail'] = True;w.refresh_models_button.click();pump(w)
         # (Addendum 3.16.14) failed refresh with previously loaded entries is

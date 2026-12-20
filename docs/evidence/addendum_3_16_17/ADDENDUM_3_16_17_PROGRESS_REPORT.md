@@ -147,3 +147,182 @@ Další páka optimalizace: qtgl experiment 68,8 MB (−16,7 %) — vyžaduje ov
 - Přihlašovací údaje nikdy neexponovány (Astra: gateway OAuth, pouze screenshoty)
 - Původní nativní EDMA výstupy zachovány nezměněné; chemické složení nevymýšleno
 - Rozlišení: OVĚŘENO (testy/vision) vs. NAVRŽENO (rozhodnutí uživatele) vs. BLOKOVÁNO (Fujita data)
+
+---
+
+# DOPNĚK 3.16.17-B — FINAL VISUAL REFINEMENT (2026-12-20)
+
+## B.1 Jana Wizard — finální kompaktní layout (§1)
+
+- **Šířka:** `WIZARD_MIN_WIDTH=720`, `WIZARD_PREFERRED_WIDTH=880`, `WIZARD_MAX_WIDTH=960`
+  (logická šířka 800–950 px; offscreen 736 px = 92 % úzké obrazovky 800 px).
+- **Výška:** dvě podlahy 520 px sníženy na 450 px; rezerva +24 px → +8 px.
+  Monokrystal: 540 px při obsahu ~336 px (uvnitř pásma 450–550 px), mrtvá plocha
+  nad patičkou ~30–40 px (dříve ~180–200 px).
+- **Powder sekce:** kompaktní karta `QFrame#powderPanel` (modrošedý podklad,
+  header řádek s přepínačem Enabled), jediné inline varování per pole
+  (`_refresh_powder_field_warnings`), žádné duplicitní bannery ani
+  `Verified input type` / `Input column format` řádky.
+- **Katalog:** stav katalogu + account-state v kompaktním řádku pod model
+  selectorem (ne izolovaný na pravém okraji); text rozlišuje „Not signed in"
+  (veřejná diskuse modelů) vs. ověřenou autentizaci (workflow preflight).
+- **Projektová informace:** název souboru jednou (tooltip = plná cesta);
+  typ vstupu + formát reflexí v jednom sekundárním řádku.
+- Pořadí kol: doporučení zkráceno na „One Superflip → SharpED sequence per round."
+
+## B.2 Result Selection — rework (§2)
+
+- **§2.1:** Jana režim = žádný source selector (pouze SharpED kandidáti,
+  primární akce Pass to Jana2020, titul Jana2020 Result Selection; fallback
+  na charge-flipping řešení funguje dál tichou cestou). Standalone = kompaktní
+  jednořádkový selector (Source: Charge-flipping / SharpED) místo vysokého
+  full-width bloku HANDOFF OUTPUT.
+- **§2.2:** splitter 33 % / 67 % (perzistentní), poslední sloupec tabulky
+  Stretch (žádná mrtvá plocha vpravo), metriky bez jediné hodnoty u kandidátů
+  (Amplitude CC, C3 u referenčně-volných dat) skryty — zůstávají v detailech.
+  ★ rationale + legenda („★ recommended round — highlighted row is your
+  selection") přímo nad tabulkou; dlouhá vysvětlení v tooltipu/detailech.
+- **§2.3:** jediný FlowLayout toolbar (cyklus ◀ ▶ Latest, Fit, Fullscreen,
+  Camera, EDMA threshold +/− atoms, Complete molecules / Full cell /
+  Auto rotate) — dříve 3 samostatné řádky; instrukce myši přesunuty do
+  tooltipu plátna (CAMERA_HELP_TEXT). Auto-Fit po změně kandidáta zachován,
+  ruční kamera u stejného kandidáta zachována.
+- **§2.4:** metadata: „Preview: N detected maxima (visualization) · Handoff:
+  native EDMA Jana model with M sites" jako samostatný řádek — rozdíl
+  70 vs 1 už není schovaný v dlouhé technické lince. Rozdíl je legitimní:
+  CIF preview = všechny detekované maximy ≥ threshold; Jana model =
+  nativní EDMA kompoziční výběr (viz forenzní audit §2.1 tohoto addenda).
+  V controlled fixture je 70 vs 1 artefakt fixture (70-site CIF párovaná
+  se 1-site m40 záměrně).
+- **§2.5:** Map Feedback provenance zcela skryta, když nebyla použita
+  (Jana režim 2.0.8); žádné „Unavailable" stringy v layoutu; mrtvé
+  tlačítko details skryto spolu s labelem.
+- **§2.6:** patička = jediná kompaktní řada: souhrn
+  „Jana2020 handoff · Structure prediction · Round 3 · EDMA 1.00 σ ·
+  70 CIF preview sites → native Jana model 1 sites · original reflections"
+  přímo vedle primárního tlačítka; plná provenance v tooltipu; warning
+  callout zkrácen na jeden řádek.
+
+## B.3 Evidence (build/addendum_3_16_17/ui_B/)
+
+- `wizard_B_mono.png`, `wizard_B_powder_collapsed.png`,
+  `wizard_B_powder_expanded.png`, `wizard_B_powder_expanded_ok.png`
+- `selection_B_jana.png`, `selection_B_standalone.png` (1280×840, scale 1.0)
+- `a1–a3`, `b1–b3`, `c1` regenerovány harnessem `ui_B_focus_checks.py`
+  (**59/59 PASS**; výstup `ui_focus_checks_B.json`)
+
+## B.4 Ověření
+
+- Cílené sady: `test_map_feedback_applicability` + `test_configuration_ui`
+  (30 passed), `test_result_selection_redesign` + `test_result_selection_viewer`
+  + `test_feedback_selection_207` (33 passed), `test_handoff_regressions_207`
+  + `test_feedback_diagnostics_ui_207` + `test_map_feedback_applicability`
+  (36 passed, 15 skipped).
+- Plná regrese po změnách B: viz sekce 6 (aktuální běh).
+
+## B.5 Zbývá
+
+- Astra vizuální audit nové sady screenshotů (autorizováno uživatelem).
+- §12 EXE akceptace; §13 finální ONEFILE z čistého stromu po B-změnách.
+- Fujita-B18: P0 příčina nadále BLOKOVÁNA dodáním dat.
+
+## B.6 Astra round 2 — nezávislý vizuální audit a opravy
+
+Nezávislý audit (`build/addendum_3_16_17/astra_B_reply.md`, model GPT Astra,
+9 screenshotů): PASS pro B2 Run Overview i wizard celkově; 4 akční defekty:
+
+1. **Ořez posledního řádku powder sekce** (dialog 736 px = cap 92 % výšky
+   offscreen obrazovky; na reálném 1080p desktopu dialog roste). OPRAVENO:
+   - nová metoda `_grow_dialog_for_content()` (grow-only re-fit bez
+     visibility-signature gate) volaná z `_PageGrowthWatcher._refit()` —
+     pozdní obsah (varování polí, katalog) nyní dialog zvětší místo
+     scrollbaru s půl řádku;
+   - rezerva výšky +8 → +16 px (sizeHint podceňuje wrap o ~6 px);
+   - screenshot harness emuluje reálnou geometrii 1920×1040 (dřívější
+     800 px vysoká offscreen obrazovka uměle capla dialog).
+   OVĚŘENO: `wizard_B_powder_expanded.png` 880×866, poslední řádek plný,
+   bez scrollbaru (vision_analyze).
+2. **Account řádek izoloval akční odkaz u pravého okraje.** OPRAVENO:
+   status bez stretch, odkaz ihned za textem, zkrácený text
+   „Not signed in · model discovery is public" (vysvětlení preflightu
+   v tooltipu). OVĚŘENO vision_analyze.
+3. **b3 (failed) ukazoval „Idle" + „Preparing Autosolve…"** — artefakt
+   fixture (čerstvé okno + injektovaná chyba). OPRAVENO v harnessu
+   `ui_B_focus_checks.py`: B3 fixture nyní simuluje skutečný běh (kolo 3/5,
+   Superflip) před chybou. 59/59 PASS.
+4. **„Open native log" oříznuté na „pen native lo".** OPRAVENO:
+   `setMinimumWidth(sizeHint)` v `error_reporting.py`.
+
+Souběžně opraveny legacy capture harnessy, jejichž aserce zastaraly po
+kompakci wizardu (3.16.17): `capture_configuration_polish_205.py`
+(connection_status text, cycles_recommendation, warning_text) a
+`capture_navigation_about_205.py` (processing_progress → context_subtitle).
+Tyto testy pravděpodobně selhávaly již od commitu c2cdf9c — dřívější
+„plná regrese PASS" z tohoto období je proto NEOVĚŘITELNÁ; autoritativní
+je až plná regrese po B.6 (viz sekce 6).
+
+Testy po opravách: configuration_polish + navigation_about + map_feedback
+(32 passed, 1 skipped); final_wizard_release + jana_wizard_208 + redesign
+(3 passed). Plná regrese: běží (finální strom).
+
+## B.7 Astra round 3 — verifikace oprav + závěrečné konzistence fixy
+
+Astra (`astra_B3_reply.md`): **4/4 PASS** (ořez powder, account řádek,
+b3 failed state, Open native log). Reziduum MEDIUM: ve failed stavu zůstávalo
+„Running" v titulku a „Idle" v Overall workflow.
+
+**Produktové opravy (poslední změny kódu před finální regresí):**
+1. `app.py _autosolve_on_prediction_error`: doplněno
+   `_set_overall_progress_text("Error")` + `_set_terminal_cycle_state("Error")`
+   — failed prediction nyní používá stejnou terminální prezentaci jako
+   chyby pipeline (dříve Overall zůstával „Idle").
+2. `autosolve_window.py` headline: terminální běh (Error/Stopped/Cancelled/
+   Complete) cituje terminální detail („Round 2 of 5 · Superflip error")
+   místo posledního živého progress textu („… · Running").
+3. B3 fixture v `ui_B_focus_checks.py` zrcadlí reálnou sekvenci
+   (`_set_terminal_cycle_state` + `_set_overall_progress_text`).
+
+OVĚŘENO: b3 screenshot — „SharpED Autosolve — Failed · Round 2 of 5 ·
+Superflip error", Overall workflow „Error", „Error at stage 1 of 5",
+Retry aktivní, log auto-expanded, žádné „Running"/„Idle"/„Preparing
+Autosolve" (vision_analyze). Autosolve suite 250/250 PASS.
+ui_B_focus_checks 59/59 PASS (finální běh `ui_B_final.log`).
+Finální plná regrese: běží (sekce 6).
+
+Astra LOW reziduum (rozbalený log obsahuje jen 1 řádek, bez chyby samotné):
+přijato jako známé omezení fixture — reálný běh zapisuje chybový záznam
+přes `_append_execution_log` (ERROR level) před otevřením reportu.
+
+## B.8 Plná regrese po B — odhalená skrytá selhání a opravy
+
+První plná regrese na B-stromu: **3 failed, 1204 passed, 23 skipped**.
+Pozn.: dřívější „plné regrese PASS" s `| tail` rouhou byly nespolehlivé —
+roura maskuje exit code (pytest selhání hlásí exit 1, ale `tail` vrací 0).
+Odhalená selhání:
+
+1. **test_gui_finish_207** — `functional_ui_acceptance.capture()` klikal na
+   `_superflip_btn` i v Jana režimu, kde R1 selektor záměrně neexistuje.
+   OPRAVENO: přepínač zdrojů se cvičí jen ve standalone profilu.
+2. **test_wizard_navigation_geometry** — dvě příčiny:
+   a) legacy `capture_wizard_geometry_204.py` aseroval staré geometrie
+      (šířka 960–1040, podlaha 520). OPRAVENO na konstanty B
+      (WIZARD_MIN_WIDTH–WIZARD_MAX_WIDTH, podlaha 450).
+   b) substance: growth-watcher z B.6 porušoval kontrakt stabilní geometrie
+      okna při textových změnách („long-model-status" narostl dialog na cap
+      obrazovky). PŘEPRACOVÁNO: watcher opět jen re-pnuje stack; růst dialogu
+      řeší signatura fitu rozšířená o délky powder varování (model-status a
+      jiný volný text v signatuře ZŮSTÁVÁ VENKU) + fit na konci
+      `_refresh_powder_field_warnings`; po prvním fitu je růst grow-only
+      (nemenší pod aktuální výšku). OVĚŘENO sondou: powder-expanded 880×841,
+      scrollbar max 0.
+   c) při ladění odhaleno: blok „3.16.17 §6 shrink stale tall heights"
+      rozbíjel persistenci user-resize (920×700 → 540) a selhával
+      SKRYTĚ od commitu c2cdf9c (pipe-masked exit code). BLOK ODSTRANĚN —
+      user výška se obnovuje verbatim; legacy 690/760 řeší existující
+      contentGeometryV2 gate.
+3. **test_wizard_scientific_icons** — legacy `capture_wizard_icons_204.py`
+   aseroval šířku 960–1040. OPRAVENO na konstanty B.
+
+Testy po opravách: navigation_geometry + scientific_icons + gui_finish_207
+12 passed, 1 skipped. Powder clip sonda: 880×841, scrollbar 0.
+Finální plná regrese (bez maskování exit codu, kontrola textu výstupu): běží.

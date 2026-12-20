@@ -84,8 +84,10 @@ with tempfile.TemporaryDirectory() as tmp:
         rect = measure(w, 'initial', shot='01-workflow' if scale == 1 else '09-dpi-125' if scale == 1.25 else None)
         # The compact default is measured within the common preferred cap;
         # the explicit tile/footer visibility checks below remain mandatory.
-        assert 520 <= rect.height() <= min(js._JanaWorkflowWizard.WIZARD_PREFERRED_HEIGHT, int(1400/scale))
-        assert 960 <= rect.width() <= 1040
+        # (3.16.17-B) compact wizard: width 720-960 (preferred 880), height
+        # floor 450 (user spec: 450-550) instead of the old 960-1040/520+.
+        assert 450 <= rect.height() <= min(js._JanaWorkflowWizard.WIZARD_PREFERRED_HEIGHT, int(1400/scale))
+        assert js._JanaWorkflowWizard.WIZARD_MIN_WIDTH <= rect.width() <= js._JanaWorkflowWizard.WIZARD_MAX_WIDTH
         assert w.scroll_area.verticalScrollBar().maximum() == 0, (
             w.scroll_area.verticalScrollBar().maximum(), w.content.height(),
             w.scroll_area.viewport().height(), w.page1.minimumSizeHint().height(),

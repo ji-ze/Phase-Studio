@@ -14842,6 +14842,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._autosolve_stage = guided.STAGE_PREDICTION_FAILED
         self.autosolve_activity = ""
         self._set_run_status("Error")
+        # (Addendum 3.16.17-B, Astra round 3) a failed prediction must not
+        # leave the run panel mixing 'Running'/'Idle' wording with the error
+        # state: apply the same terminal presentation as pipeline errors.
+        self._set_overall_progress_text("Error")
+        self._set_terminal_cycle_state("Error")
         self._show_error_report(report)
         self._append_execution_log(
             "[Autosolve] The Structure prediction could not be generated. The completed phase "
