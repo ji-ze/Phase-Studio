@@ -594,8 +594,8 @@ def main():
           len(block_db) == 3 and all(e["multiplier"] == 0.7 for e in block_db))
     block_sf = [e for e in fakes.edma[n_edma:] if e["kind"] == "sf"]
     check("refinement: Observed-data EDMA stays at 1.0 sigma", len(block_sf) == 3 and all(e["multiplier"] == 1.0 for e in block_sf))
-    check("log: '[Refinement seed] Structure prediction · Cycle 4 · EDMA 0.7 σ' for the first cycle",
-          any(line.startswith("[Refinement seed] Structure prediction · Cycle 4 · EDMA 0.70 σ") for line in driver.logs))
+    check("log: '[Refinement seed] Structure prediction · Round 4 · EDMA 0.7 σ' for the first cycle",
+          any(line.startswith("[Refinement seed] Structure prediction · Round 4 · EDMA 0.70 σ") for line in driver.logs))
     check("log: the first refinement cycle does NOT claim its model came 'from cycle 5'",
           not any("[Cycle 6] Next-cycle model" in line for line in driver.logs))
     check("log: later cycles keep the usual previous-cycle description",
@@ -638,7 +638,7 @@ def main():
           and seed_win.autosolve_panels["predicted"].threshold_sigma == 0.6
           and identity(Path(seed_win.autosolve_panels["predicted"].current_cif)) == seed_identity_before)
     check("seed display: the seed note names the tuned 0.6-sigma structure, not a default threshold",
-          seed_win.autosolve_refinement["seed_note"] == f"Structure prediction · Cycle 4 · EDMA {guided.format_sigma(0.6)}")
+          seed_win.autosolve_refinement["seed_note"] == f"Structure prediction · Round 4 · EDMA {guided.format_sigma(0.6)}")
 
     # Cycle 7's score (0.20) genuinely beats the pre-refinement best (cycle
     # 4, 0.28), so the post-block "best" is a real new candidate, not just
@@ -843,9 +843,9 @@ def main():
     # 2.0.8 (Addendum 3.15.13): single-viewer execution -- only the
     # Structure prediction panel exists; the Charge-flipping-solution panel
     # is gone, so its caption and best-cycle line are gone with it.
-    check("window tuning: single 'Structure prediction' panel titled, 'Best · Cycle 4' on it",
+    check("window tuning: single 'Structure prediction' panel titled, 'Best · Round 4' on it",
           "Charge-flipping solution" not in captions and "Structure prediction" in captions
-          and captions.count("Best · Cycle 4") == 1)
+          and captions.count("Best · Round 4") == 1)
     check("window tuning: no Charge-flipping-solution actions column exists (single-viewer execution)",
           "observed" not in aw.review_columns)
     check("window tuning: Structure prediction shows exactly '+ atoms', '- atoms', 'Refine 3 cycles'",
@@ -872,15 +872,15 @@ def main():
 
     w._autosolve_stage = "refinement"
     w.autosolve_refinement = {"role": "predicted", "cycle": 4, "threshold_sigma": 0.7, "block": 1, "block_start": 6,
-                              "seed_note": "Structure prediction · Cycle 4 · EDMA 0.70 σ"}
+                              "seed_note": "Structure prediction · Round 4 · EDMA 0.70 σ"}
     w._cycle_progress_state = appmod.CycleProgressState(cycle_index=6, cycle_total=8, stage_name="Superflip", stage_index=1, stage_total=5)
     w._set_run_status("Running")
     aw = AutosolveWindow(w, "A")
     aw.show()
     aw._refresh_tick()
     check("window refinement: 'Refinement cycle 1 of 3' with the cycle/stage", "Refinement cycle 1 of 3" in aw.status_headline.text())
-    check("window refinement: the seed is shown ('Refinement seed: Cycle 4 · EDMA 0.7 σ')",
-          aw.review_columns["predicted"]["status"].text() == "Refinement seed: Cycle 4 · EDMA 0.70 σ")
+    check("window refinement: the seed is shown ('Refinement seed: Round 4 · EDMA 0.7 σ')",
+          aw.review_columns["predicted"]["status"].text() == "Refinement seed: Round 4 · EDMA 0.70 σ")
     check("window refinement: panel actions are hidden while early Pass remains available",
           texts(aw, "predicted") == []
           and len(visible_pass_buttons(aw)) == 1 and aw.pass_now_button.isEnabled())

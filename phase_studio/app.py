@@ -15082,7 +15082,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         cfg.plimit_deblur = threshold
         cfg.run_sharped = True
         cfg.run_edma_deblurred = True
-        seed_note = f"{panel.title} · Cycle {panel.cycle} · EDMA {guided.format_sigma(threshold)}"
+        seed_note = f"{panel.title} · Round {panel.cycle} · EDMA {guided.format_sigma(threshold)}"
         state.current_model = seed
         state.current_model_metric = None
         state.auto_reference_cif = seed
@@ -15097,7 +15097,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             self._active_validation_profile(), initial=new_limit, block_size=guided.REFINEMENT_BLOCK_CYCLES,
         )
         self._append_execution_log(
-            f"[Autosolve] {action_label} · {panel.title} Cycle {panel.cycle} at "
+            f"[Autosolve] {action_label} · {panel.title} Round {panel.cycle} at "
             f"{guided.format_sigma(threshold)} is the Superflip initial model · refinement block 1 "
             f"(cycles {completed + 1}–{new_limit}) · SharpED · {guided.PREDICTION_MODEL} · "
             f"EDMA {guided.format_sigma(threshold)}.",

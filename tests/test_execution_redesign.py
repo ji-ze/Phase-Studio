@@ -418,7 +418,7 @@ class ExecutionRedesign(unittest.TestCase):
         self.backend._set_run_status('RUNNING')
         self.backend._apply_cycle_progress_state(self.engine.CycleProgressState(3,3,'Superflip',1,7,busy=True))
         self.window._refresh_tick()
-        self.assertTrue(any('Completed result' in text.get_text() and 'Cycle 3' in text.get_text()
+        self.assertTrue(any('Completed result' in text.get_text() and 'Round 3' in text.get_text()
                             for text in self.window._panel_captions))
         combo = self.window._cycle_combos[guided.ROLE_PREDICTED]
         combo.setCurrentIndex(combo.findData(1))

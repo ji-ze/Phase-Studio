@@ -1261,9 +1261,14 @@ class AutosolveWindow(QMainWindow):
         self.auto_rotate_button.toggled.connect(self._on_auto_rotate_toggled)
         self.fit_button = fit_button
         self.reset_button = reset_button
-        camera_label = QLabel("Both viewers" if self._dual_panel_layout else "Camera")
-        camera_label.setObjectName("progressSectionLabel")
-        layout.addWidget(camera_label)
+        # (Addendum 3.16.18 §4) no separate "Camera" text label: the adjacent
+        # camera settings dropdown is already labelled "Camera"; a second
+        # label in the same row was a duplicate caption. The dual layout
+        # keeps its "Both viewers" qualifier because it carries meaning.
+        if self._dual_panel_layout:
+            camera_label = QLabel("Both viewers")
+            camera_label.setObjectName("progressSectionLabel")
+            layout.addWidget(camera_label)
         layout.addWidget(fit_button)
         layout.addWidget(reset_button)
         layout.addWidget(self.auto_rotate_button)
@@ -1375,7 +1380,7 @@ class AutosolveWindow(QMainWindow):
             combo.clear()
             combo.addItem("Latest", None)
             for cycle in cycles:
-                combo.addItem(f"Cycle {cycle}", cycle)
+                combo.addItem(f"Round {cycle}", cycle)
             index = combo.findData(selected)
             combo.setCurrentIndex(index if index >= 0 else 0)
             combo.blockSignals(False)
@@ -1424,7 +1429,7 @@ class AutosolveWindow(QMainWindow):
         cell, sg, hm = parse_cif_cell_and_sg(path)
         space_group_token = f" · Space group {hm}" if hm else ""
         data["metadata"] = (
-            f"{source}{model} · Cycle {panel.cycle}{space_group_token}<br>"
+            f"{source}{model} · Round {panel.cycle}{space_group_token}<br>"
             + (f"{html.escape(lineage)}<br>" if lineage else "")
             + f"<b>{html.escape(data.get('composition_label', 'Composition'))}:</b> "
             f"{html.escape(data.get('composition') or 'Unavailable')}<br>"
@@ -1442,7 +1447,7 @@ class AutosolveWindow(QMainWindow):
                if _is_edma_peak_structure(path) else "")
             + "\nPhysical Uiso export policy, when available: 0.010–0.150 Å²."
         )
-        data["title"] = f"Phase Studio — {family} · Cycle {panel.cycle}"
+        data["title"] = f"Phase Studio — {family} · Round {panel.cycle}"
         candidate=next((c for c in self._cycle_candidates(role) if int(c.cycle)==int(panel.cycle)),None)
         if candidate is not None:
             from phase_studio.result_selection import CandidateSelection
@@ -1481,7 +1486,7 @@ class AutosolveWindow(QMainWindow):
         panel_axis = next((axis for axis, axis_role in self._axis_roles.items() if axis_role == role), None)
         self._panel_detached_viewers[role] = show_single_structure_viewer(
             self,
-            f"Phase Studio — {family} · Cycle {panel.cycle}",
+            f"Phase Studio — {family} · Round {panel.cycle}",
             lambda r=role: self._panel_fullscreen_presentation(r),
             color_for=self._element_color,
             existing=self._panel_detached_viewers.get(role),
@@ -1734,7 +1739,12 @@ class AutosolveWindow(QMainWindow):
             panel_fit = QPushButton("Fit")
             panel_fit.setToolTip("Fit only this structure, preserving its orientation.")
             panel_fit.clicked.connect(lambda _=False, r=role: self._fit_panel(r))
-            if self._ordinary_dual_workflow:
+            # (Addendum 3.16.18 §4) In the dual-panel layout the per-panel Fit
+            # is a distinct action (fit one of the two structures) next to the
+            # toolbar's "fit both". In the single-viewer Jana layout it would
+            # exactly duplicate the toolbar Fit for the only structure, and
+            # the F shortcut covers it -- do not create it at all.
+            if self._ordinary_dual_workflow and self._dual_panel_layout:
                 navigation_layout.addWidget(panel_fit)
             navigation_layout.addWidget(fullscreen_button)
             navigation_layout.addStretch(1)
@@ -2003,7 +2013,7 @@ class AutosolveWindow(QMainWindow):
                 count = self._panel_atom_counts.get(role)
                 source = "Superflip" if role == guided.ROLE_OBSERVED else "SharpED"
                 model = f" · {panel.sharped_model}" if panel.sharped_model else ""
-                column["detail"].setText(f"{source} · Cycle {panel.cycle}{model}{self._panel_space_group_label(panel)}")
+                column["detail"].setText(f"{source} · Round {panel.cycle}{model}{self._panel_space_group_label(panel)}")
                 provenance = getattr(panel, "reflection_input_provenance", "")
                 initialization = getattr(panel, "superflip_initialization", "")
                 column["detail"].setToolTip(" · ".join(
@@ -2031,7 +2041,7 @@ class AutosolveWindow(QMainWindow):
             # switches back to "Best · Cycle N" and this line must not keep
             # claiming the panel is still the seed.
             if refining and refinement.get("seed_note") and backend.autosolve_panel_shows_refinement_seed(role):
-                status = f"Refinement seed: Cycle {refinement.get('cycle')} · EDMA {guided.format_sigma(refinement.get('threshold_sigma'))}"
+                status = f"Refinement seed: Round {refinement.get('cycle')} · EDMA {guided.format_sigma(refinement.get('threshold_sigma'))}"
             column["status"].setText(status)
             warning = backend.autosolve_warning_text(role) if panel is not None else None
             column["warning"].setText(warning or "")
@@ -2111,7 +2121,7 @@ class AutosolveWindow(QMainWindow):
                     threshold = (f"EDMA {guided.format_sigma(selected.edma_sigma)}"
                                  if selected.edma_sigma is not None else "Map-only result")
                     descriptions.append(
-                        f"{guided.ROLE_TITLE[role]} · completed Cycle {selected.cycle} · {threshold}"
+                        f"{guided.ROLE_TITLE[role]} · completed Round {selected.cycle} · {threshold}"
                     )
             box = QMessageBox(self)
             destination = "Jana2020" if self.backend.autosolve_is_jana() else "file export"
@@ -3090,20 +3100,20 @@ class AutosolveWindow(QMainWindow):
                     next_cycle = max(int(update.cycle) for update in pending)
                     lineage = (f" · {panel.superflip_initialization}" if role == guided.ROLE_OBSERVED
                                and getattr(panel, 'superflip_initialization', '') else model)
-                    return f"{source} · Cycle {panel.cycle}{lineage}\nCompleted result · Cycle {next_cycle} EDMA updating…"
+                    return f"{source} · Round {panel.cycle}{lineage}\nCompleted result · Round {next_cycle} EDMA updating…"
                 state = getattr(self.backend, '_cycle_progress_state', None)
                 completed_note = (
-                    f'\nCompleted result · Workflow currently running Cycle {state.cycle_index}'
+                    f'\nCompleted result · Workflow currently running Round {state.cycle_index}'
                     if state is not None and self.backend._run_status == 'RUNNING' else '\nCompleted result'
                 )
                 if role == guided.ROLE_OBSERVED:
                     initialization = getattr(panel, "superflip_initialization", "")
-                    return f"{source} · Cycle {panel.cycle}" + (
+                    return f"{source} · Round {panel.cycle}" + (
                         f" · {initialization}" if initialization else ""
                     ) + completed_note
-                return f"{source} · Cycle {panel.cycle}{model}" + completed_note
+                return f"{source} · Round {panel.cycle}{model}" + completed_note
             prefix = "Seed" if self.backend.autosolve_panel_shows_refinement_seed(role) else "Best"
-            return f"{prefix} · Cycle {panel.cycle}"
+            return f"{prefix} · Round {panel.cycle}"
 
         observed_title = (
             "Charge-flipping solution" if self._ordinary_dual_workflow

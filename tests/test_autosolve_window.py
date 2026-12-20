@@ -375,7 +375,7 @@ def main():
     figure_texts = [t.get_text() for t in win.structure_figure.texts]
     check(
         "the single SharpED panel reports its OWN best cycle (2), and no Superflip best-cycle caption is rendered",
-        figure_texts.count("Best · Cycle 2") == 1 and figure_texts.count("Best · Cycle 1") == 0,
+        figure_texts.count("Best · Round 2") == 1 and figure_texts.count("Best · Round 1") == 0,
     )
     header_texts = win.status_headline.text() + " " + win.status_secondary.text()
     check(
@@ -537,7 +537,7 @@ def main():
     backend.results = [make_result(3, 0.7, 0.7)]
     win._refresh_tick()
     figure_texts = " ".join(t.get_text() for t in win.structure_figure.texts)
-    check("the structure panel itself shows the recommended cycle number", "Best · Cycle 3" in figure_texts)
+    check("the structure panel itself shows the recommended cycle number", "Best · Round 3" in figure_texts)
     win.close()
 
     # =====================================================================
