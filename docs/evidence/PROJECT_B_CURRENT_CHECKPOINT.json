@@ -1,10 +1,10 @@
 {
   "schema": "project-b-checkpoint-v1",
-  "last_verified_at": "2026-12-20T16:10:00+01:00",
+  "last_verified_at": "2026-12-20T18:20:00+01:00",
   "stale": false,
   "stage": "A",
   "release_ready": false,
-  "head": "cb3738a",
+  "head": "dfd5b44",
   "branch": "development/2.0.8-jana-wizard",
   "directive": {
     "path": "Addendum 3.16.19 §5",
@@ -20,22 +20,12 @@
     "Full regression completed 2026-12-20: 1231 passed / 0 failed / 23 skipped / 55 subtests passed, EXIT=0, 2145.49 s (build/addendum_3_16_19_full_regression.log; includes 16 P0-2 preflight + 10 P0-1 swap-guard fault-injection tests)."
   ],
   "verified_evidence": [
+    "docs/evidence/phase_studio_2_0_8/FUJITA_MOF_COMPOSITION_3_16_19.md",
     "docs/evidence/JANA_BUILD_IDENTITY_MANIFEST.json",
     "build/addendum_3_16_18_full_regression.log",
     "build/addendum_3_16_19_full_regression.log",
     "packaging/pyinstaller/PhaseStudioJanaOnefile.spec",
-    "tests/test_208_swap_guard.py",
-    "docs/evidence/PROJECT_B_MORNING_REPORT_20261220_0631.md",
-    "docs/evidence/PROJECT_B_MORNING_REPORT_PREVIEW.md",
-    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/01-native-jana-wizard-powder.png",
-    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/02-native-result-selection-powder.png",
-    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/03-native-cancelled-after-3-rounds.png",
-    "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220/07-qtgl-rebuilt-result-selection-zn.png",
-    "build/addendum_3_16_19_onefile_rebuild_standard.log",
-    "build/addendum_3_16_19_onefile_rebuild_qtgl.log",
-    "docs/evidence/phase_studio_2_0_8/EDMA_CHEMICAL_CORRECTNESS_3_16_19.md (P0 EDMA investigation, literature-verified)",
-    "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220/ (12 screenshots, PNG BUILD_ID metadata verified readback + manifest.json)",
-    "docs/evidence/phase_studio_2_0_8/edma_deblurred_probe_31619/ (low-plimit EDMA probe outputs)"
+    "tests/test_208_swap_guard.py"
   ],
   "reporting": {
     "renderer": "render_project_b_report.py",
@@ -103,17 +93,21 @@
   "regression": "1231 passed / 0 failed / 23 skipped / 55 subtests passed in 2145.49 s, EXIT=0 (build/addendum_3_16_19_full_regression.log, offscreen; includes 16 preflight P0-2 + 10 swap-guard fault-injection P0-1 tests)",
   "open_p0": [
     "EDMA chemical correctness INVESTIGATED AND CLOSED 2026-12-20 (docs/evidence/phase_studio_2_0_8/EDMA_CHEMICAL_CORRECTNESS_3_16_19.md): PbSO4 O absence = deblurred-map quality (no O density above plimit 0.100; probe evidence edma_deblurred_probe_31619), NOT composition/parser/selection error; CF-map EDMA model matches literature anglesite (Pb 0.015 A, S 0.027 A, 3/4 O within 0.18 A after legal (1/2,1/2,1/2) origin shift; 4th O = false peak 1.20 A from Pb). Zn composition mismatch is Jana-side (inflip Zn4Cl4C4N4H4 vs 19-site refined m40); app passes inflip verbatim (correct). m40 layout label/ityp/iad/SOF/x/y/z verified; handoff mechanism correct but handed-off models remain scientifically incomplete - documented.",
-    "FujitaMOF single-atom result remains BLOCKED on the original data.",
+    "FujitaMOF single-atom: RESOLVED 2026-12-20 (Jana dialog atlist prefill I1 Zn1...; app m40 parser fixed; EDMA proof 79 framework ASU sites with I48 Zn24 N88 C392 B80).",
     "Jana project open via CLI works only interactively; non-interactive CLI project opening remains open.",
     "Result Selection right-edge clipping on narrow (600 px) screens is a documented geometric layout limitation; horizontal scrollbar reaches Feedback column and Pass to Jana2020 (verified), adaptive layout is future work (no redesign now)."
   ],
   "explicitly_not_claimed": [
     "The standard ONEFILE native smoke (wizard, sign-in, Round 1/5) is not full native scientific acceptance.",
     "Chemical completeness of EDMA-derived compositions (missing O in PbSO4) is not claimed; under investigation.",
-    "No FujitaMOF single-atom resolution is claimed without the original data.",
+    "FujitaMOF resolution is proven on the original run_0015 data (user to enter the framework composition in the Jana dialog).",
     "No release readiness or deployment of a new build to production is claimed; the ORIGINAL production ONEDIR launcher was restored and verified."
   ],
   "recent_commits": [
+    {
+      "commit": "dfd5b44",
+      "summary": "FujitaMOF composition fix: m40 negative-uiso parser (-- separator), Jana count-1-each bare-list normalization routed to element pool (no numberofatoms dogma), EDMA proof 1/70/79 sites, 7 regression tests, full suites 1236+1238 passed/0 failed"
+    },
     {
       "commit": "cb3738a",
       "scope": "3.16.19 stage close: EDMA chemical correctness investigation, screenshot evidence with build identity, updater impact statement"
