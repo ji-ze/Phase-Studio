@@ -39,20 +39,22 @@ def test_preview_renders_ss7_presentation(qtapp) -> None:
     )
     panel = AutoThresholdPreviewPanel(model)
     labels = [w.text() for w in panel.findChildren(QLabel)]
-    assert "EDMA threshold" in labels
-    assert "Auto · 0.14 σ" in labels
-    assert "Independent sites" in labels
-    assert "Site stability" in labels
-    assert "4 stable · 1 uncertain" in labels
-    assert "Model assessment" in labels
-    assert "Review recommended" in labels
+    assert "EDMA threshold scan — diagnostic mock-up" in labels
+    assert "Illustrative 0.14 half-range units" in labels
+    assert "Selected symmetry-independent candidate sites" in labels
+    assert "Threshold persistence (not correctness)" in labels
+    assert "4 threshold-persistent · 1 nonpersistent" in labels
+    assert "Crystallographic validation" in labels
+    assert "Not performed (illustrative preview)" in labels
+    assert any("not applied to production" in t for t in labels)
     assert any(FEWER_SITES_MESSAGE.startswith(t[:40]) for t in labels if t)
 
 
 def test_preview_buttons_present(qtapp) -> None:
     panel = AutoThresholdPreviewPanel(AutoThresholdPreviewModel(threshold_sigma=0.14))
     buttons = [b.text() for b in panel.findChildren(QPushButton)]
-    assert buttons == ["− Atoms", "+ Atoms", "Reset to Auto", "Details"]
+    assert buttons == ["Previous scan point", "Next scan point", "Production baseline (0.50 units)", "Diagnostic details"]
+    assert all(not b.isEnabled() for b in panel.findChildren(QPushButton))
 
 
 def test_neutral_note_only_when_fewer() -> None:

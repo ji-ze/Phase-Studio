@@ -30,9 +30,9 @@ from PySide6.QtWidgets import (
 
 #: User-prescribed wording (SS7 example) for the fewer-sites case.
 FEWER_SITES_MESSAGE = (
-    "Fewer atomic sites were detected in the SharpED map than in the "
-    "corresponding Superflip map. Review the selected model before "
-    "refinement."
+    "EDMA selected fewer candidate sites from this SharpED map than from the "
+    "corresponding Superflip map under the displayed settings. Site count alone "
+    "does not establish completeness or model quality."
 )
 
 
@@ -50,10 +50,10 @@ class AutoThresholdPreviewModel:
     fewer_sites_note: Optional[str] = None
 
     def threshold_label(self) -> str:
-        return f"{self.threshold_mode} · {self.threshold_sigma:.2f} σ"
+        return f"Illustrative {self.threshold_sigma:.2f} half-range units"
 
     def stability_label(self) -> str:
-        return f"{self.stable_sites} stable · {self.uncertain_sites} uncertain"
+        return f"{self.stable_sites} threshold-persistent · {self.uncertain_sites} nonpersistent"
 
 
 def fewer_sites_neutral_note(sharped_sites: int, superflip_sites: int) -> Optional[str]:
@@ -83,20 +83,29 @@ class AutoThresholdPreviewPanel(QFrame):
         layout.setContentsMargins(16, 12, 16, 12)
         layout.setSpacing(6)
 
-        header = QLabel("EDMA threshold")
+        header = QLabel("EDMA threshold scan — diagnostic mock-up")
         header.setObjectName("autoThresholdHeader")
+        layout.addWidget(header)
+        disclaimer = QLabel(
+            "ILLUSTRATIVE ONLY · not applied to production, ranking or Jana2020."
+        )
+        disclaimer.setObjectName("autoThresholdDisclaimer")
+        disclaimer.setWordWrap(True)
+        layout.addWidget(disclaimer)
+        key = QLabel("Illustrative scan point (wrapper half-range scale; not statistical σ)")
+        key.setWordWrap(True)
         value = QLabel(model.threshold_label())
         value.setObjectName("autoThresholdValue")
         row = QHBoxLayout()
-        row.addWidget(header)
+        row.addWidget(key)
         row.addStretch(1)
         row.addWidget(value)
         layout.addLayout(row)
 
         for label_text, value_text, value_name in (
-            ("Independent sites", str(model.independent_sites), "sitesValue"),
-            ("Site stability", model.stability_label(), "stabilityValue"),
-            ("Model assessment", model.model_assessment, "assessmentValue"),
+            ("Selected symmetry-independent candidate sites", str(model.independent_sites), "sitesValue"),
+            ("Threshold persistence (not correctness)", model.stability_label(), "stabilityValue"),
+            ("Crystallographic validation", "Not performed (illustrative preview)", "assessmentValue"),
         ):
             row = QHBoxLayout()
             key = QLabel(label_text)
@@ -114,11 +123,12 @@ class AutoThresholdPreviewPanel(QFrame):
             layout.addWidget(note)
 
         buttons = QHBoxLayout()
-        self.btn_fewer = QPushButton("− Atoms")
-        self.btn_more = QPushButton("+ Atoms")
-        self.btn_reset = QPushButton("Reset to Auto")
-        self.btn_details = QPushButton("Details")
+        self.btn_fewer = QPushButton("Previous scan point")
+        self.btn_more = QPushButton("Next scan point")
+        self.btn_reset = QPushButton("Production baseline (0.50 units)")
+        self.btn_details = QPushButton("Diagnostic details")
         for button in (self.btn_fewer, self.btn_more, self.btn_reset, self.btn_details):
+            button.setEnabled(False)  # Mock-up: no EDMA data or action is wired here.
             buttons.addWidget(button)
         layout.addLayout(buttons)
 
@@ -130,7 +140,10 @@ class AutoThresholdPreviewPanel(QFrame):
             " border-radius: 6px; font-family: 'Segoe UI', 'Arial', sans-serif; }"
             " QLabel { color: #243447; font-size: 12px;"
             " font-family: 'Segoe UI', 'Arial', sans-serif; }"
-            " #autoThresholdHeader { color: #243447; font-weight: 600; }"
+            " #autoThresholdHeader { background: #193958; color: #ffffff;"
+            " font-weight: 700; font-size: 15px; padding: 10px 12px; }"
+            " #autoThresholdDisclaimer { background: #fff3d4; color: #754a00;"
+            " font-weight: 600; padding: 7px 10px; }"
             " #autoThresholdValue, #sitesValue, #stabilityValue {"
             " font-weight: 600; color: #1f3a5f; }"
             " #assessmentValue { font-weight: 600; color: #8a5a00; }"

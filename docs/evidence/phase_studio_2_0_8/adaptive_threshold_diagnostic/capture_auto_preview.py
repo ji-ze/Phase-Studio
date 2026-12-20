@@ -27,7 +27,7 @@ container = QWidget()
 layout = QVBoxLayout(container)
 layout.setContentsMargins(24, 24, 24, 24)
 
-banner = QLabel("EXPERIMENTAL PREVIEW · research only · not part of the production Result Selection")
+banner = QLabel("RESEARCH-ONLY ILLUSTRATIVE MOCK-UP · values are NOT diagnostic results or applied settings")
 banner.setStyleSheet("color: #8a5a00; font-weight: 600; font-size: 12px; font-family: 'Segoe UI', 'Arial', sans-serif;")
 layout.addWidget(banner)
 
@@ -43,7 +43,7 @@ panel = AutoThresholdPreviewPanel(
 layout.addWidget(panel)
 layout.addStretch(1)
 
-container.resize(430, 300)
+container.resize(760, 340)
 container.show()
 app.processEvents()
 target = OUT / "auto_threshold_ui_preview.png"
