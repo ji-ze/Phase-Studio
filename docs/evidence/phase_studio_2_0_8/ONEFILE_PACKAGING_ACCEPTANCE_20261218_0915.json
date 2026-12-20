@@ -1,0 +1,236 @@
+{
+  "offline": true,
+  "scientific_run": false,
+  "real_jana": false,
+  "controlled_fixtures": true,
+  "version": "2.0.8-development",
+  "pid": 6852,
+  "visible": true,
+  "platform": "offscreen",
+  "locale": "en_US",
+  "ready_seconds": 0.9584778000134975,
+  "title": "Phase Studio 2.0.8 for Jana2020",
+  "initial_geometry": [
+    460,
+    163,
+    1000,
+    713
+  ],
+  "workflow_scroll": 0,
+  "wizard_navigation": true,
+  "superflip_resolution": true,
+  "scientific_interchange": {
+    "execution": "actual bundled NumPy FFT and native-format parsing",
+    "off_origin_phase_deg": 45.0,
+    "intensity": 1.0,
+    "native_phase_deg": 90.0,
+    "native_dummy_uncertainty": null,
+    "live_inference": false,
+    "work_scaled_free_r": 1.0000000000000013,
+    "adversarial_audit": {
+      "periodic_distance_angstrom": 5.002999100539594,
+      "centered_sites": 4,
+      "forbidden_density_max": 0,
+      "extreme_scale_r": 0.0,
+      "small_intensity": 1e-09,
+      "small_sigma": 2e-10
+    }
+  },
+  "map_feedback_significance": {
+    "checks": [
+      {
+        "format": "hkl I sigma",
+        "ui": "configuration",
+        "limit": 2.0,
+        "passed": true
+      },
+      {
+        "format": "hkl I sigma",
+        "ui": "configuration",
+        "limit": 2.5,
+        "passed": true
+      },
+      {
+        "format": "hkl I phase sigma",
+        "ui": "configuration",
+        "limit": 2.0,
+        "passed": true
+      },
+      {
+        "format": "hkl I phase sigma",
+        "ui": "configuration",
+        "limit": 2.5,
+        "passed": true
+      },
+      {
+        "format": "hkl F measured_sigma",
+        "ui": "configuration",
+        "limit": 2.0,
+        "passed": true
+      },
+      {
+        "format": "hkl F measured_sigma",
+        "ui": "configuration",
+        "limit": 2.5,
+        "passed": true
+      },
+      {
+        "format": "hkl F phase sigma",
+        "ui": "configuration",
+        "limit": 2.0,
+        "passed": true
+      },
+      {
+        "format": "hkl F phase sigma",
+        "ui": "configuration",
+        "limit": 2.5,
+        "passed": true
+      }
+    ],
+    "zero_bypasses_filter": true,
+    "fwhm_rejected": true,
+    "observations_unchanged": true,
+    "shared_unit": "I/\u03c3(I)"
+  },
+  "plots": true,
+  "hkl_records": 42,
+  "image_formats": [
+    "avif",
+    "eps",
+    "gif",
+    "jpeg",
+    "jpg",
+    "pdf",
+    "pgf",
+    "png",
+    "ps",
+    "raw",
+    "rgba",
+    "svg",
+    "svgz",
+    "tif",
+    "tiff",
+    "webp"
+  ],
+  "array_sha256": "9eb7f1f01b639e68e5f9e5442b3512c457995d4a9a0f7911e541cd839b4ba055",
+  "map_array_sha256": "2e735644b49706e6c6d0c92c480825cbded6c17944350eaff0c4f0b12f6137ff",
+  "rendered_atoms": 2,
+  "candidate_id": "controlled-3",
+  "native_fwhm_wavelength": {
+    "value": 1.541866,
+    "source": "Jana2020 .m90 file (lambda-camera.m90)",
+    "feedback": false
+  },
+  "synchronized_qt_drag": [
+    [
+      [
+        52.4650805,
+        -2.2163307,
+        -5.2685783
+      ],
+      [
+        52.4650805,
+        -2.2163307,
+        -5.2685783
+      ],
+      [
+        52.4650805,
+        -2.2163307,
+        -5.2685783
+      ]
+    ],
+    [
+      [
+        52.4651046,
+        -2.2161243,
+        -5.268224
+      ],
+      [
+        52.4651046,
+        -2.2161243,
+        -5.268224
+      ],
+      [
+        52.4651046,
+        -2.2161243,
+        -5.268224
+      ]
+    ],
+    [
+      [
+        52.4651286,
+        -2.2159179,
+        -5.2678698
+      ],
+      [
+        52.4651286,
+        -2.2159179,
+        -5.2678698
+      ],
+      [
+        52.4651286,
+        -2.2159179,
+        -5.2678698
+      ]
+    ]
+  ],
+  "persisted_result_log": {
+    "nonmodal": true,
+    "cycle": 3,
+    "family": "superflip",
+    "search": true
+  },
+  "controlled_stop": {
+    "status": "stopped",
+    "completed_cycles": 3,
+    "planned_cycles": 5,
+    "codes": [
+      "STOP_REQUESTED",
+      "FINISHING_CURRENT_CYCLE",
+      "CURRENT_CYCLE_COMPLETED",
+      "STOPPED_BY_USER",
+      "RESULTS_AVAILABLE"
+    ]
+  },
+  "export_confirmation_cancel_keeps_selection_pending": true,
+  "saved_log_access_without_worker": true,
+  "file_dialog_open_close": true,
+  "branding": {
+    "profile": "packaging-acceptance",
+    "asset_exists": true,
+    "license_exists": true,
+    "registered_families": [
+      "Science Gothic"
+    ],
+    "requested_family": "Science Gothic",
+    "resolved_family": "Science Gothic",
+    "requested_weight": 400,
+    "resolved_weight": 400,
+    "letter_spacing_type": 1,
+    "letter_spacing": 0.0,
+    "title": "PHASE STUDIO"
+  },
+  "original_input_unchanged": true,
+  "ok": true,
+  "screenshots": [
+    "01-wizard",
+    "03-account",
+    "04-menu",
+    "12-map-significance-configuration-intensity",
+    "12-map-significance-configuration-amplitude",
+    "05-hkl-validation",
+    "06-completeness",
+    "07-plots-0",
+    "07-plots-1",
+    "08-density-array",
+    "09-result-selection",
+    "09a-camera",
+    "10-fullscreen",
+    "12-synchronized-camera",
+    "13-filtered-execution-log",
+    "14-controlled-stop",
+    "15-recommendation-reason",
+    "15-export-identity",
+    "11-error"
+  ]
+}

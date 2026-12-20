@@ -1,0 +1,938 @@
+{
+  "status": "COMPLETE_STORED_CYCLES_1_TO_8_SCAN",
+  "run": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004",
+  "cif_sha256": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c",
+  "cycles": [
+    {
+      "cycle": 1,
+      "maps": {
+        "raw_superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_001\\cycle_001_superflip.xplor",
+          "sha256": "5ca907557addaa3af6369b44587e2f4626f2eb10634f8b054657c09724658341",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": -0.0008898899993710074,
+          "std": 3.8700647113492894,
+          "pnma_max_relative_l2": 1.1034960705925227e-06,
+          "pnma_operation_relative_l2": [
+            0.0,
+            1.0500784335336019e-06,
+            1.054063465551666e-06,
+            1.02856646276425e-06,
+            9.945963367490857e-07,
+            9.435642419807014e-07,
+            1.1034960705925227e-06,
+            9.744947617601787e-07
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_001\\cycle_001_deblurred.xplor",
+          "sha256": "44561ef5db780069172ee21f10591185a3b3d74d600c9b13823aab56a0a2b415",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1578.1315789108457,
+          "std": 0.5570963240531293,
+          "pnma_max_relative_l2": 0.23662104997676023,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.23293540429421983,
+            0.14813610323716483,
+            0.22909648352657203,
+            0.22391839764533536,
+            0.13902160149628306,
+            0.23662104997676023,
+            0.062337941599326936
+          ]
+        }
+      },
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_001\\edma_superflip\\cycle_001_superflip_edma.m40",
+          "count": 5,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.310957,
+                0.749975,
+                0.166439
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064262,
+                0.249973,
+                0.189299
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.215335,
+                0.208849,
+                0.055916
+              ]
+            },
+            {
+              "label": "O2",
+              "position": [
+                0.433058,
+                0.750036,
+                0.067908
+              ]
+            },
+            {
+              "label": "O3",
+              "position": [
+                0.579819,
+                0.034522,
+                0.180682
+              ]
+            }
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_001\\edma_deblurred\\cycle_001_deblurred_edma.m40",
+          "count": 2,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.313046,
+                0.749889,
+                0.165681
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064161,
+                0.253957,
+                0.192311
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle": 2,
+      "maps": {
+        "superflip_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\current_modelfile_for_superflip.xplor",
+          "sha256": "c674aaec4a11e88f268812092dde4279b9abe2f6d9e654c53d73be509f407094",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1578.1315789108457,
+          "std": 0.5570963240531293,
+          "pnma_max_relative_l2": 0.23662104997676023,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.23293540429421983,
+            0.14813610323716483,
+            0.22909648352657203,
+            0.22391839764533536,
+            0.13902160149628306,
+            0.23662104997676023,
+            0.062337941599326936
+          ]
+        },
+        "undamped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\current_modelfile.xplor",
+          "sha256": "44561ef5db780069172ee21f10591185a3b3d74d600c9b13823aab56a0a2b415",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1578.1315789108457,
+          "std": 0.5570963240531293,
+          "pnma_max_relative_l2": 0.23662104997676023,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.23293540429421983,
+            0.14813610323716483,
+            0.22909648352657203,
+            0.22391839764533536,
+            0.13902160149628306,
+            0.23662104997676023,
+            0.062337941599326936
+          ]
+        },
+        "damped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\cycle_002_damped_modelfile.xplor",
+          "sha256": "76df432bd27b7053d82d1f221a7e105006c3a71e1765c908868156d18ff451e0",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.7280348956638,
+          "std": 0.5564777335821119,
+          "pnma_max_relative_l2": 0.2282522592662869,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.2245412541176656,
+            0.14870948687597746,
+            0.2225309896190081,
+            0.21756102837832042,
+            0.13859595268423483,
+            0.2282522592662869,
+            0.0638501556516979
+          ]
+        },
+        "raw_superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\cycle_002_superflip.xplor",
+          "sha256": "4f4de2a50a513c94987b96e7c72afc828cc35a52d31327e8e359a24f67c925c9",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": -0.008630010000615584,
+          "std": 3.870073004647464,
+          "pnma_max_relative_l2": 9.634687674755083e-07,
+          "pnma_operation_relative_l2": [
+            0.0,
+            9.634687674755083e-07,
+            9.413441853969884e-07,
+            8.249626456516948e-07,
+            8.122516774771932e-07,
+            9.049488414495663e-07,
+            9.457599608738957e-07,
+            8.510058430458271e-07
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\cycle_002_deblurred.xplor",
+          "sha256": "132e35f4e1d71fec1d48ba4291a7ae884697a4f3e4557583ef237d780651e360",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1573.4542877058373,
+          "std": 0.5586077249072953,
+          "pnma_max_relative_l2": 0.21173615207848828,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.20782851599347046,
+            0.1554898382424037,
+            0.21173615207848828,
+            0.20774286804506145,
+            0.14335716143705438,
+            0.21137585273921317,
+            0.06932322487917413
+          ]
+        }
+      },
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\edma_superflip\\cycle_002_superflip_edma.m40",
+          "count": 5,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.312233,
+                0.749975,
+                0.163782
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064593,
+                0.249973,
+                0.172014
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.923338,
+                0.250029,
+                0.10638
+              ]
+            },
+            {
+              "label": "O2",
+              "position": [
+                0.814499,
+                0.749982,
+                0.054766
+              ]
+            },
+            {
+              "label": "O3",
+              "position": [
+                0.581921,
+                0.0344,
+                0.191201
+              ]
+            }
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_002\\edma_deblurred\\cycle_002_deblurred_edma.m40",
+          "count": 2,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.314729,
+                0.750236,
+                0.16288
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064563,
+                0.253341,
+                0.178778
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle": 3,
+      "maps": {
+        "superflip_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\current_modelfile_for_superflip.xplor",
+          "sha256": "631fc86771df991807d609292dbf4b648af55aeadbafa17949b33a6281b8c243",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.7280348956638,
+          "std": 0.5564777335821119,
+          "pnma_max_relative_l2": 0.2282522592662869,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.2245412541176656,
+            0.14870948687597746,
+            0.2225309896190081,
+            0.21756102837832042,
+            0.13859595268423483,
+            0.2282522592662869,
+            0.0638501556516979
+          ]
+        },
+        "undamped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\current_modelfile.xplor",
+          "sha256": "76df432bd27b7053d82d1f221a7e105006c3a71e1765c908868156d18ff451e0",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.7280348956638,
+          "std": 0.5564777335821119,
+          "pnma_max_relative_l2": 0.2282522592662869,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.2245412541176656,
+            0.14870948687597746,
+            0.2225309896190081,
+            0.21756102837832042,
+            0.13859595268423483,
+            0.2282522592662869,
+            0.0638501556516979
+          ]
+        },
+        "damped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\cycle_003_damped_modelfile.xplor",
+          "sha256": "e111a54ebbc075a16cafadee4372af9a90dfecc9edf8c527bb92826f5ba2bc2a",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.3271429481538,
+          "std": 0.5552002212434864,
+          "pnma_max_relative_l2": 0.2258291002757277,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22234717657079978,
+            0.15104265446985546,
+            0.21941721994742022,
+            0.2146389613494347,
+            0.1409221771456944,
+            0.2258291002757277,
+            0.06461093800923187
+          ]
+        },
+        "raw_superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\cycle_003_superflip.xplor",
+          "sha256": "053cd639675b0ac0d1def199e15843bd46b08cf1939cd5689dbe8de52635de9f",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": -0.005462228000396863,
+          "std": 3.870070793527577,
+          "pnma_max_relative_l2": 1.1858420558145767e-06,
+          "pnma_operation_relative_l2": [
+            0.0,
+            1.0192562042225957e-06,
+            1.1858420558145767e-06,
+            1.065431966729509e-06,
+            9.292349300928026e-07,
+            1.012093987220264e-06,
+            1.1641661816725387e-06,
+            9.32864121209571e-07
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\cycle_003_deblurred.xplor",
+          "sha256": "1f536b3826200541dc036351793e0c2b09daebdbd97ad78fbfce1e6d46e790d7",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1575.3929166418293,
+          "std": 0.5530691020503781,
+          "pnma_max_relative_l2": 0.2222653614544927,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.21935962486904637,
+            0.15897023953172285,
+            0.21396270206410278,
+            0.20975938997389418,
+            0.14895416336664175,
+            0.2222653614544927,
+            0.06714814742417625
+          ]
+        }
+      },
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\edma_superflip\\cycle_003_superflip_edma.m40",
+          "count": 5,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.312144,
+                0.749975,
+                0.165085
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.065242,
+                0.249973,
+                0.175843
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.919803,
+                0.249973,
+                0.107245
+              ]
+            },
+            {
+              "label": "O2",
+              "position": [
+                0.57941,
+                0.04058,
+                0.192828
+              ]
+            },
+            {
+              "label": "O3",
+              "position": [
+                0.821464,
+                0.750016,
+                0.056289
+              ]
+            }
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\edma_deblurred\\cycle_003_deblurred_edma.m40",
+          "count": 3,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.314246,
+                0.749999,
+                0.164236
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.066466,
+                0.251992,
+                0.174612
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.910898,
+                0.256836,
+                0.112574
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle": 4,
+      "maps": {
+        "superflip_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\current_modelfile_for_superflip.xplor",
+          "sha256": "07b15bebe2d81f2d00fea3c47e788342462739e4d17368133e1f57b6d7d7e9c2",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.3271429481538,
+          "std": 0.5552002212434864,
+          "pnma_max_relative_l2": 0.2258291002757277,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22234717657079978,
+            0.15104265446985546,
+            0.21941721994742022,
+            0.2146389613494347,
+            0.1409221771456944,
+            0.2258291002757277,
+            0.06461093800923187
+          ]
+        },
+        "undamped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\current_modelfile.xplor",
+          "sha256": "e111a54ebbc075a16cafadee4372af9a90dfecc9edf8c527bb92826f5ba2bc2a",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1576.3271429481538,
+          "std": 0.5552002212434864,
+          "pnma_max_relative_l2": 0.2258291002757277,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22234717657079978,
+            0.15104265446985546,
+            0.21941721994742022,
+            0.2146389613494347,
+            0.1409221771456944,
+            0.2258291002757277,
+            0.06461093800923187
+          ]
+        },
+        "damped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_damped_modelfile.xplor",
+          "sha256": "45acb6e6137a66c82608f4dbf215c3bb2ad9b60b73f26c8b22f7556261aa0515",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1585.7364212113534,
+          "std": 0.5558885717353563,
+          "pnma_max_relative_l2": 0.22514655835384298,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22171907765623333,
+            0.15388695204116534,
+            0.21957377537472464,
+            0.21503738882460333,
+            0.14285308134929275,
+            0.22514655835384298,
+            0.06675133424807976
+          ]
+        },
+        "raw_superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_superflip.xplor",
+          "sha256": "4209b2285ce6c9e66fe721e24c7ea82b82771e3ebf809b019d2de287990ae143",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": -0.01540539000006902,
+          "std": 3.8700714599832757,
+          "pnma_max_relative_l2": 8.530295580087958e-07,
+          "pnma_operation_relative_l2": [
+            0.0,
+            8.245413414387056e-07,
+            8.283478734751885e-07,
+            7.599335939134778e-07,
+            6.826716293857635e-07,
+            8.530295580087958e-07,
+            7.983011226908793e-07,
+            6.849371824221955e-07
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_deblurred.xplor",
+          "sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1607.6919841213798,
+          "std": 0.5587445793758631,
+          "pnma_max_relative_l2": 0.22461158540489873,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22145411969892567,
+            0.16284596794903772,
+            0.22174444545739766,
+            0.21794616582169424,
+            0.14990124071561106,
+            0.22461158540489873,
+            0.07279345388365575
+          ]
+        }
+      },
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\edma_superflip\\cycle_004_superflip_edma.m40",
+          "count": 5,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.312536,
+                0.749975,
+                0.164301
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.06518,
+                0.249973,
+                0.173142
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.925543,
+                0.250028,
+                0.101985
+              ]
+            },
+            {
+              "label": "O2",
+              "position": [
+                0.58074,
+                0.04608,
+                0.19679
+              ]
+            },
+            {
+              "label": "O3",
+              "position": [
+                0.803479,
+                0.749991,
+                0.053783
+              ]
+            }
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\edma_deblurred\\cycle_004_deblurred_edma.m40",
+          "count": 3,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.314973,
+                0.750472,
+                0.163129
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064552,
+                0.251523,
+                0.17723
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.421612,
+                0.248758,
+                0.39207
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle": 5,
+      "maps": {
+        "superflip_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\current_modelfile_for_superflip.xplor",
+          "sha256": "708771a7bdf6250d32b901f85244fc81f6146fcf5d798a4589a2319838bd1576",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1585.7364212113534,
+          "std": 0.5558885717353563,
+          "pnma_max_relative_l2": 0.22514655835384298,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22171907765623333,
+            0.15388695204116534,
+            0.21957377537472464,
+            0.21503738882460333,
+            0.14285308134929275,
+            0.22514655835384298,
+            0.06675133424807976
+          ]
+        },
+        "undamped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\current_modelfile.xplor",
+          "sha256": "45acb6e6137a66c82608f4dbf215c3bb2ad9b60b73f26c8b22f7556261aa0515",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1585.7364212113534,
+          "std": 0.5558885717353563,
+          "pnma_max_relative_l2": 0.22514655835384298,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22171907765623333,
+            0.15388695204116534,
+            0.21957377537472464,
+            0.21503738882460333,
+            0.14285308134929275,
+            0.22514655835384298,
+            0.06675133424807976
+          ]
+        },
+        "damped_input": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\cycle_005_damped_modelfile.xplor",
+          "sha256": "e1dae5b3e10b7543b89052d586d8cc045078cd50df69d10353bca7b76176c383",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1588.6578888789065,
+          "std": 0.5551440738659444,
+          "pnma_max_relative_l2": 0.22425147021954206,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.2208017327012887,
+            0.1584540079394979,
+            0.21532152800370702,
+            0.21109431409391174,
+            0.14784508749451897,
+            0.22425147021954206,
+            0.06546030765100735
+          ]
+        },
+        "raw_superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\cycle_005_superflip.xplor",
+          "sha256": "071997a6bbdd35b1b779192b370a70f750359910748876950dfa31863233aa7e",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": -0.0004917999995086575,
+          "std": 3.8700674470508196,
+          "pnma_max_relative_l2": 1.8585965636263667e-06,
+          "pnma_operation_relative_l2": [
+            0.0,
+            1.8148508065806697e-06,
+            1.760411422347375e-06,
+            1.8585965636263667e-06,
+            1.8273994375633123e-06,
+            1.7559558811052275e-06,
+            1.8316911781943307e-06,
+            1.7281758884830015e-06
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\cycle_005_deblurred.xplor",
+          "sha256": "ef2a972c213dc4393c6ad1e409625464fe404a2c07ed1e165527fbaa27180130",
+          "shape": [
+            36,
+            30,
+            48
+          ],
+          "sum": 1595.475022579384,
+          "std": 0.554417086436557,
+          "pnma_max_relative_l2": 0.22507776858279335,
+          "pnma_operation_relative_l2": [
+            0.0,
+            0.22177736785056243,
+            0.17379054158877377,
+            0.20771218313336734,
+            0.20404697059738391,
+            0.1646592425345973,
+            0.22507776858279335,
+            0.06400755643055862
+          ]
+        }
+      },
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\edma_superflip\\cycle_005_superflip_edma.m40",
+          "count": 5,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.31223,
+                0.749975,
+                0.165812
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.064224,
+                0.249973,
+                0.170781
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.921615,
+                0.25003,
+                0.102516
+              ]
+            },
+            {
+              "label": "O2",
+              "position": [
+                0.578654,
+                0.044284,
+                0.199845
+              ]
+            },
+            {
+              "label": "O3",
+              "position": [
+                0.426668,
+                0.750044,
+                0.249804
+              ]
+            }
+          ]
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_005\\edma_deblurred\\cycle_005_deblurred_edma.m40",
+          "count": 3,
+          "atoms": [
+            {
+              "label": "Pb1",
+              "position": [
+                0.314715,
+                0.749588,
+                0.165738
+              ]
+            },
+            {
+              "label": "S1",
+              "position": [
+                0.065005,
+                0.251443,
+                0.17039
+              ]
+            },
+            {
+              "label": "O1",
+              "position": [
+                0.421555,
+                0.251857,
+                0.39312
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cycle": 6,
+      "maps": {},
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_006\\edma_superflip\\cycle_006_superflip_edma.m40",
+          "count": null,
+          "atoms": null
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_006\\edma_deblurred\\cycle_006_deblurred_edma.m40",
+          "count": null,
+          "atoms": null
+        }
+      }
+    },
+    {
+      "cycle": 7,
+      "maps": {},
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_007\\edma_superflip\\cycle_007_superflip_edma.m40",
+          "count": null,
+          "atoms": null
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_007\\edma_deblurred\\cycle_007_deblurred_edma.m40",
+          "count": null,
+          "atoms": null
+        }
+      }
+    },
+    {
+      "cycle": 8,
+      "maps": {},
+      "edma": {
+        "superflip": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_008\\edma_superflip\\cycle_008_superflip_edma.m40",
+          "count": null,
+          "atoms": null
+        },
+        "deblurred": {
+          "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_008\\edma_deblurred\\cycle_008_deblurred_edma.m40",
+          "count": null,
+          "atoms": null
+        }
+      }
+    }
+  ]
+}

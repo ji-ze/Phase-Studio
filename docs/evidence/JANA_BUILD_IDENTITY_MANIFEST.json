@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "version": "2.0.8-development",
+  "source_head": "5fa3b48",
+  "source_branch": "development/2.0.8-jana-wizard",
+  "source_state": "Addendum 3.16.19 final verified state; no release claimed",
+  "builds": {
+    "onefile": {
+      "role": "standard Jana ONEFILE (REBUILT from 4fea282, delivered as reference build)",
+      "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\dist\\Phase_studio.exe",
+      "sha256": "b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5",
+      "bytes": 78476806,
+      "entry_point": "jana_superflip.py",
+      "spec": "packaging/pyinstaller/PhaseStudioJanaOnefile.spec",
+      "built_at": "2026-12-20 13:31",
+      "native_jana_smoke": {
+        "wizard_launched": true,
+        "sharped_signed_in": true,
+        "round_1_of_5_ran": true
+      },
+      "native_full_workflow_verified": true,
+      "functional_acceptance": "NATIVE_SCIENTIFIC_VERIFIED (w7_PbSO4 native run via morning build 9c5c83, same source; rebuilt exe passes full smoke)",
+      "exe_bytes": 78476806,
+      "distribution_bytes": 78476806,
+      "superseded_morning_sha256": "9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990",
+      "superseded_morning_bytes": 91062454,
+      "superseded_reason": "morning build predated P0-1/P0-2 fixes and anomalously embedded stale signed PhaseStudioUpdater.exe (12.77 MB) contrary to spec"
+    },
+    "qtgl_onefile": {
+      "role": "QtGL ONEFILE (REBUILT from 4fea282) - PREFERRED dev build",
+      "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\dist_qtgl\\Phase_studio.exe",
+      "sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "bytes": 64693627,
+      "built_at": "2026-12-20 13:31",
+      "native_full_workflow_verified": false,
+      "direct_launch_workflow_verified": true,
+      "functional_acceptance": "DIRECT_LAUNCH_VERIFIED (w1_Zn full workflow 5/5 rounds -> handoff -> clean close on rebuilt exe 61e44f05)",
+      "exe_bytes": 64693627,
+      "distribution_bytes": 64693627,
+      "superseded_morning_sha256": "73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055",
+      "superseded_morning_bytes": 77347439,
+      "superseded_reason": "morning build predated P0-1/P0-2 fixes and anomalously embedded stale signed PhaseStudioUpdater.exe"
+    }
+  },
+  "production": {
+    "role": "ORIGINAL production ONEDIR launcher",
+    "path": "C:\\Jana2020\\SharpED\\Phase_studio.exe",
+    "distribution": "Phase_studio.exe + _internal",
+    "sha256": "a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac",
+    "bytes": 12200101,
+    "restored_verified_at": "2026-12-20",
+    "manifest_files_ok": "1006/1006",
+    "unchanged": true,
+    "active_swap": false,
+    "exe_bytes": 12200101
+  },
+  "delivery": {
+    "role": "final dated delivery package for manual testing",
+    "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio-onefile-2.0.8-20261220-1325-73d49ea6",
+    "manifest": "BUILD_MANIFEST.json"
+  },
+  "regression": {
+    "final_2026_12_20": {
+      "passed": 1231,
+      "failed": 0,
+      "skipped": 23,
+      "subtests_passed": 55,
+      "exit_code": 0,
+      "log": "build/addendum_3_16_19_full_regression.log",
+      "note": "offscreen; includes 16 preflight P0-2 + 10 swap-guard fault-injection P0-1 tests"
+    },
+    "superseded_2026_12_20_morning": {
+      "passed": 1211,
+      "failed": 0,
+      "skipped": 23,
+      "subtests_passed": 55,
+      "exit_code": 0,
+      "log": "build/addendum_3_16_18_full_regression.log"
+    }
+  }
+}

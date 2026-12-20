@@ -1,0 +1,516 @@
+{
+  "verifier": "w7-round-history-v1",
+  "job": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4",
+  "cases": [
+    {
+      "run_id": "run_0001",
+      "candidate_id": "run_0001:sharped:c001:t0.50:c50ecf2920dd",
+      "selected_cycle": 1,
+      "completed_cycles": 5,
+      "configured_cycles": 5,
+      "effective_feedback_cycles": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "effective_feedback_count": 4,
+      "selected_reflection_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797523622422410600,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0001\\observed_unique_for_superflip.hkl",
+        "records": 384,
+        "role": "actual Superflip input",
+        "sha256": "8c63c454e2a49f7fe18879a9eeed87ddf92c645e8cb3f762e279585d02f6569d",
+        "status": "Available"
+      },
+      "next_cycle_reflections_not_selected_round_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797523639485895300,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0001\\cycle_002_map_feedback_for_superflip.hkl",
+        "role": "next-cycle written reflections",
+        "sha256": "07586b8dc174e267f69fc53d88ae3ad854e7820d81ce137f9791771e2590e08c",
+        "status": "Available"
+      },
+      "initialization_model": {
+        "bytes": null,
+        "path": null,
+        "reason": "argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'",
+        "role": "actual initialization model/map",
+        "sha256": null,
+        "status": "Unavailable"
+      },
+      "edma_threshold": "0.50 sigma",
+      "chain": [
+        {
+          "cycle": 2,
+          "previous_feedback_sha256": "07586b8dc174e267f69fc53d88ae3ad854e7820d81ce137f9791771e2590e08c",
+          "actual_input_sha256": "07586b8dc174e267f69fc53d88ae3ad854e7820d81ce137f9791771e2590e08c",
+          "matches": true
+        },
+        {
+          "cycle": 3,
+          "previous_feedback_sha256": "fce68bc04f5546848176879009f4117e36d7bb862f6ee5eb24f7addd9b30a177",
+          "actual_input_sha256": "fce68bc04f5546848176879009f4117e36d7bb862f6ee5eb24f7addd9b30a177",
+          "matches": true
+        },
+        {
+          "cycle": 4,
+          "previous_feedback_sha256": "503637098aacff0196e4198b318dce0ca43a6c7259889adbd1484a6a553530ee",
+          "actual_input_sha256": "503637098aacff0196e4198b318dce0ca43a6c7259889adbd1484a6a553530ee",
+          "matches": true
+        },
+        {
+          "cycle": 5,
+          "previous_feedback_sha256": "8f0245ebc91ebf90232fb27aef12039b1401ab39501ee50eb7661349ff80d9d0",
+          "actual_input_sha256": "8f0245ebc91ebf90232fb27aef12039b1401ab39501ee50eb7661349ff80d9d0",
+          "matches": true
+        }
+      ],
+      "handoff": {
+        "manifest": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\handoff_manifest.txt",
+        "run_id": "run_0001",
+        "cycle": 1,
+        "candidate_id": "run_0001:sharped:c001:t0.50:c50ecf2920dd",
+        "threshold": "0.50 sigma",
+        "handed": true,
+        "artifacts": {
+          "PbSO4_Superflip-deb.xplor": {
+            "role": "selected map sidecar",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0001\\cycle_001\\cycle_001_deblurred.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip-deb.xplor",
+            "declared_sha256": "e10e18ba3540adde1a6ad3871d5f2a4a9bad205de6bb6f7941aa717c68426667",
+            "snapshot_sha256": "e10e18ba3540adde1a6ad3871d5f2a4a9bad205de6bb6f7941aa717c68426667",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "e10e18ba3540adde1a6ad3871d5f2a4a9bad205de6bb6f7941aa717c68426667"
+          },
+          "PbSO4_Superflip.m81": {
+            "role": "selected map density (m81)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-wcktgmgf\\converted.m81",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip.m81",
+            "declared_sha256": "8606d334a0f0c27b14d10f5a07058d3fffc75e202dc5a83639f23d8b02c949ba",
+            "snapshot_sha256": "8606d334a0f0c27b14d10f5a07058d3fffc75e202dc5a83639f23d8b02c949ba",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m80": {
+            "role": "selected candidate protocol output (m80)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-wcktgmgf\\converted.m80",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip.m80",
+            "declared_sha256": "5c1ce757a5932d48ce158abd1e9cadbab6ca284482211e8b2b58b6719d0b0f58",
+            "snapshot_sha256": "5c1ce757a5932d48ce158abd1e9cadbab6ca284482211e8b2b58b6719d0b0f58",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m50": {
+            "role": "Jana/Superflip project context (m50)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-wcktgmgf\\original_project.m50",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip.m50",
+            "declared_sha256": "d706016ab917517d002085e6f5f729c8bcea441035adfa6946ae99154f99abc3",
+            "snapshot_sha256": "d706016ab917517d002085e6f5f729c8bcea441035adfa6946ae99154f99abc3",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-ready.xplor": {
+            "role": "Jana-ready selected map",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-wcktgmgf\\converted.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip-ready.xplor",
+            "declared_sha256": "f6256c0937bd21dfc9babaf2364d14d60f47cdfb847760515832424ebb62cf41",
+            "snapshot_sha256": "f6256c0937bd21dfc9babaf2364d14d60f47cdfb847760515832424ebb62cf41",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-phase-studio-model-prediction-cycle_001-0p50sigma.cif": {
+            "role": "exact selected EDMA CIF",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0001\\cycle_001\\edma_deblurred\\cycle_001_deblurred_edma.cif",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip-phase-studio-model-prediction-cycle_001-0p50sigma.cif",
+            "declared_sha256": "c50ecf2920dd62d2b9ba255b24f4639d039f7aa4321b5f956318cab99172e68c",
+            "snapshot_sha256": "c50ecf2920dd62d2b9ba255b24f4639d039f7aa4321b5f956318cab99172e68c",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "c50ecf2920dd62d2b9ba255b24f4639d039f7aa4321b5f956318cab99172e68c"
+          },
+          "PbSO4_Superflip_tmp.m40": {
+            "role": "exact selected EDMA writem40 input",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0001\\cycle_001\\edma_deblurred\\cycle_001_deblurred_edma.m40",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\PbSO4_Superflip_tmp.m40",
+            "declared_sha256": "d5b326be78d0cce684dbe888fac8da68c9415b16959394090e89d337da29ba8c",
+            "snapshot_sha256": "d5b326be78d0cce684dbe888fac8da68c9415b16959394090e89d337da29ba8c",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "d5b326be78d0cce684dbe888fac8da68c9415b16959394090e89d337da29ba8c"
+          },
+          "density_alignment.json": {
+            "role": "density frame validation",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-wcktgmgf\\density_alignment.json",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0002\\handed_to_jana\\density_alignment.json",
+            "declared_sha256": "196ee072a8ca8f7bd566ddb3d13e011863409c5047396e703ced3b0f16e35d4e",
+            "snapshot_sha256": "196ee072a8ca8f7bd566ddb3d13e011863409c5047396e703ced3b0f16e35d4e",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          }
+        }
+      },
+      "checks": {
+        "handoff_run_matches": true,
+        "handoff_cycle_matches": true,
+        "handoff_completed": true,
+        "older_than_completed_round": true,
+        "all_chain_links_match": true,
+        "all_snapshot_hashes_match": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-deb.xplor": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-phase-studio-model-prediction-cycle_001-0p50sigma.cif": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip_tmp.m40": true,
+        "selected_deblur_map_sha256": true,
+        "selected_deblur_edma_cif_sha256": true,
+        "selected_deblurred_jana_model_sha256": true
+      },
+      "technical_provenance_result": "PASS",
+      "scientific_quality_result": "NOT_ASSESSED_BY_THIS_VERIFIER"
+    },
+    {
+      "run_id": "run_0003",
+      "candidate_id": "run_0003:sharped:c003:t0.50:5bf28baabef9",
+      "selected_cycle": 3,
+      "completed_cycles": 5,
+      "configured_cycles": 5,
+      "effective_feedback_cycles": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "effective_feedback_count": 4,
+      "selected_reflection_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797525183655991600,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_003_map_feedback_for_superflip.hkl",
+        "records": 384,
+        "role": "actual Superflip input",
+        "sha256": "6afeca682881f68ab8a03738f929d7a9ee311e0152254b5bc0b74ab5407f9606",
+        "status": "Available"
+      },
+      "next_cycle_reflections_not_selected_round_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797525192968571600,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_004_map_feedback_for_superflip.hkl",
+        "role": "next-cycle written reflections",
+        "sha256": "39cc7b8257cb4d889dcb90f89a67557403697a69b2146b0e6676f0a62069f187",
+        "status": "Available"
+      },
+      "initialization_model": {
+        "bytes": 631279,
+        "format": ".xplor",
+        "mtime_ns": 1797525183839018100,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_002\\cycle_002_damped_modelfile.xplor",
+        "role": "actual initialization model/map",
+        "sha256": "1829c4cb45d65c2ac0fae01ca990392f983c409b3199738f6289c7621739d9b7",
+        "status": "Available"
+      },
+      "edma_threshold": "0.50 sigma",
+      "chain": [
+        {
+          "cycle": 2,
+          "previous_feedback_sha256": "0b59e98bcdbce51fee7efed8563a78401b9123a9f0033a2cce1cd37aaa8a7eb6",
+          "actual_input_sha256": "0b59e98bcdbce51fee7efed8563a78401b9123a9f0033a2cce1cd37aaa8a7eb6",
+          "matches": true
+        },
+        {
+          "cycle": 3,
+          "previous_feedback_sha256": "6afeca682881f68ab8a03738f929d7a9ee311e0152254b5bc0b74ab5407f9606",
+          "actual_input_sha256": "6afeca682881f68ab8a03738f929d7a9ee311e0152254b5bc0b74ab5407f9606",
+          "matches": true
+        },
+        {
+          "cycle": 4,
+          "previous_feedback_sha256": "39cc7b8257cb4d889dcb90f89a67557403697a69b2146b0e6676f0a62069f187",
+          "actual_input_sha256": "39cc7b8257cb4d889dcb90f89a67557403697a69b2146b0e6676f0a62069f187",
+          "matches": true
+        },
+        {
+          "cycle": 5,
+          "previous_feedback_sha256": "7330607767403e2c3762c6b90350202879ae37b391151393d116e138cb4b0fe9",
+          "actual_input_sha256": "7330607767403e2c3762c6b90350202879ae37b391151393d116e138cb4b0fe9",
+          "matches": true
+        }
+      ],
+      "handoff": {
+        "manifest": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\handoff_manifest.txt",
+        "run_id": "run_0003",
+        "cycle": 3,
+        "candidate_id": "run_0003:sharped:c003:t0.50:5bf28baabef9",
+        "threshold": "0.50 sigma",
+        "handed": true,
+        "artifacts": {
+          "PbSO4_Superflip-deb.xplor": {
+            "role": "selected map sidecar",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_003\\cycle_003_deblurred.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip-deb.xplor",
+            "declared_sha256": "035977e740d27fc32c332336b5f50deb6113f3e502d417e205feaeb314cacb3c",
+            "snapshot_sha256": "035977e740d27fc32c332336b5f50deb6113f3e502d417e205feaeb314cacb3c",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "035977e740d27fc32c332336b5f50deb6113f3e502d417e205feaeb314cacb3c"
+          },
+          "PbSO4_Superflip.m81": {
+            "role": "selected map density (m81)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-myg3uotj\\converted.m81",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip.m81",
+            "declared_sha256": "682b39a0716e36a38c1ed6d7af3d76784c130aefb6ad286294200cc9eca1c78d",
+            "snapshot_sha256": "682b39a0716e36a38c1ed6d7af3d76784c130aefb6ad286294200cc9eca1c78d",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m80": {
+            "role": "selected candidate protocol output (m80)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-myg3uotj\\converted.m80",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip.m80",
+            "declared_sha256": "e1e9a5ada11099526e5cccef53830d886cd52cd92f5ac8c0bc424ca7b172b1c3",
+            "snapshot_sha256": "e1e9a5ada11099526e5cccef53830d886cd52cd92f5ac8c0bc424ca7b172b1c3",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m50": {
+            "role": "Jana/Superflip project context (m50)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-myg3uotj\\original_project.m50",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip.m50",
+            "declared_sha256": "d706016ab917517d002085e6f5f729c8bcea441035adfa6946ae99154f99abc3",
+            "snapshot_sha256": "d706016ab917517d002085e6f5f729c8bcea441035adfa6946ae99154f99abc3",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-ready.xplor": {
+            "role": "Jana-ready selected map",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-myg3uotj\\converted.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip-ready.xplor",
+            "declared_sha256": "fe8e78acf7e0c274a106df57fef7414460bbff96ce7cfb8d23ee222824b129be",
+            "snapshot_sha256": "fe8e78acf7e0c274a106df57fef7414460bbff96ce7cfb8d23ee222824b129be",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-phase-studio-model-prediction-cycle_003-0p50sigma.cif": {
+            "role": "exact selected EDMA CIF",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_003\\edma_deblurred\\cycle_003_deblurred_edma.cif",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip-phase-studio-model-prediction-cycle_003-0p50sigma.cif",
+            "declared_sha256": "5bf28baabef971ac72fe505f26654d36fdc21bcdaf97ad8f5f51a98d48d85c58",
+            "snapshot_sha256": "5bf28baabef971ac72fe505f26654d36fdc21bcdaf97ad8f5f51a98d48d85c58",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "5bf28baabef971ac72fe505f26654d36fdc21bcdaf97ad8f5f51a98d48d85c58"
+          },
+          "PbSO4_Superflip_tmp.m40": {
+            "role": "exact selected EDMA writem40 input",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0003\\cycle_003\\edma_deblurred\\cycle_003_deblurred_edma.m40",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\PbSO4_Superflip_tmp.m40",
+            "declared_sha256": "1e4bf957060a99a449d1548102b83d12ff36bda37085b9fafebbc1287eb2f6ff",
+            "snapshot_sha256": "1e4bf957060a99a449d1548102b83d12ff36bda37085b9fafebbc1287eb2f6ff",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "1e4bf957060a99a449d1548102b83d12ff36bda37085b9fafebbc1287eb2f6ff"
+          },
+          "density_alignment.json": {
+            "role": "density frame validation",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-myg3uotj\\density_alignment.json",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0004\\handed_to_jana\\density_alignment.json",
+            "declared_sha256": "38e3f6f45615145614a330bc2f80c4634568e638611671ffae56807608aba633",
+            "snapshot_sha256": "38e3f6f45615145614a330bc2f80c4634568e638611671ffae56807608aba633",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          }
+        }
+      },
+      "checks": {
+        "handoff_run_matches": true,
+        "handoff_cycle_matches": true,
+        "handoff_completed": true,
+        "older_than_completed_round": true,
+        "all_chain_links_match": true,
+        "all_snapshot_hashes_match": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-deb.xplor": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-phase-studio-model-prediction-cycle_003-0p50sigma.cif": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip_tmp.m40": true,
+        "selected_deblur_map_sha256": true,
+        "selected_deblur_edma_cif_sha256": true,
+        "selected_deblurred_jana_model_sha256": true
+      },
+      "technical_provenance_result": "PASS",
+      "scientific_quality_result": "NOT_ASSESSED_BY_THIS_VERIFIER"
+    },
+    {
+      "run_id": "run_0004",
+      "candidate_id": "run_0004:sharped:c004:t0.50:ee4f423fc7b4",
+      "selected_cycle": 4,
+      "completed_cycles": 5,
+      "configured_cycles": 5,
+      "effective_feedback_cycles": [],
+      "effective_feedback_count": 0,
+      "selected_reflection_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797527993669063700,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\observed_unique_for_superflip.hkl",
+        "records": 384,
+        "role": "actual Superflip input",
+        "sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+        "status": "Available"
+      },
+      "next_cycle_reflections_not_selected_round_input": {
+        "bytes": 18927,
+        "format": ".hkl",
+        "mtime_ns": 1797527993669063700,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\observed_unique_for_superflip.hkl",
+        "role": "next-cycle written reflections",
+        "sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+        "status": "Available"
+      },
+      "initialization_model": {
+        "bytes": 631279,
+        "format": ".xplor",
+        "mtime_ns": 1797528029698960400,
+        "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_003\\cycle_003_damped_modelfile.xplor",
+        "role": "actual initialization model/map",
+        "sha256": "e111a54ebbc075a16cafadee4372af9a90dfecc9edf8c527bb92826f5ba2bc2a",
+        "status": "Available"
+      },
+      "edma_threshold": "0.50 sigma",
+      "chain": [
+        {
+          "cycle": 2,
+          "previous_feedback_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "actual_input_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "matches": true
+        },
+        {
+          "cycle": 3,
+          "previous_feedback_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "actual_input_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "matches": true
+        },
+        {
+          "cycle": 4,
+          "previous_feedback_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "actual_input_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "matches": true
+        },
+        {
+          "cycle": 5,
+          "previous_feedback_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "actual_input_sha256": "5aaf404829efa1713c61ae05605ce1a01d125c7d63bebbedc46814d9d9b0ec44",
+          "matches": true
+        }
+      ],
+      "handoff": {
+        "manifest": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\handoff_manifest.txt",
+        "run_id": "run_0004",
+        "cycle": 4,
+        "candidate_id": "run_0004:sharped:c004:t0.50:ee4f423fc7b4",
+        "threshold": "0.50 sigma",
+        "handed": true,
+        "artifacts": {
+          "PbSO4_Superflip-deb.xplor": {
+            "role": "selected map sidecar",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_deblurred.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip-deb.xplor",
+            "declared_sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+            "snapshot_sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2"
+          },
+          "PbSO4_Superflip.m81": {
+            "role": "selected map density (m81)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-91e3kfq9\\converted.m81",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip.m81",
+            "declared_sha256": "253949cd47445fc510c5c51680cf2c5437c15dc560bc3fc921aa5a47317ff5df",
+            "snapshot_sha256": "253949cd47445fc510c5c51680cf2c5437c15dc560bc3fc921aa5a47317ff5df",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m80": {
+            "role": "selected candidate protocol output (m80)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-91e3kfq9\\converted.m80",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip.m80",
+            "declared_sha256": "706e8a3610d7a3b495c603c0dffeca2244510b0ce498089dcafba5983b27d572",
+            "snapshot_sha256": "706e8a3610d7a3b495c603c0dffeca2244510b0ce498089dcafba5983b27d572",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip.m50": {
+            "role": "Jana/Superflip project context (m50)",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-91e3kfq9\\original_project.m50",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip.m50",
+            "declared_sha256": "7a1dcbc9fc06d9baa8451ad551ce8b8bd89918a93574a6b57841ba6d5843746e",
+            "snapshot_sha256": "7a1dcbc9fc06d9baa8451ad551ce8b8bd89918a93574a6b57841ba6d5843746e",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-ready.xplor": {
+            "role": "Jana-ready selected map",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-91e3kfq9\\converted.xplor",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip-ready.xplor",
+            "declared_sha256": "fc22b370a05974ad4483eb59c0aa138336aec2f946fe525ec79b33e9ac50d23b",
+            "snapshot_sha256": "fc22b370a05974ad4483eb59c0aa138336aec2f946fe525ec79b33e9ac50d23b",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          },
+          "PbSO4_Superflip-phase-studio-model-prediction-cycle_004-0p50sigma.cif": {
+            "role": "exact selected EDMA CIF",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\edma_deblurred\\cycle_004_deblurred_edma.cif",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip-phase-studio-model-prediction-cycle_004-0p50sigma.cif",
+            "declared_sha256": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c",
+            "snapshot_sha256": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c"
+          },
+          "PbSO4_Superflip_tmp.m40": {
+            "role": "exact selected EDMA writem40 input",
+            "source": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\edma_deblurred\\cycle_004_deblurred_edma.m40",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip_tmp.m40",
+            "declared_sha256": "210353b51e976f48c29ca5c048d3a2d239ff8db2520be35abf475ecaf98d3dd3",
+            "snapshot_sha256": "210353b51e976f48c29ca5c048d3a2d239ff8db2520be35abf475ecaf98d3dd3",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": "210353b51e976f48c29ca5c048d3a2d239ff8db2520be35abf475ecaf98d3dd3"
+          },
+          "density_alignment.json": {
+            "role": "density frame validation",
+            "source": "C:\\Users\\GolemDev\\AppData\\Local\\Temp\\psjh-91e3kfq9\\density_alignment.json",
+            "snapshot": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\density_alignment.json",
+            "declared_sha256": "a389fdb526d7d2e223e51a3cd2f9d9460d78880f3eb5eb9d8fb83ead95bfdb7c",
+            "snapshot_sha256": "a389fdb526d7d2e223e51a3cd2f9d9460d78880f3eb5eb9d8fb83ead95bfdb7c",
+            "snapshot_matches": true,
+            "source_sha256_if_retained": null
+          }
+        }
+      },
+      "checks": {
+        "handoff_run_matches": true,
+        "handoff_cycle_matches": true,
+        "handoff_completed": true,
+        "older_than_completed_round": true,
+        "all_chain_links_match": true,
+        "all_snapshot_hashes_match": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-deb.xplor": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip-phase-studio-model-prediction-cycle_004-0p50sigma.cif": true,
+        "snapshot_matches_retained_source:PbSO4_Superflip_tmp.m40": true,
+        "selected_deblur_map_sha256": true,
+        "selected_deblur_edma_cif_sha256": true,
+        "selected_deblurred_jana_model_sha256": true
+      },
+      "technical_provenance_result": "PASS",
+      "scientific_quality_result": "NOT_ASSESSED_BY_THIS_VERIFIER"
+    }
+  ],
+  "summary": {
+    "runs": 3,
+    "technical_provenance_pass": 3,
+    "older_round_selections": {
+      "run_0001": 1,
+      "run_0003": 3,
+      "run_0004": 4
+    },
+    "effective_feedback_counts": {
+      "run_0001": 4,
+      "run_0003": 4,
+      "run_0004": 0
+    },
+    "scientific_quality": "NOT_ASSESSED; existing symmetry FAIL remains authoritative"
+  }
+}

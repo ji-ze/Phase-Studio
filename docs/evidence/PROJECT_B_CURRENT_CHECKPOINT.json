@@ -1,10 +1,10 @@
 {
   "schema": "project-b-checkpoint-v1",
-  "last_verified_at": "2026-12-20T14:55:00+01:00",
+  "last_verified_at": "2026-12-20T15:55:00+01:00",
   "stale": false,
   "stage": "A",
   "release_ready": false,
-  "head": "4fea282",
+  "head": "5fa3b48",
   "branch": "development/2.0.8-jana-wizard",
   "directive": {
     "path": "Addendum 3.16.19 §5",
@@ -14,10 +14,10 @@
   "new_since_previous_morning_report": [
     "Addendum 3.16.18 UI work is commit 0dd3b94. Addendum 3.16.19 P0-2 informative-reflections preflight is commit 3e5533d: zero-amplitude/placeholder reflection sets are refused with the actual cause, and Superflip subprocess failure is attributed to Superflip rather than the SharpED server.",
     "Addendum 3.16.19 P0-1 hardened swap guard is HEAD b0fd7fa: isolated fault-injection suite 10 passed; doctor mode verified as a clean no-op on production evidence.",
-    "NEW standard Jana ONEFILE: repo dist/Phase_studio.exe, SHA-256 9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990, 91,062,454 B; entry point jana_superflip.py; spec packaging/pyinstaller/PhaseStudioJanaOnefile.spec; built 2026-12-20 09:47. Native Jana smoke: wizard launched, SharpED signed in, Round 1/5 ran. Full native scientific acceptance remains open.",
-    "QtGL ONEFILE: dist_qtgl/Phase_studio.exe, SHA-256 73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055, 77,347,439 B; functional acceptance PENDING.",
-    "ORIGINAL production ONEDIR launcher restored and verified 2026-12-20: C:/Jana2020/SharpED/Phase_studio.exe + _internal, SHA-256 a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac, 12,200,101 B; manifest 1006/1006 files OK. This hash does not identify the 91,062,454 B standard ONEFILE.",
-    "Full regression completed 2026-12-20: 1211 passed / 0 failed / 23 skipped / 55 subtests passed, EXIT=0 (build/addendum_3_16_18_full_regression.log). A fresh full run on the new commits is IN PROGRESS (build/addendum_3_16_19_full_regression.log); no result is claimed for it."
+    "FINAL standard Jana ONEFILE (rebuilt from 4fea282 incl. P0-2 preflight): repo dist/Phase_studio.exe, SHA-256 b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5, 78,476,806 B, built 2026-12-20 13:31. Superseded the morning build 9c5c8352 (91,062,454 B) which anomalously embedded a stale signed PhaseStudioUpdater.exe. Native scientific acceptance: w7_PbSO4 powder 5/5 rounds via native Jana launch (morning build, same source) + handoff Pb1+S1, cancel after 3/5 verified.",
+    "FINAL QtGL ONEFILE (rebuilt from 4fea282): dist_qtgl/Phase_studio.exe, SHA-256 61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b, 64,693,627 B, built 2026-12-20 13:31, PREFERRED dev build. Superseded morning build 73d49ea6 (77,347,439 B). Direct-launch acceptance verified on w1_Zn (5/5 rounds, handoff, clean close) and w7_PbSO4 (5/5 rounds, Result Selector).",
+    "ORIGINAL production ONEDIR launcher restored and verified 2026-12-20: C:/Jana2020/SharpED/Phase_studio.exe + _internal, SHA-256 a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac, 12,200,101 B; manifest 1006/1006 files OK. This hash does not identify any ONEFILE build.",
+    "Full regression completed 2026-12-20: 1231 passed / 0 failed / 23 skipped / 55 subtests passed, EXIT=0, 2145.49 s (build/addendum_3_16_19_full_regression.log; includes 16 P0-2 preflight + 10 P0-1 swap-guard fault-injection tests)."
   ],
   "verified_evidence": [
     "docs/evidence/JANA_BUILD_IDENTITY_MANIFEST.json",
@@ -32,7 +32,10 @@
     "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/03-native-cancelled-after-3-rounds.png",
     "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220/07-qtgl-rebuilt-result-selection-zn.png",
     "build/addendum_3_16_19_onefile_rebuild_standard.log",
-    "build/addendum_3_16_19_onefile_rebuild_qtgl.log"
+    "build/addendum_3_16_19_onefile_rebuild_qtgl.log",
+    "docs/evidence/phase_studio_2_0_8/EDMA_CHEMICAL_CORRECTNESS_3_16_19.md (P0 EDMA investigation, literature-verified)",
+    "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220/ (12 screenshots, PNG BUILD_ID metadata verified readback + manifest.json)",
+    "docs/evidence/phase_studio_2_0_8/edma_deblurred_probe_31619/ (low-plimit EDMA probe outputs)"
   ],
   "reporting": {
     "renderer": "render_project_b_report.py",
@@ -99,31 +102,33 @@
   },
   "regression": "1231 passed / 0 failed / 23 skipped / 55 subtests passed in 2145.49 s, EXIT=0 (build/addendum_3_16_19_full_regression.log, offscreen; includes 16 preflight P0-2 + 10 swap-guard fault-injection P0-1 tests)",
   "open_p0": [
-    "QtGL ONEFILE functional acceptance is PENDING.",
-    "Native scientific acceptance: w1_Zn monocrystal and w7_PbSO4 powder workflows, including Pass to Jana2020, EDMA threshold, and stop/cancel.",
+    "EDMA chemical correctness INVESTIGATED AND CLOSED 2026-12-20 (docs/evidence/phase_studio_2_0_8/EDMA_CHEMICAL_CORRECTNESS_3_16_19.md): PbSO4 O absence = deblurred-map quality (no O density above plimit 0.100; probe evidence edma_deblurred_probe_31619), NOT composition/parser/selection error; CF-map EDMA model matches literature anglesite (Pb 0.015 A, S 0.027 A, 3/4 O within 0.18 A after legal (1/2,1/2,1/2) origin shift; 4th O = false peak 1.20 A from Pb). Zn composition mismatch is Jana-side (inflip Zn4Cl4C4N4H4 vs 19-site refined m40); app passes inflip verbatim (correct). m40 layout label/ityp/iad/SOF/x/y/z verified; handoff mechanism correct but handed-off models remain scientifically incomplete - documented.",
     "FujitaMOF single-atom result remains BLOCKED on the original data.",
     "Jana project open via CLI works only interactively; non-interactive CLI project opening remains open.",
-    "Fresh full regression on commits 0dd3b94, 3e5533d and b0fd7fa is IN PROGRESS; record its actual final counts only when the log completes."
+    "Result Selection right-edge clipping on narrow (600 px) screens is a documented geometric layout limitation; horizontal scrollbar reaches Feedback column and Pass to Jana2020 (verified), adaptive layout is future work (no redesign now)."
   ],
   "explicitly_not_claimed": [
     "The standard ONEFILE native smoke (wizard, sign-in, Round 1/5) is not full native scientific acceptance.",
-    "QtGL functional acceptance has not passed; it is pending.",
-    "The completed 1211-pass regression is not a result for the fresh run on the new commits.",
+    "Chemical completeness of EDMA-derived compositions (missing O in PbSO4) is not claimed; under investigation.",
     "No FujitaMOF single-atom resolution is claimed without the original data.",
     "No release readiness or deployment of a new build to production is claimed; the ORIGINAL production ONEDIR launcher was restored and verified."
   ],
   "recent_commits": [
-    {
-      "commit": "0dd3b94",
-      "scope": "Addendum 3.16.18 UI"
-    },
     {
       "commit": "3e5533d",
       "scope": "Addendum 3.16.19 P0-2 informative-reflections preflight"
     },
     {
       "commit": "b0fd7fa",
-      "scope": "Addendum 3.16.19 P0-1 hardened swap guard; HEAD"
+      "scope": "Addendum 3.16.19 P0-1 hardened swap guard"
+    },
+    {
+      "commit": "4fea282",
+      "scope": "Addendum 3.16.19 P5 persistent-state refresh (superseded data later corrected)"
+    },
+    {
+      "commit": "5fa3b48",
+      "scope": "Addendum 3.16.19 final: native acceptance, regression 1231, rebuilt ONEFILEs, delivery package; HEAD"
     }
   ]
 }

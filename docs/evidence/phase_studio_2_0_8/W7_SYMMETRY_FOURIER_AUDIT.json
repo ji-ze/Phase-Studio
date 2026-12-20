@@ -1,0 +1,285 @@
+{
+  "result": "ANALYSIS_COMPLETE_NOT_A_WORKFLOW_PASS",
+  "selected_candidate": "run_0004:sharped:c004:t0.50:ee4f423fc7b4",
+  "cif": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip-phase-studio-model-prediction-cycle_004-0p50sigma.cif",
+  "cif_sha256": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c",
+  "operations": 8,
+  "observed_reflections": 384,
+  "friedel_symmetry_closure_reflections": 2568,
+  "equivalent_pairs": 8052,
+  "hkl_box_maxima": [
+    10,
+    6,
+    8
+  ],
+  "maps": {
+    "raw_superflip": {
+      "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_superflip.xplor",
+      "sha256": "4209b2285ce6c9e66fe721e24c7ea82b82771e3ebf809b019d2de287990ae143",
+      "shape": [
+        36,
+        30,
+        48
+      ],
+      "cell": [
+        8.4827,
+        5.4002,
+        6.9621,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "sum": -0.01540539000006902,
+      "integral": -9.477458990860318e-05,
+      "mean": -2.971718750013314e-07,
+      "std": 3.8700714599832757,
+      "min": -5.7942,
+      "max": 88.663,
+      "pnma_relative_l2": 8.530295580087958e-07,
+      "equivalent_complex_relative_errors": {
+        "count": 8052,
+        "max": 0.0009239904771665929,
+        "rms": 3.5334294159166634e-05,
+        "median": 2.1141170188254702e-07
+      },
+      "equivalent_intensity_relative_errors": {
+        "count": 8052,
+        "max": 0.0014143082439111517,
+        "rms": 4.689592674218797e-05,
+        "median": 2.1494516226571368e-07
+      },
+      "systematic_absences": {
+        "count": 240,
+        "amplitude_rms": 0.0005502649473966048,
+        "amplitude_max": 0.0012791843767876456,
+        "allowed_count": 4400,
+        "allowed_amplitude_rms": 3024.528205025947,
+        "absent_to_allowed_rms_ratio": 1.819341431441153e-07
+      },
+      "observed_fourier": {
+        "count": 384,
+        "complex_relative_l2_to_raw": 0.0,
+        "strong_quartile_weighted_absolute_phase_error_rad": 1.710963998903947e-24
+      }
+    },
+    "deblurred": {
+      "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\phase_studio_full_run_PbSO4_Superflip\\run_0004\\cycle_004\\cycle_004_deblurred.xplor",
+      "sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+      "shape": [
+        36,
+        30,
+        48
+      ],
+      "cell": [
+        8.4827,
+        5.4002,
+        6.9621,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "sum": 1607.6919841213798,
+      "integral": 9.890586898077213,
+      "mean": 0.031012576854193286,
+      "std": 0.5587445793758631,
+      "min": 0.0,
+      "max": 28.9383,
+      "pnma_relative_l2": 0.22461158540489873,
+      "equivalent_complex_relative_errors": {
+        "count": 8052,
+        "max": 1.9999272895681237,
+        "rms": 0.5346409555343689,
+        "median": 0.13807360080403502
+      },
+      "equivalent_intensity_relative_errors": {
+        "count": 8052,
+        "max": 0.9934616068076757,
+        "rms": 0.26632110786049923,
+        "median": 0.062149054290345396
+      },
+      "systematic_absences": {
+        "count": 240,
+        "amplitude_rms": 48.33763415845156,
+        "amplitude_max": 117.87570283101226,
+        "allowed_count": 4400,
+        "allowed_amplitude_rms": 391.35820271676994,
+        "absent_to_allowed_rms_ratio": 0.12351251059233327
+      },
+      "observed_fourier": {
+        "count": 384,
+        "complex_relative_l2_to_raw": 0.8881429505206405,
+        "strong_quartile_weighted_absolute_phase_error_rad": 0.04772563224212799
+      }
+    },
+    "superflip_perform_symmetry": {
+      "path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\docs\\evidence\\phase_studio_2_0_8\\symmetry_probe_run4\\w7_deblur_symmetrized.xplor",
+      "sha256": "80478f1cee6ca97294467dc26d10074a3076b34b4ebd7cbc775f3301230d2e2a",
+      "shape": [
+        36,
+        30,
+        48
+      ],
+      "cell": [
+        8.4827,
+        5.4002,
+        6.9621,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "sum": 1607.6874048466998,
+      "integral": 9.890558726191927,
+      "mean": 0.031012488519419363,
+      "std": 0.5577560812138755,
+      "min": -0.24426,
+      "max": 25.282,
+      "pnma_relative_l2": 4.0817721535541667e-07,
+      "equivalent_complex_relative_errors": {
+        "count": 8052,
+        "max": 3.221686211856721e-06,
+        "rms": 5.005426956243585e-07,
+        "median": 1.4846177644848476e-07
+      },
+      "equivalent_intensity_relative_errors": {
+        "count": 8052,
+        "max": 5.879688495326306e-06,
+        "rms": 7.537277931396561e-07,
+        "median": 1.680949104926118e-07
+      },
+      "systematic_absences": {
+        "count": 240,
+        "amplitude_rms": 3.723270469753334e-05,
+        "amplitude_max": 0.0001028217788441932,
+        "allowed_count": 4400,
+        "allowed_amplitude_rms": 391.0801741193224,
+        "absent_to_allowed_rms_ratio": 9.520478705262434e-08
+      },
+      "observed_fourier": {
+        "count": 384,
+        "complex_relative_l2_to_raw": 0.8872919018479009,
+        "strong_quartile_weighted_absolute_phase_error_rad": 4.2212273615539424e-08
+      }
+    },
+    "independent_group_projection": {
+      "path": null,
+      "sha256": null,
+      "shape": [
+        36,
+        30,
+        48
+      ],
+      "cell": [
+        8.4827,
+        5.4002,
+        6.9621,
+        90.0,
+        90.0,
+        90.0
+      ],
+      "sum": 1607.6919841213798,
+      "integral": 9.890586898077213,
+      "mean": 0.031012576854193286,
+      "std": 0.5543406763897716,
+      "min": 2.3843146355074997e-14,
+      "max": 25.0027125,
+      "pnma_relative_l2": 1.208949289719619e-16,
+      "equivalent_complex_relative_errors": {
+        "count": 8052,
+        "max": 1.050024482122482e-12,
+        "rms": 3.914621762228408e-14,
+        "median": 5.949672771065334e-16
+      },
+      "equivalent_intensity_relative_errors": {
+        "count": 8052,
+        "max": 1.9804732338186377e-12,
+        "rms": 6.356474489131738e-14,
+        "median": 3.4193568858694973e-16
+      },
+      "systematic_absences": {
+        "count": 240,
+        "amplitude_rms": 2.4942675662516365e-14,
+        "amplitude_max": 1.3135772976990349e-13,
+        "allowed_count": 4400,
+        "allowed_amplitude_rms": 389.3535758894223,
+        "absent_to_allowed_rms_ratio": 6.406176084433899e-17
+      },
+      "observed_fourier": {
+        "count": 384,
+        "complex_relative_l2_to_raw": 0.8876749719863053,
+        "strong_quartile_weighted_absolute_phase_error_rad": 3.732561506959943e-08
+      },
+      "pointwise_relative_l2_to_superflip_symmetry": 0.04779355479489515
+    }
+  },
+  "run3_cycle4_repartitioning_hypothesis": {
+    "raw_superflip": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 105.76003511173303,
+        "rms": 21.9087958592215,
+        "changed_values_above_5e-4": 271
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.09573048352814817,
+        "rms": 0.029439418547739835,
+        "median": 0.0017561234179771512
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 105.76003512606849,
+        "rms": 21.908795856238562
+      },
+      "fallback_groups": 0
+    },
+    "deblurred": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 0.0,
+        "rms": 0.0,
+        "changed_values_above_5e-4": 0
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.0,
+        "rms": 0.0,
+        "median": 0.0
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 9.625779284760938e-08,
+        "rms": 2.9223289968478856e-08
+      },
+      "fallback_groups": 0
+    },
+    "independent_group_projection": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 65.1009261805236,
+        "rms": 13.902142538524185,
+        "changed_values_above_5e-4": 271
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.42020655443574984,
+        "rms": 0.05434749412837954,
+        "median": -0.0010061699652841039
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 65.1009262259117,
+        "rms": 13.902142538613772
+      },
+      "fallback_groups": 0
+    }
+  },
+  "superflip_origin_search": {
+    "log": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\docs\\evidence\\phase_studio_2_0_8\\symmetry_probe_run4\\superflip_symmetrized_deblur\\w7_deblur_symmetrized.superflip.log",
+    "origin": [
+      0.9993,
+      0.9992,
+      0.9992
+    ],
+    "overall_agreement_factor_percent": 1.1,
+    "note": "perform symmetry included origin search; it is not identical to fixed-origin arithmetic group projection"
+  },
+  "limits": [
+    "No application parameter or standard workflow was changed.",
+    "Independent group projection is an analytic comparator, not a proposed replacement.",
+    "The projected repartitioning result is hypothetical and was not sent to Superflip or EDMA."
+  ]
+}

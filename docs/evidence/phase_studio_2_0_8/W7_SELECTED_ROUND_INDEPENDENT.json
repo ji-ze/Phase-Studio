@@ -1,0 +1,110 @@
+{
+  "handoff": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana",
+  "verifier": "independent-no-phase-studio",
+  "direct_dft_self_test_relative_error": 8.440865372718829e-16,
+  "grid": [
+    48,
+    30,
+    36
+  ],
+  "xplor_sections": 36,
+  "m80_coefficients": 24360,
+  "xplor_trailer_mean_relative_error": 7.463361340309532e-07,
+  "xplor_trailer_std_relative_error": 1.0369243558669148e-06,
+  "m81_xplor_relative_l2": 1.42998246261833e-07,
+  "fourier_convention": "F=(V/N)*conj(FFT(rho))",
+  "fourier_max_relative_error": 5.072270913944137e-06,
+  "fourier_candidate_errors": {
+    "F=(V/N)*conj(FFT(rho))": 5.072270913944137e-06,
+    "F=(N/V)*conj(FFT(rho))": 26420.714258997854,
+    "F=(V/N)*FFT(rho)": 0.1465732734367043,
+    "F=(N/V)*FFT(rho)": 26420.714258997854
+  },
+  "cell_volume_angstrom3": 318.92180209913397,
+  "strong_reflection_max_phase_error_degrees": 0.002279928623352885,
+  "friedel_pairs": 507,
+  "friedel_max_relative_error": 1.011061007422199e-06,
+  "f000_m80": [
+    9.8906,
+    -0.0
+  ],
+  "f000_from_density": 9.890586898077213,
+  "f000_relative_error": 1.3246843250973222e-06,
+  "map_symmetry_max_relative_l2": 0.22461158540489873,
+  "m50_cell_match": true,
+  "cif_cell_match": true,
+  "m50_cif_symmetry_match": true,
+  "cif_m40_model_match": true,
+  "atoms": [
+    {
+      "label": "Pb1",
+      "local_maximum": true,
+      "peak": 23.3364,
+      "percentile": 0.9999035493827161
+    },
+    {
+      "label": "S1",
+      "local_maximum": true,
+      "peak": 2.40453,
+      "percentile": 0.9971064814814815
+    },
+    {
+      "label": "O1",
+      "local_maximum": true,
+      "peak": 0.42015,
+      "percentile": 0.992554012345679
+    }
+  ],
+  "selected_candidate_provenance": {
+    "cif_hash_match": true,
+    "m40_hash_match": true,
+    "map_hash_match": true,
+    "grid_match": true,
+    "cell_match": true,
+    "candidate_id": "run_0004:sharped:c004:t0.50:ee4f423fc7b4",
+    "candidate_hash_binding": true
+  },
+  "manifest_artifacts": {
+    "PbSO4_Superflip-deb.xplor": {
+      "size": 631273,
+      "sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+      "pass": true
+    },
+    "PbSO4_Superflip.m81": {
+      "size": 218880,
+      "sha256": "253949cd47445fc510c5c51680cf2c5437c15dc560bc3fc921aa5a47317ff5df",
+      "pass": true
+    },
+    "PbSO4_Superflip.m80": {
+      "size": 4238640,
+      "sha256": "706e8a3610d7a3b495c603c0dffeca2244510b0ce498089dcafba5983b27d572",
+      "pass": true
+    },
+    "PbSO4_Superflip_tmp.m40": {
+      "size": 428,
+      "sha256": "210353b51e976f48c29ca5c048d3a2d239ff8db2520be35abf475ecaf98d3dd3",
+      "pass": true
+    },
+    "PbSO4_Superflip.m50": {
+      "size": 710,
+      "sha256": "7a1dcbc9fc06d9baa8451ad551ce8b8bd89918a93574a6b57841ba6d5843746e",
+      "pass": true
+    },
+    "PbSO4_Superflip-phase-studio-model-prediction-cycle_004-0p50sigma.cif": {
+      "size": 708,
+      "sha256": "ee4f423fc7b4e9740fe107543c48d038e1795be4290dae699a8e227be48c0c6c",
+      "pass": true
+    },
+    "density_alignment.json": {
+      "size": 1543,
+      "sha256": "a389fdb526d7d2e223e51a3cd2f9d9460d78880f3eb5eb9d8fb83ead95bfdb7c",
+      "pass": true
+    }
+  },
+  "manifest_handed_yes": true,
+  "manifest_artifact_count": 7,
+  "fails": [
+    "Map symmetry mismatch 2.246e-01"
+  ],
+  "result": "FAIL"
+}

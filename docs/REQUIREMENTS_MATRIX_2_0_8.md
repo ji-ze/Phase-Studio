@@ -14,21 +14,68 @@ ledger záznamy zůstávají historickými důkazy; nepřebíjejí tyto aktuáln
 
 | Build / artefakt | Cesta | SHA-256 | Velikost | Acceptance |
 |---|---|---|---:|---|
-| NEW standard Jana ONEFILE | `dist/Phase_studio.exe` | `9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990` | 91,062,454 B | **PARTIAL:** nativně v Jana spuštěn wizard, SharpED přihlášení a Round 1/5; plná vědecká acceptance PENDING |
-| QtGL ONEFILE | `dist_qtgl/Phase_studio.exe` | `73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055` | 77,347,439 B | **PENDING:** functional acceptance nebyla provedena |
+| FINAL standard Jana ONEFILE (rebuilt ze 4fea282) | `dist/Phase_studio.exe` | `b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5` | 78,476,806 B | **VERIFIED (reference build):** nativní smoke (wizard, přihlášení, Round 1/5); nativní vědecká acceptance w7_PbSO4 (5/5 kol, handoff, cancel) proběhla na morning buildu 9c5c83 (stejný zdroj) |
+| FINAL QtGL ONEFILE (rebuilt ze 4fea282) — PREFERRED | `dist_qtgl/Phase_studio.exe` | `61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b` | 64,693,627 B | **VERIFIED (direct launch):** w1_Zn 5/5 kol → handoff → čistý close; w7_PbSO4 5/5 kol → Result Selector |
 | ORIGINAL production ONEDIR launcher | `C:/Jana2020/SharpED/Phase_studio.exe` + `_internal` | `a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac` | 12,200,101 B | **VERIFIED:** restored 2026-12-20, manifest 1006/1006 souborů OK |
 
-Standardní ONEFILE používá entry point `jana_superflip.py` a spec
-`packaging/pyinstaller/PhaseStudioJanaOnefile.spec`; build 2026-12-20 09:47.
-Hash `a09728…` patří výhradně původnímu 12,200,101 B ONEDIR launcheru, nikoli
-91,062,454 B standardnímu ONEFILE.
+Oba final buildy vznikly 2026-12-20 13:31 ze stromu `4fea282` (včetně P0-2 preflight);
+standardní používá entry point `jana_superflip.py` a spec
+`packaging/pyinstaller/PhaseStudioJanaOnefile.spec`. Morning buildy
+`9c5c8352` (91,062,454 B) a `73d49ea6` (77,347,439 B) jsou SUPERSEDED
+(předcházely P0-1/P0-2; anomálně obsahovaly starý podepsaný
+PhaseStudioUpdater.exe 12.77 MB proti spec). Dodej: adresář doručení
+`PhaseStudio-onefile-2.0.8-20261220-1325-73d49ea6` je pojmenovaný podle
+morning QtGL hashe — pojmenování je historické, obsah je final
+(b3d8ce… / 61e44f…, viz `BUILD_MANIFEST.json` uvnitř). Hash `a09728…`
+patří výhradně původnímu 12,200,101 B ONEDIR launcheru, nikoli žádnému ONEFILE.
+
+### Updater — přesný dopad odstranění z QtGL ONEFILE (P1, user 3.16.19-final)
+
+- **Fakt:** QtGL build (61e44f…, 64,693,627 B) je postaven z test-only specu
+  `_test_jana_onefile.spec`, který nebalí `phase_studio/updater/PhaseStudioUpdater.exe`
+  (ověřeno: 0 výskytů v Analysis-00.toc; standardní build jej obsahuje).
+  Rozdíl 78,476,806 − 64,693,627 B ≈ 13.78 MB odpovídá především tomuto odstranění
+  (dll/pyd sady obou buildů jsou téměř totožné: 216 vs 218 souborů).
+- **Dopad za běhu:** `installation()` v `update_runtime.py` vyžaduje platné
+  `distribution.json` + helper `PhaseStudioUpdater.exe` se SHA-256 shodou; bez
+  updateru vyhodí `UpdateVerificationError` („no valid updater ownership
+  metadata — use the one-time manual migration“) → **automatické self-update je
+  v QtGL buildu neaktivní**. Zůstává: kontrola dostupnosti nové verze
+  (`public_installation_status` → fetch_offer) a **manuální stažení** — degradace
+  je bezpečná (graceful), aplikace funguje normálně.
+- **Dopad na bezpečnost aktualizací:** ŽÁDNÝ. Bezpečnostní model aktualizací
+  (podepsaný `release-manifest.sig` proti TRUSTED_KEYS, SHA-256 kontrola
+  helperu v `distribution.json`, HTTPS GitHub API, striktní validace assetů
+  — přesně 6 očekávaných souborů, prefixy URL, limity velikosti) zůstává v
+  kódu i v distribution buildech nedotčen. QtGL build se aktualizačního kanálu
+  prostě neúčastní — není co zabezpečit.
+- **Rozlišení variant (user):**
+  1. *Samostatný vývojový EXE pro ruční distribuci* = QtGL ONEFILE 61e44f…
+     (64.69 MB). Bez automatických aktualizací — přijatelné pro ruční
+     distribuci; uživatel nahrazuje soubor ručně, kontrola verze jej upozorní.
+  2. *Finální distribuční varianta* = standard Jana ONEFILE b3d8ce… (78.48 MB,
+     `PhaseStudioJanaOnefile.spec` s reálným updaterem) nebo produkční ONEDIR
+     a09728… (launcher 12.2 MB + `_internal`) — s plně funkčním zabezpečeným
+     aktualizačním řetězcem. **Nic z bezpečnostních funkcí aktualizací nebylo
+     kvůli velikosti odstraněno** — odlehčená varianta je jen vývojová/direct
+     launch cesta, nikoli distribuční.
 
 ### Regrese 2026-12-20
 
 | Běh | Stav | Výsledek / log |
 |---|---|---|
-| Dokončená plná sada | **VERIFIED** | 1211 passed / 0 failed / 23 skipped / 55 subtests passed, `EXIT=0`; `build/addendum_3_16_18_full_regression.log` |
-| Nový běh na commitech `0dd3b94`, `3e5533d`, `b0fd7fa` | **IN PROGRESS** | `build/addendum_3_16_19_full_regression.log`; výsledek zatím netvrdit |
+| Finální plná sada (nové commity) | **VERIFIED** | 1231 passed / 0 failed / 23 skipped / 55 subtests passed, `EXIT=0`, 2145.49 s; `build/addendum_3_16_19_full_regression.log` (obsahuje 16 P0-2 preflight + 10 P0-1 fault-injection testů) |
+| Ranní běh (historický) | **VERIFIED** | 1211 passed / 0 failed / 23 skipped / 55 subtests passed, `EXIT=0`; `build/addendum_3_16_18_full_regression.log` |
+
+### Rozlišení testů podle buildu (user 3.16.19-final)
+
+| Co | Kde proběhlo | Build | Důkaz |
+|---|---|---|---|
+| Regresní pytest sada (1231 testů) | CLI, venv | žádný EXE (zdrojový strom `5fa3b48`) | `build/addendum_3_16_19_full_regression.log` |
+| Nativní smoke + vědecká acceptance w7_PbSO4 (5/5 kol, handoff, cancel) | GUI | standard ONEFILE morning `9c5c8352…` (91,062,454 B, SUPERSEDED, stejný zdroj 4fea282) | dřívější evidence dneška; morning report |
+| Zn 5/5 kol → handoff → čistý close; PbSO4 5/5 kol → Result Selector | GUI, direct launch | **QtGL ONEFILE `61e44f05…`** (64,693,627 B) | `jobs_316_19/w1_Zn/.../run_0004`, `jobs_316_19/w7_PbSO4/.../run_0005+`; screenshoty `qtgl-31619-20261220/` (01–07 z morning 73d49ea…, 08–12 hires z 61e44f…) |
+| Skutečné spuštění z Jana2020 (nativní import modelu do projektu, P-D import) | Jana2020 GUI, PID-level | Jana2020 build (`C:/Jana2020`) + m40 zapisovaný app | W7 P-D import 12–17 (Pb1/S1/O1); dnešní run_0005 handoff `PbSO4_Superflip_tmp.m40` |
+| Produkční ONEDIR restore | filesystem | ORIGINAL ONEDIR `a09728…` (12,200,101 B) | manifest 1006/1006 souborů OK |
 
 ### Fix ledger — Addendum 3.16.19
 
@@ -42,12 +89,25 @@ Hash `a09728…` patří výhradně původnímu 12,200,101 B ONEDIR launcheru, n
 
 ### Otevřená acceptance / blokace
 
-1. **PENDING:** QtGL ONEFILE functional acceptance.
-2. **PENDING:** nativní vědecká acceptance `w1_Zn` monocrystal a `w7_PbSO4` powder,
-   včetně Pass to Jana2020, EDMA threshold a stop/cancel.
-3. **BLOCKED:** FujitaMOF single-atom výsledek — chybí původní data.
-4. **OPEN:** otevření Jana projektu přes CLI funguje pouze interaktivně.
-5. **IN PROGRESS:** nový plný regresní běh; dokončených 1211 PASS nepřenášet na nové commity.
+1. **INVESTIGATED + CLOSED (P0, user 3.16.19-final, 2026-12-20):** chemická
+   správnost EDMA kompozic handoffu — plné šetření v
+   `docs/evidence/phase_studio_2_0_8/EDMA_CHEMICAL_CORRECTNESS_3_16_19.md`.
+   Verdikt: rozpočet PbSO4 správný (Pb4 S4 O16); absence O = kvalita
+   deblurred/SharpED mapy (probe plimit 0.100: jen 1 slabé maximum);
+   CF-mapový EDMA model odpovídá literatuře (anglesit; Pb 0.015 Å, S
+   0.027 Å, 3/4 O do 0.18 Å po posunu počátku (½,½,½); 4. O = falešný pik);
+   m40 layout bez posunu sloupců (validováno na Zn–Cl 2.328 Å); Zn nesoulad
+   kompozice je na straně Jany (inflip), app přenáší verbatim. Handoff
+   mechanismus OK; handed-off modely vědecky neúplné — evidováno.
+   Následují doporučení (neprovedena): CF model pro handoff, oprava w1_Zn
+   inflip, UI ukazatel pokrytí rozpočtu.
+2. **BLOCKED:** FujitaMOF single-atom výsledek — chybí původní data.
+3. **OPEN:** otevření Jana projektu přes CLI funguje pouze interaktivně.
+4. **EVIDENCED (nikoliv bezvadný stav):** oříznutí pravého okraje Result
+   Selection na úzké (<640 px) obrazovce je geometrické omezení layoutu;
+   horizontální scrollbar dostupný (Feedback sloupec a „Pass to Jana2020“
+   dosažitelné, ověřeno); adaptivní layout/zalamování je budoucí práce —
+   bez redesignu teď.
 
 Screenshots pro historickou matici: `build/acceptance-208-development/*.png` (offline,
 fixtury, žádná placená inference; generováno `packaging/tools/capture_208.py`).

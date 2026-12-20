@@ -1,0 +1,1213 @@
+{
+ "w1_Zn/run_0001": {
+  "events_matched": 43,
+  "span_seconds": 175.127,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0001 · run_0001:sharped:c002:t",
+    "gap_seconds": 85.033,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 10 · Jan",
+    "gap_seconds": 13.879,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 14 · Jana m40 9 ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 13 · independent ASU 11 · Jan",
+    "gap_seconds": 9.885,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] Site lineage · raw detected 14 · independent ASU 11 · Jan",
+    "gap_seconds": 9.813,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 12 · independent ASU 10 · Jan",
+    "gap_seconds": 9.765,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 13 · independent ASU 11 · Jan",
+    "gap_seconds": 8.866,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 13 · independent ASU 11 · Jan",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "gap_seconds": 6.224,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 13 · independent ASU 11 · Jan",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "gap_seconds": 6.038,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 12 · independent ASU 10 · Jan",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 14 · Jana m40 9 ",
+    "gap_seconds": 5.985,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "gap_seconds": 5.853,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 10 · Jan",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 15 · Jana m40 9 ",
+    "gap_seconds": 5.599,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 2 Jana2020 selected map: cycle_002\\cycle_002_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 2   Density frame preserved: shift (0,0,0), relative L2 1.70583e",
+    "gap_seconds": 4.446,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w2_Zn_recheck/run_0001": {
+  "events_matched": 53,
+  "span_seconds": 856.011,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0001 · run_0001:sharped:c003:t",
+    "gap_seconds": 765.694,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 15.937,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.787,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 16 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.569,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.556,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.533,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.886,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.708,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.701,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.604,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.136,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 3 Jana2020 selected map: cycle_003\\cycle_003_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 3   Density frame preserved: shift (0,0,0), relative L2 1.59081e",
+    "gap_seconds": 4.517,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0001": {
+  "events_matched": 53,
+  "span_seconds": 128.117,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0001 · run_0001:sharped:c005:t",
+    "gap_seconds": 41.028,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 11.768,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.902,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 16 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.757,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.735,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.665,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.876,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.807,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.793,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.439,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.432,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 5 Jana2020 selected map: cycle_005\\cycle_005_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 5   Density frame preserved: shift (0,0,0), relative L2 1.70763e",
+    "gap_seconds": 4.588,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0002": {
+  "events_matched": 53,
+  "span_seconds": 133.594,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0002 · run_0002:sharped:c003:t",
+    "gap_seconds": 49.104,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.792,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.723,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.636,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.633,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.585,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.972,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.857,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.776,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.536,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.246,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 3 Jana2020 selected map: cycle_003\\cycle_003_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 3   Density frame preserved: shift (0,0,0), relative L2 1.54597e",
+    "gap_seconds": 4.355,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0003": {
+  "events_matched": 53,
+  "span_seconds": 848.335,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0003 · run_0003:sharped:c001:t",
+    "gap_seconds": 766.184,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.724,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.6,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 16 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.586,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.549,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 7.562,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.897,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.82,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.713,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.709,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.416,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 1 Jana2020 selected map: cycle_001\\cycle_001_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 1   Density frame preserved: shift (0,0,0), relative L2 1.58783e",
+    "gap_seconds": 4.36,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0004": {
+  "events_matched": 65,
+  "span_seconds": 803.693,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from review_edma.m4",
+    "gap_seconds": 636.426,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from review_edma.m4",
+    "gap_seconds": 23.689,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from review_edma.m4",
+    "gap_seconds": 18.563,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0004 · run_0004:sharped:c004:t",
+    "gap_seconds": 18.359,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 15.949,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 10.653,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.801,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.631,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.493,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.788,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.767,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.684,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0005": {
+  "events_matched": 53,
+  "span_seconds": 473.228,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0005 · run_0005:sharped:c005:t",
+    "gap_seconds": 384.068,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 13.781,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.862,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.748,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.734,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.573,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.914,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.825,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.822,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.714,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.447,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 5 Jana2020 selected map: cycle_005\\cycle_005_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 5   Density frame preserved: shift (0,0,0), relative L2 1.56286e",
+    "gap_seconds": 4.412,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0006": {
+  "events_matched": 29,
+  "span_seconds": 83.706,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 14 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 13.877,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.998,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.87,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.685,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.646,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.979,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.863,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.745,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.39,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.178,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana",
+    "to": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "gap_seconds": 2.05,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0007": {
+  "events_matched": 53,
+  "span_seconds": 374.045,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0007 · run_0007:sharped:c003:t",
+    "gap_seconds": 288.782,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.96,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 16 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.726,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 13 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.65,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.59,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.538,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 6.244,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 10 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 5.798,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 11 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.744,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.708,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.485,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 3 Jana2020 selected map: cycle_003\\cycle_003_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 3   Density frame preserved: shift (0,0,0), relative L2 1.56313e",
+    "gap_seconds": 4.35,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w6_import_A/run_0008": {
+  "events_matched": 53,
+  "span_seconds": 370.997,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0008 · run_0008:sharped:c001:t",
+    "gap_seconds": 284.777,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 13.711,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.79,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.607,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 9.467,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 15 · independent ASU 6 · Jana m40 6 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_",
+    "gap_seconds": 7.689,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_004_supe",
+    "gap_seconds": 6.003,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_005_supe",
+    "gap_seconds": 5.854,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_003_supe",
+    "gap_seconds": 5.781,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 12 · independent ASU 6 · Jana",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_002_supe",
+    "gap_seconds": 5.463,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Superflip]   EDMA: C:\\Jana2020\\SUPERFLIP\\EDMA.exe",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 6 typed sites from cycle_001_supe",
+    "gap_seconds": 5.29,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][Jana2020] cycle 1 Jana2020 selected map: cycle_001\\cycle_001_deblurred.xplor · S",
+    "to": "+00:00 [DIAGNOSTIC][Workflow] cycle 1   Density frame preserved: shift (0,0,0), relative L2 1.58743e",
+    "gap_seconds": 4.35,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w7_PbSO4/run_0001": {
+  "events_matched": 53,
+  "span_seconds": 189.026,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0001 · run_0001:sharped:c001:t",
+    "gap_seconds": 126.995,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 39 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 13.318,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 39 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 9.33,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 37 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 9.244,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 35 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 7.145,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 40 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 7.118,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][SharpED]   EDMA: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_001_supe",
+    "gap_seconds": 3.428,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_005_supe",
+    "gap_seconds": 2.5,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_004_supe",
+    "gap_seconds": 2.292,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 2 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_003_supe",
+    "gap_seconds": 2.23,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 2 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_002_supe",
+    "gap_seconds": 2.2,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w7_PbSO4/run_0002": {
+  "events_matched": 51,
+  "span_seconds": 457.921,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 38 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [USER_PROGRESS][Autosolve] [Autosolve] Opening Result Selection (recommended Superflip result",
+    "gap_seconds": 376.584,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [USER_PROGRESS][Autosolve] [Autosolve] Opening Result Selection (recommended Superflip result",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0002 · run_0002:sharped:c004:t",
+    "gap_seconds": 31.67,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 36 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 13.292,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 39 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_",
+    "gap_seconds": 9.14,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 36 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_",
+    "gap_seconds": 7.35,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 41 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_",
+    "gap_seconds": 7.048,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 5 · independent ASU 5 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_005_supe",
+    "gap_seconds": 2.356,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 5 · independent ASU 5 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_003_supe",
+    "gap_seconds": 2.314,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 4 · independent ASU 5 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_004_supe",
+    "gap_seconds": 2.191,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 3 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_002_supe",
+    "gap_seconds": 2.06,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][SharpED]   EDMA: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_001_supe",
+    "gap_seconds": 2.058,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w7_PbSO4/run_0003": {
+  "events_matched": 53,
+  "span_seconds": 184.06,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0003 · run_0003:sharped:c003:t",
+    "gap_seconds": 127.477,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 38 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 13.381,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 38 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 7.321,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 38 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 7.182,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 37 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 7.129,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 38 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 6.958,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][SharpED]   EDMA: C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_001_supe",
+    "gap_seconds": 2.383,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_004_supe",
+    "gap_seconds": 2.321,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_005_supe",
+    "gap_seconds": 2.308,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_003_supe",
+    "gap_seconds": 2.271,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] Site lineage · raw detected 3 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_002_supe",
+    "gap_seconds": 2.147,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ },
+ "w7_PbSO4/run_0004": {
+  "events_matched": 53,
+  "span_seconds": 80.036,
+  "phases_over_2s": [
+   {
+    "from": "+00:00 [USER_PROGRESS][Jana2020] Opening Jana2020 Result Selection…",
+    "to": "+00:00 [DIAGNOSTIC][Jana2020] [Jana2020] Hand-off candidate · run run_0004 · run_0004:sharped:c004:t",
+    "gap_seconds": 20.039,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 34 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 1   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 13.494,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 28 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 5   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 9.327,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 27 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from cycle_",
+    "gap_seconds": 9.129,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 25 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 7.206,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] Site lineage · raw detected 30 · independent ASU 5 · Jana m40 5 ·",
+    "to": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] CIF mirrors the Jana m40 model: 3 typed sites from cycle_",
+    "gap_seconds": 7.132,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 4   [EDMA] Site lineage · raw detected 3 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_005_supe",
+    "gap_seconds": 2.242,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 3   [EDMA] Site lineage · raw detected 3 · independent ASU 3 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_004_supe",
+    "gap_seconds": 2.196,
+    "subsystem": "",
+    "level": ""
+   },
+   {
+    "from": "+00:00 [DIAGNOSTIC][EDMA] cycle 2   [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana ",
+    "to": "+00:00 [DIAGNOSTIC][EDMA]   [EDMA] CIF mirrors the Jana m40 model: 5 typed sites from cycle_003_supe",
+    "gap_seconds": 2.048,
+    "subsystem": "",
+    "level": ""
+   }
+  ]
+ }
+}

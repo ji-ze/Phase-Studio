@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "status": "FIXED_BEFORE_EXECUTION",
+  "maps": [
+    "raw_superflip",
+    "deblurred",
+    "superflip_perform_symmetry",
+    "independent_group_projection"
+  ],
+  "relative_sigma_thresholds": [0.25, 0.35, 0.50, 0.65],
+  "composition": "Pb4 S4 O16",
+  "selection": "numberofatoms composition",
+  "maxima": "all",
+  "fullcell": "no",
+  "chlimit": 0.25,
+  "chlimlist": "0.0057 relative",
+  "reference": "COD_1528837.cif",
+  "reference_url": "https://www.crystallography.net/cod/1528837.cif",
+  "origin_policy": "Fit one common periodic origin translation from Pb and S anchors; then match all sites under all 8 Pnma operations without further optimization.",
+  "matching_policy": "Species-specific bijective minimum-distance assignment; report all distances and unmatched/extra sites. No threshold or candidate will be selected for production.",
+  "workflow_change": false
+}

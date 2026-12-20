@@ -1,0 +1,17 @@
+{
+  "reference": "COD_9000652.cif",
+  "reference_sha256": "46f39d39da66796171ba3548b8b5366bf712324186da01b09207d3d45c7a19a0",
+  "model": "run_0004/cycle_004 raw_superflip EDMA, corrected Pb4 S4 O16",
+  "old_to_new_axis_order": [1, 2, 0],
+  "axis_signs": [1, 1, 1],
+  "origin_translation_from_Pb_S": [0.000436, -0.000025, 0.497601],
+  "pb_s_translation_disagreement_angstrom": 0.037731615264149626,
+  "bijective_distances_angstrom": {
+    "Pb": 0.0,
+    "S": 0.061516650285439575,
+    "reference_O1_to_model_O1": 0.15641326560000235,
+    "reference_O2_to_model_O3": 0.12347098173340368,
+    "reference_O3_to_model_O2": 0.6909704406629741
+  },
+  "interpretation": "Independent COD cross-check agrees with the corrected COD_1528837 matching. Oxygen labels O2/O3 are not interchangeable during bijective assignment."
+}

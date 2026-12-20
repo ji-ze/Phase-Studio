@@ -1,0 +1,378 @@
+{
+  "version": "2.0.8-development",
+  "controlled_fixture": true,
+  "remote_inference": false,
+  "interactive_jana": false,
+  "cases": [
+    {
+      "source": "superflip",
+      "completed_cycle": 1,
+      "configured_cycles": 1,
+      "partial_candidate_fixture": false,
+      "passed": true,
+      "candidate_id": "controlled-run:superflip:c001:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-phase-studio-phase-rietveld-cycle_001-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-phase-studio-superflip-cycle_001.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "superflip",
+      "completed_cycle": 1,
+      "configured_cycles": 3,
+      "partial_candidate_fixture": true,
+      "passed": true,
+      "candidate_id": "controlled-run:superflip:c001:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-phase-studio-phase-rietveld-cycle_001-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-phase-studio-superflip-cycle_001.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "superflip",
+      "completed_cycle": 3,
+      "configured_cycles": 3,
+      "partial_candidate_fixture": false,
+      "passed": true,
+      "candidate_id": "controlled-run:superflip:c003:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-phase-studio-phase-rietveld-cycle_003-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-phase-studio-superflip-cycle_003.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "superflip",
+      "completed_cycle": 3,
+      "configured_cycles": 5,
+      "partial_candidate_fixture": true,
+      "passed": true,
+      "candidate_id": "controlled-run:superflip:c003:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-phase-studio-phase-rietveld-cycle_003-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-phase-studio-superflip-cycle_003.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "deblurred",
+      "completed_cycle": 1,
+      "configured_cycles": 1,
+      "partial_candidate_fixture": false,
+      "passed": true,
+      "candidate_id": "controlled-run:sharped:c001:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-deb.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-phase-studio-model-prediction-cycle_001-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "deblurred",
+      "completed_cycle": 1,
+      "configured_cycles": 3,
+      "partial_candidate_fixture": true,
+      "passed": true,
+      "candidate_id": "controlled-run:sharped:c001:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-deb.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-phase-studio-model-prediction-cycle_001-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "deblurred",
+      "completed_cycle": 3,
+      "configured_cycles": 3,
+      "partial_candidate_fixture": false,
+      "passed": true,
+      "candidate_id": "controlled-run:sharped:c003:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-deb.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-phase-studio-model-prediction-cycle_003-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    },
+    {
+      "source": "deblurred",
+      "completed_cycle": 3,
+      "configured_cycles": 5,
+      "partial_candidate_fixture": true,
+      "passed": true,
+      "candidate_id": "controlled-run:sharped:c003:t0.50:ee64d3eb18fb",
+      "source_map_sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8",
+      "source_cif_sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de",
+      "source_m40_sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396",
+      "original_files_unchanged": true,
+      "outputs": {
+        "measurement.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip-deb.xplor": {
+          "bytes": 50202,
+          "sha256": "817c0e6f4aabdfc568f82f5d128d640013c6423e4dcf5e35e989118d4ef731a8"
+        },
+        "measurement_Superflip-phase-studio-model-prediction-cycle_003-0p50sigma.cif": {
+          "bytes": 576,
+          "sha256": "ee64d3eb18fbad3ae4cc1ef7c7da57d35186a9704d4d2dbc360ba775f5b472de"
+        },
+        "measurement_Superflip-ready.xplor": {
+          "bytes": 50897,
+          "sha256": "444e6f126f90563a86d7595ce649f56e756fd4d49a9d3460d2d31c6cc236e3a6"
+        },
+        "measurement_Superflip.m50": {
+          "bytes": 73,
+          "sha256": "dbbd3f2c4e48259ab4551296a68a7d72d5cafc5b245d7a55666b7610aeb92741"
+        },
+        "measurement_Superflip.m80": {
+          "bytes": 313200,
+          "sha256": "ec7310ba23bf346bd1a1531388d09db5e57e73157a230afe8688d88763f5190d"
+        },
+        "measurement_Superflip.m81": {
+          "bytes": 18432,
+          "sha256": "869a114001030b3fa0f758599556c1ee3e485237cd7605a5dc77c17dd68207de"
+        },
+        "measurement_Superflip_tmp.m40": {
+          "bytes": 428,
+          "sha256": "62705cd458f605468c5d6c1860a6b30fc729cc1e201731b57b6b645005d04396"
+        }
+      }
+    }
+  ],
+  "missing_context_rejected": true,
+  "passed": true
+}

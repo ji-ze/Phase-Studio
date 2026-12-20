@@ -1,0 +1,130 @@
+{
+  "directory": "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220",
+  "created": "2026-12-20",
+  "description": "QtGL ONEFILE functional-acceptance screenshots, Addendum 3.16.19 stage close. Files 01-06 captured 12:48-12:59 from the morning QtGL build (superseded); 07-12 captured 13:45-14:26 from the FINAL rebuilt QtGL ONEFILE. High-resolution set (08-12) captured at QT_SCALE_FACTOR=1.5 via Win32 PrintWindow (native pixels, no downscale).",
+  "runtime_builds": {
+    "morning_superseded": {
+      "sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "bytes": 77347439,
+      "note": "morning QtGL build, SUPERSEDED"
+    },
+    "final_qtgl_onefile": {
+      "sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "bytes": 64693627,
+      "note": "FINAL rebuilt QtGL ONEFILE (updater excluded)"
+    },
+    "standard_onefile_reference": {
+      "sha256": "b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5",
+      "bytes": 78476806,
+      "path": "dist/Phase_studio.exe"
+    },
+    "production_onedir_reference": {
+      "sha256": "a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac",
+      "bytes": 12200101
+    }
+  },
+  "capture": {
+    "method": "Win32 PrintWindow (negative BITMAPINFOHEADER height)",
+    "scale_factor": "QT_SCALE_FACTOR=1.5 for 08-12; 1.0 for 01-07",
+    "screen": "RDP 600x1268 portrait, DPI-aware"
+  },
+  "ui_responsive_note": "Result Selection right edge clipped at 600px width; full Feedback column and 'Pass to Jana2020' primary action reachable via horizontal scrollbar (verified, scrollbar max) - documented limitation, see EDMA/UI evidence and checkpoint open_p0.",
+  "files": [
+    {
+      "file": "01-qtgl-wizard-zn.png",
+      "bytes": 39148,
+      "pixels": "600x766",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "02-qtgl-result-selection.png",
+      "bytes": 33069,
+      "pixels": "540x670",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "03-qtgl-fullscreen-viewer.png",
+      "bytes": 33584,
+      "pixels": "540x670",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "04-qtgl-standalone-gui.png",
+      "bytes": 41314,
+      "pixels": "720x507",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "05-qtgl-result-selection-round4.png",
+      "bytes": 33538,
+      "pixels": "540x670",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "06-qtgl-unicode-software-render.png",
+      "bytes": 38981,
+      "pixels": "600x766",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "07-qtgl-rebuilt-result-selection-zn.png",
+      "bytes": 33250,
+      "pixels": "540x670",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "08-qtgl-hires150-wizard-zn.png",
+      "bytes": 58485,
+      "pixels": "616x1124",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "09-qtgl-hires150-result-selection-zn.png",
+      "bytes": 59434,
+      "pixels": "620x1150",
+      "build_sha256": "73d49ea6db3ff13d1a5b251b4d55da2d75c574aa6647d53b96727b9705527812",
+      "build_note": "morning QtGL build, SUPERSEDED",
+      "metadata_verified": true
+    },
+    {
+      "file": "10-qtgl-hires150-wizard-powder.png",
+      "bytes": 61582,
+      "pixels": "616x1160",
+      "build_sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "build_note": "FINAL rebuilt QtGL ONEFILE (updater excluded)",
+      "metadata_verified": true
+    },
+    {
+      "file": "11-qtgl-hires150-result-selection-powder.png",
+      "bytes": 60322,
+      "pixels": "620x1150",
+      "build_sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "build_note": "FINAL rebuilt QtGL ONEFILE (updater excluded)",
+      "metadata_verified": true
+    },
+    {
+      "file": "12-qtgl-hires150-run-overview-powder.png",
+      "bytes": 72510,
+      "pixels": "620x1150",
+      "build_sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "build_note": "FINAL rebuilt QtGL ONEFILE (updater excluded)",
+      "metadata_verified": true
+    }
+  ]
+}

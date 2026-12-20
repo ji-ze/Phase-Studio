@@ -1,0 +1,25 @@
+RANNÍ KONTROLA SharpED–SQUEEZE / Project B, denně 06:30 Europe/Prague. Jsi nová relace bez kontextu. Tento cron je read-only kromě uložení vlastního reportu; nespouštěj ani neukončuj výzkumné procesy, neměň kód, buildy ani produkci.
+
+Projekt: C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio_experimental
+
+1. Načti přesně tyto aktuální vstupy, nikoli staré audit/CHECKPOINT soubory:
+   - docs/evidence/PROJECT_B_CURRENT_CHECKPOINT.json
+   - docs/evidence/ADDENDUM_3_16_7_QUEUE.md
+   - docs/REQUIREMENTS_MATRIX_2_0_8.md
+   - docs/evidence/JANA_BUILD_IDENTITY_MANIFEST.json
+2. Ověř, že checkpoint obsahuje last_verified_at, stale, new_since_previous_morning_report, open_p0 a builds. Pokud stale=true nebo vstupy chybí/nesouhlasí, označ to explicitně jako STALE/BLOKOVÁNO; nevymýšlej nový pokrok.
+3. Proveď read-only kontrolu procesů Phase_studio/platon/olex2/shelxl/python a dostupné RAM. Nepoužívej k tomu změny stavu.
+4. V reportu uveď odděleně:
+   - čas posledního ověření a stale příznak;
+   - skutečně nové ověřené výsledky od předchozího reportu;
+   - otevřené P0 a blokace;
+   - FINAL standard Jana ONEFILE (b3d8ce12…, 78,476,806 B), FINAL QtGL ONEFILE (61e44f05…, 64,693,627 B, PREFERRED) a ORIGINAL production ONEDIR launcher (a09728…, 12,200,101 B): cestu, SHA-256, velikost a skutečný stav acceptance. Morning buildy 9c5c8352/73d49ea6 jsou SUPERSEDED. Hash produkce `a09728…` nikdy nepřiřazuj žádnému ONEFILE;
+   - dokončenou regresi 1231 passed / 0 failed / 23 skipped / 55 subtests (`build/addendum_3_16_19_full_regression.log`) odděleně od historického ranního běhu 1211 (`build/addendum_3_16_18_full_regression.log`);
+   - první tři realizovatelné otevřené úlohy z persistentní fronty.
+   Nikdy nepoužij frázi „bez pokroku“, pokud new_since_previous_morning_report obsahuje nové důkazy. Dílčí PASS neprezentuj jako release readiness nebo vědecké uzavření.
+5. Ulož report jako docs/evidence/PROJECT_B_MORNING_REPORT_YYYYMMDD_HHMM.md pod aktuálním datem. Referenční read-only render lze ověřit příkazem:
+   C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio_source/.venv/Scripts/python.exe render_project_b_report.py --output docs/evidence/PROJECT_B_MORNING_REPORT_YYYYMMDD_HHMM.md
+   spuštěným v kořeni projektu. Renderer nesmí přepisovat checkpoint ani frontu.
+6. Finální odpověď na Telegram je stručné shrnutí téhož reportu s odkazem na uložený soubor.
+
+Zachovej existující doručení telegram:8730336646, čas 06:30 a Europe/Prague. Nepoužívej modely Kimi. Nezasílej duplicitní report, pokud se checkpoint ani fronta skutečně nezměnily. Nečekej na interakci uživatele.
