@@ -130,7 +130,7 @@ a = Analysis(
         # Set PHASE_STUDIO_KEEP_AVIF=1 to restore the codec (experimental
         # graphics fallback re-verification uses this).
         [] if os.environ.get("PHASE_STUDIO_KEEP_AVIF") == "1"
-        else ["PIL.AvifImagePlugin"],
+        else ["PIL.AvifImagePlugin"]
     ),
     noarchive=False,
     optimize=0,
