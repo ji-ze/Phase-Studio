@@ -4242,15 +4242,22 @@ def launch_phase_studio_from_jana(
             # Keep it off screen even if a dialog or recovery callback calls show().
             from PySide6.QtCore import Qt
             win.setAttribute(Qt.WA_DontShowOnScreen, True)
-        # Both launches that reach this function (Wizard "Open full
+        # Both Wizard launches that reach this function ("Open full
         # configuration" and Wizard "Phase recycling") are genuinely
         # Wizard-initiated -- set this before any handed-off settings are
         # applied below and before a run can start, so the main window
         # always knows a future completed run is Jana2020-hand-off-eligible,
         # even for a plain "Open full configuration" session that the user
         # drives and completes manually.
-        win.jana_wizard_context.launched_from_jana_wizard = True
-        if auto_start:
+        # (Addendum 3.16.18 §1) The dispatcher's no-arguments launch also
+        # reaches this function with inflip_path=None: that is the STANDALONE
+        # mode without Jana context, not a Wizard launch -- no Jana wizard
+        # context, no single-viewer Jana layout, standalone window title and
+        # distribution. Jana context requires an actual .inflip hand-off.
+        wizard_launched = inflip_path is not None
+        if wizard_launched:
+            win.jana_wizard_context.launched_from_jana_wizard = True
+        if wizard_launched and auto_start:
             # Phase recycling still runs the ordinary full pipeline (start_run()
             # below); this mode only annotates that run as Wizard-initiated so
             # its completion opens the source-specific result selector instead
@@ -4269,21 +4276,23 @@ def launch_phase_studio_from_jana(
             # cover with Phase Studio's own "recommended" preset first, so the
             # values applied below (this Jana2020 run's explicit choices) win.
             win._apply_workflow_preset("recommended")
-        else:
+        elif wizard_launched:
             # "Open full configuration": the user drives the whole workflow
             # manually; no map source is pre-locked and the workflow does not
             # auto-start. Completed runs use the shared result selector.
             win.jana_wizard_context.launch_mode = "full_configuration"
         # The third primary button and window title default to standalone's
         # "Install to Jana2020" / "Phase Studio <version>" at construction;
-        # both Wizard launch paths above just changed jana_wizard_context, so
+        # Wizard launch paths above just changed jana_wizard_context, so
         # re-sync both immediately rather than waiting for the next unrelated
-        # state change.
+        # state change. The no-arguments standalone launch keeps the
+        # construction defaults untouched.
         win._sync_jana_action_button()
         win._sync_window_title()
         # 2.0.8 (Addendum 3.15.10 §3): switch the main window to the single
         # SharpED viewer layout now that the Wizard launch context is set.
-        win._apply_jana_comparison_mode()
+        if wizard_launched:
+            win._apply_jana_comparison_mode()
         if inflip_path is not None and handoff_import is not None:
             splash.set_status("Loading Jana2020 workflow…")
             app.processEvents()
@@ -4323,8 +4332,9 @@ def launch_phase_studio_from_jana(
                     level="DETAIL",
                     subsystem="Jana2020",
                 )
-        win.setWindowTitle(f"Phase Studio {display_version()} for Jana2020")
-        win._phase_studio_distribution = 'jana'
+        if wizard_launched:
+            win.setWindowTitle(f"Phase Studio {display_version()} for Jana2020")
+            win._phase_studio_distribution = 'jana'
         return win
 
     if auto_start:
