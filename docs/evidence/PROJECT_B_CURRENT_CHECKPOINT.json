@@ -1,10 +1,10 @@
 {
   "schema": "project-b-checkpoint-v1",
-  "last_verified_at": "2026-12-20T15:55:00+01:00",
+  "last_verified_at": "2026-12-20T16:10:00+01:00",
   "stale": false,
   "stage": "A",
   "release_ready": false,
-  "head": "5fa3b48",
+  "head": "cb3738a",
   "branch": "development/2.0.8-jana-wizard",
   "directive": {
     "path": "Addendum 3.16.19 §5",
@@ -114,6 +114,10 @@
     "No release readiness or deployment of a new build to production is claimed; the ORIGINAL production ONEDIR launcher was restored and verified."
   ],
   "recent_commits": [
+    {
+      "commit": "cb3738a",
+      "scope": "3.16.19 stage close: EDMA chemical correctness investigation, screenshot evidence with build identity, updater impact statement"
+    },
     {
       "commit": "3e5533d",
       "scope": "Addendum 3.16.19 P0-2 informative-reflections preflight"
