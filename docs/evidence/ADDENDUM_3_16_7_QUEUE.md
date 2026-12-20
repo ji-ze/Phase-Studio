@@ -54,8 +54,22 @@ Addendum 3.16.19 uzavřeno uživatelem; žádný merge/push/release.
    OK, handed-off modely vědecky neúplné — dokumentováno jako očekávané
    chování kvality SharpED mapy. Doporučení (neprovedeno): preferovat CF
    model pro handoff; opravit w1_Zn inflip; UI ukazatel pokrytí rozpočtu.
-2. **FujitaMOF single-atom** — BLOCKED na původní data; bez nich žádný výsledek
-   nefabrikovat.
+2. **FujitaMOF single-atom** — ŘEŠENO 2026-12-20 (run_0015 na originálním stroji,
+   QtGL 61e44f05). Příčina doložena: Jana Run-Superflip dialog předvyplnil
+   kompozici `I1 Zn1 N1 C1 B1 H1` z m50 atlist (1 atom každého prvku); EDMA
+   našla 85 maxim, `numberofatoms composition` propustil 1 web. App-side fix:
+   m40 parser (negativní uiso continuation řádek lámal scan na 36/116 webů →
+   autorita modelu None) + přepočet count-1-each kompozice na prvkový pool:
+   Jana dialog zapisuje uživatelův holý seznam `I Zn N C B` jako
+   `I1 Zn1 N1 C1 B1 H1` (atlist H + vynalezené jedničky, ověřeno v
+   Jana inflifu 15:19:10); app ho nyní chápe jako pool bez
+   `numberofatoms composition` (jako Superflip — počty nejsou dogma).
+   EDMA důkaz na
+   reálné mapě: s `I48 Zn24 N88 C392 B80` EDMA typuje 79 ASU webů
+   (I6 Zn3 N11 C49 B10 = framework, hosté netypováni). Detaily:
+   `docs/evidence/phase_studio_2_0_8/FUJITA_MOF_COMPOSITION_3_16_19.md`.
+   Uživatel zadá správnou kompozici v Jana dialogu; vyloučení hostů zůstává
+   vědecké rozhodnutí na straně Jany (app je z m40 nepozná).
 3. **Jana project open přes CLI** — funguje pouze interaktivně; neinteraktivní
    otevření projektu zůstává otevřené.
 4. **Result Selection úzká obrazovka (P1)** — oříznutí pravého okraje je

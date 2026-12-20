@@ -101,7 +101,21 @@ patří výhradně původnímu 12,200,101 B ONEDIR launcheru, nikoli žádnému 
    mechanismus OK; handed-off modely vědecky neúplné — evidováno.
    Následují doporučení (neprovedena): CF model pro handoff, oprava w1_Zn
    inflip, UI ukazatel pokrytí rozpočtu.
-2. **BLOCKED:** FujitaMOF single-atom výsledek — chybí původní data.
+2. **INVESTIGATED + FIXED + PROVEN (2026-12-20):** FujitaMOF single-atom —
+   příčina na Jana straně: Run-Superflip dialog zapíše uživatelův holý
+   seznam `I Zn N C B` jako `I1 Zn1 N1 C1 B1 H1` (atlist H + jedničky);
+   EDMA 85 maxim → 1 web. App-side opravy:
+   m40 parser negativní-uisio continuation bug (autorita modelu vrátila
+   None; nyní `I48 Zn24 N96 C416 B80 H264` vč. hostů) + přepočet
+   count-1-each kompozice na prvkový pool bez `numberofatoms composition`
+   (Superflip taky nebere počty jako dogma; pool → 70 webů na reálné mapě).
+   Důkaz EDMA na reálné mapě: s
+   `I48 Zn24 N88 C392 B80` (framework bez hostů) typuje 79 ASU webů
+   I6 Zn3 N11 C49 B10. Regrese: `tests/test_jana_m40_negative_uiso.py`,
+   `build/addendum_3_16_19_fujita_fix_regression.log`. Evidence:
+   `docs/evidence/phase_studio_2_0_8/FUJITA_MOF_COMPOSITION_3_16_19.md`.
+   Zbývá uživatel: zadat správnou kompozici v Jana dialogu (nebo opravit
+   m50 P1/C2-c nekonzistenci projektu).
 3. **OPEN:** otevření Jana projektu přes CLI funguje pouze interaktivně.
 4. **EVIDENCED (nikoliv bezvadný stav):** oříznutí pravého okraje Result
    Selection na úzké (<640 px) obrazovce je geometrické omezení layoutu;

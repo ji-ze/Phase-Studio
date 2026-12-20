@@ -1710,6 +1710,29 @@ def _integerize_composition_edma(composition: str, max_denominator: int = 10000)
                 "it looks per-formula-unit or per-asymmetric-unit; EDMA expects "
                 "per-unit-cell counts (Superflip convention) and typing will be under-budgeted"
             )
+        elif len(kept) >= 3 and all(count == 1 for _symbol, count in kept):
+            # Jana2020's Run-Superflip dialog writes the user-entered bare
+            # element list as one atom of every element per unit cell,
+            # merging the m50 atlist (measured 2026-12-20 on FujitaMOF-B18:
+            # user-entered 'I Zn N C B' was written to the .inflip as
+            # 'I1 Zn1 N1 C1 B1 H1', atlist H included, counts invented).
+            # Superflip itself ignores the counts; honoring them with
+            # 'numberofatoms composition' capped EDMA at one site per element
+            # (1 of 85 maxima survived).  Counts are therefore treated as
+            # unknown: the element pool goes to EDMA without a count cap,
+            # exactly like a bare element set.  A real unit cell in which
+            # three or more elements each appear exactly once is chemically
+            # implausible; two-element cells (e.g. primitive CsCl:
+            # 'Cs1 Cl1') stay legal.
+            notes.append(
+                "every element count is exactly 1 -- this is the Jana2020 "
+                "Run-Superflip dialog normalization of a bare element list "
+                "(the atlist is merged in, counts of 1 invented); counts are "
+                "treated as unknown and EDMA typing is NOT capped at one site "
+                "per element. Enter per-unit-cell counts in the Jana2020 "
+                "Superflip dialog to make typing composition-constrained"
+            )
+            return "", notes, " ".join(symbol for symbol, _count in kept)
         return " ".join(f"{symbol}{count}" for symbol, count in kept), notes, ""
     notes.append(
         "every element rounded to zero per unit cell -- the text looks per-formula-unit "
@@ -1745,7 +1768,14 @@ def edma_composition_intel(composition: str, max_denominator: int = 10000):
       Jana m40 export: native EDMA accepts an element list without counts
       and types every significant maximum (measured 2026-12-19, map
       1549066/branch_B: fabricated ``C1 H1 N1 O1 S1`` collapsed the m40 to
-      a single atom, bare ``C H N O S`` typed 37 sites).
+      a single atom, bare ``C H N O S`` typed 37 sites).  A count of exactly 1
+      for every element with three or more elements is treated the same way:
+      it is how Jana2020's Run-Superflip dialog writes a user-entered bare
+      element list (atlist merged, counts of 1 invented -- measured
+      2026-12-20 on FujitaMOF-B18: ``I Zn N C B`` became ``I1 Zn1 N1 C1 B1
+      H1``), and honoring those counts would cap EDMA at one site per
+      element.  Two-element count-1-each texts (e.g. ``Cs1 Cl1``) keep their
+      counts.
     - ``notes`` -- human-readable run-log diagnostics.
     """
     text, notes, bare = _integerize_composition_edma(composition, max_denominator)
@@ -2012,7 +2042,13 @@ def jana_model_composition(inflip_path: Path, spacegroup: gemmi.SpaceGroup) -> O
     parsed = 0
     number = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?")
     for raw in lines[5:]:
-        if parsed >= site_count or raw.startswith("-"):
+        # Jana separates m40 sections with long dash runs (e.g. the s.u.
+        # block header); a single leading '-' followed by a digit is an
+        # atom continuation line carrying a negative refined value (measured
+        # 2026-12-20 on FujitaMOF-B18: uiso -0.004270 on C16 stopped the
+        # scan at 36 of 116 declared sites and silently discarded the model
+        # composition authority), so only '--' terminates the atom block.
+        if parsed >= site_count or raw.startswith("--"):
             break
         label = raw[:10].strip()
         if not label or not label[0].isalpha():

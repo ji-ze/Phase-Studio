@@ -1,0 +1,24 @@
+inputfile probe.xplor
+outputbase probe_fixed
+cell 35.2864 15.1953 30.6545 90.0 102.69 90.0
+centers
+  0.000000  0.000000  0.000000
+  0.500000  0.500000  0.000000
+endcenters
+symmetry
+  x1 x2 x3
+  -x1 x2 -x3+1/2
+  -x1 -x2 -x3
+  x1 -x2 x3+1/2
+endsymmetry
+scale fractional
+maxima all
+fullcell no
+plimit 0.0685753
+composition I48 Zn24 N88 C392 B80
+numberofatoms composition
+centerofcharge yes
+chlimit 0.2500
+chlimlist 0.0057 relative
+m40forjana yes
+writem40 probe_fixed.m40
