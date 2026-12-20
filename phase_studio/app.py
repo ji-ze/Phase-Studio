@@ -3617,6 +3617,48 @@ def ensure_executable_reflections(refl, current_reflections, data_mode: str) -> 
     )
 
 
+def ensure_informative_reflections(refl, current_reflections, data_mode: str, hkl_path=None) -> None:
+    """Preflight (Addendum 3.16.19 §2): refuse to run the scientific workflow
+    when the executed reflection set carries no structural information.
+
+    Scientific basis: charge flipping and every map-based method derive the
+    density from moduli of nonzero structure factors. A set in which every
+    executed record has exactly zero amplitude contains no information about
+    the structure and cannot constrain any map. This is the signature of an
+    empty Jana2020 reflection database: Jana exports a single placeholder
+    (0 0 0, F=0, sigma=0.1) record when the project has no imported
+    reflections (observed 2026-12-20 in the native Jana run: Superflip
+    exit 3 on a 1-record input). No arbitrary minimum record count is
+    imposed -- one genuine nonzero reflection is a scientific matter for
+    the reconstruction itself, not for this preflight.
+    """
+    if not current_reflections:
+        return  # already rejected by ensure_executable_reflections
+    if any(
+        r.value is not None and math.isfinite(float(r.value)) and float(r.value) != 0.0
+        for r in current_reflections
+    ):
+        return
+    first = current_reflections[0]
+    only_placeholder = (
+        len(current_reflections) == 1
+        and int(first.h) == 0 and int(first.k) == 0 and int(first.l) == 0
+    )
+    placeholder_hint = (
+        " The executed set is the single Jana2020 placeholder record (0 0 0, F=0): "
+        "the Jana2020 project exported an empty reflection database -- import real "
+        "reflection data into the Jana2020 project and export a new .inflip."
+        if only_placeholder else ""
+    )
+    source = f" Source HKL: {hkl_path}." if hkl_path else ""
+    raise ValueError(
+        f"Preflight stopped: the executed reflection set carries no structural information -- "
+        f"every record has zero amplitude ({len(current_reflections)} executed of {len(refl)} "
+        f"unique). Superflip was not started because a zero-amplitude set cannot produce a "
+        f"map.{placeholder_hint}{source}"
+    )
+
+
 def validate_reflection_filter_policy(data_mode: str, threshold: float) -> None:
     if normalize_reflection_data_mode(data_mode)==REFLECTION_DATA_MODE_AUTO:
         raise ValueError('Resolve the exact reflection column layout before filtering or export. Select I/sigma(I), F/sigma(F), a phased layout, or FWHM explicitly; numerical values alone do not establish uncertainty semantics.')
@@ -17234,6 +17276,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             self.log(f'Input data policy: {len(current_reflections)} valid nonnegative records; {len(refl)-len(current_reflections)} invalid value/width records excluded from execution and feedback.')
             if not current_reflections:
                 ensure_executable_reflections(refl, current_reflections, configured_data_mode)
+            ensure_informative_reflections(refl, current_reflections, configured_data_mode, getattr(cfg, "hkl", None))
             if reflection_mode_has_fwhm(configured_data_mode):
                 self.log('FWHM input: observed significance filtering disabled (threshold 0); measured peak widths preserved.')
             self.log(f"  Reflections: {len(refl_raw)} parsed / {len(refl)} unique", level="DETAIL")

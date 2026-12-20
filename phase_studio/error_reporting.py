@@ -169,7 +169,21 @@ def build_error_report(
         guidance = "Repair the Phase Studio integration for this Jana2020 installation and try again."
     elif resolved_subsystem != "EDMA" and ("sharped" in lower or resolved_subsystem == "SharpED"):
         resolved_subsystem = "SharpED"
-        if (getattr(error, "code", None) == 403 or "http error 403" in lower
+        if "command failed with code" in lower and "superflip" in lower:
+            # Local Superflip subprocess failure surfaced through the
+            # Superflip+SharpED workflow phase. Attribute to Superflip,
+            # not to the SharpED server (Addendum 3.16.19 §2: exact
+            # cause + native log path). The RuntimeError text already
+            # carries the native Superflip log path.
+            resolved_subsystem = "Superflip"
+            category = "superflip_runtime"
+            title = "Superflip did not complete successfully"
+            summary = "Superflip stopped with an error during reconstruction."
+            guidance = (
+                "Review the exit information and the final log lines; the full native "
+                "Superflip log path is included in the technical details."
+            )
+        elif (getattr(error, "code", None) == 403 or "http error 403" in lower
                 or "http 403" in lower or getattr(error, "category", "") == "authorization"):
             category = "sharped_access_denied"
             title = "SharpED access unavailable"
