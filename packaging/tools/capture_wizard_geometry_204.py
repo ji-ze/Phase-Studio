@@ -171,17 +171,18 @@ with tempfile.TemporaryDirectory() as tmp:
         # the powder feedback controls live on page2 and are exercised BEFORE
         # the primary button accepts the dialog.
         w.powder_enabled_checkbox.setChecked(True)
-        # (Addendum 3.16.14) geometry stays stable here: this fixture has no
-        # verified powder HKL column format, so enabling repartitioning does
-        # not expand the parameter controls (feedback_is_powder gate). With
-        # verified powder data the dialog grows to fit the expanded controls
-        # -- asserted in build/addendum_3_16_14/ui_focus_checks.py (A2).
-        measure(w, 'feedback-enabled', rect, '07-powder-feedback' if scale == 1 else None)
-        # feedback_is_powder additionally requires a verified HKL column
-        # format (see packaging acceptance); this geometry fixture does not
-        # load one, so only the control geometry is asserted here.
+        # (Addendum 3.16.20 §2) auto-mode fits BOTH ways now, and the fixed
+        # footer notice is taller than the old button-only chrome: enabling
+        # repartitioning may GROW the window a few px to include the inline
+        # field warning (this fixture has no verified powder HKL column
+        # format, so the parameter controls stay collapsed). Capture the
+        # grown rect, keep it stable, then assert disabling SHRINKS back --
+        # the old grow-only layout left the grown height as dead space.
+        measure(w, 'feedback-enabled', None, '07-powder-feedback' if scale == 1 else None)
+        enabled_rect = w.dialog.geometry()
+        assert enabled_rect.height() >= rect.height()
         w.powder_wavelength_spin.setValue(1.5406)
-        measure(w, 'feedback-manual-wavelength', rect)
+        measure(w, 'feedback-manual-wavelength', enabled_rect)
         w.powder_enabled_checkbox.setChecked(False)
         measure(w, 'feedback-disabled', rect, '05-feedback-disabled' if scale == 1 else None)
         # 2.0.8: the back button stays constructed but hidden -- there is no
@@ -209,6 +210,12 @@ with tempfile.TemporaryDirectory() as tmp:
             w.update_menu.menu().hide()
         w.dialog.resize(920, 700)
         w.dialog.move(80, 60)
+        # (Addendum 3.16.20 §2) simulate the USER resize: a real
+        # window-system resize is spontaneous and marks the height as
+        # user-chosen (locked against later auto fits); the harness's
+        # programmatic resize() is not spontaneous, so set the same marker
+        # or the reopen below would legitimately re-fit the saved height.
+        w._dialog_height_user_chosen = True
         resized = measure(w, 'user-resized')
         # 2.0.8: the primary button accepts the dialog with the recycle
         # action; there is no separate feedback page to measure afterwards.

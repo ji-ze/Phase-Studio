@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from phase_studio import jana_integration as ji
-from phase_studio.version import VERSION
+from phase_studio.version import VERSION, display_version
 
 
 class SplitDistributionTests(unittest.TestCase):
@@ -208,7 +208,9 @@ class SplitDistributionTests(unittest.TestCase):
              patch.object(ji, "authenticode_signature_status", return_value="unsigned"), \
              patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
             dialog = create_integration_dialog()
-            self.assertIn(VERSION, dialog.windowTitle())
+            # (Addendum 3.16.20 §11) normal UI shows only the clean display
+            # version (e.g. "2.0.8"), not the full development identity.
+            self.assertIn(display_version(), dialog.windowTitle())
             self.assertEqual(dialog.path_edit.text(), str(self.root))
             status_text = " ".join(label.text() for label in dialog.status_group.findChildren(QLabel))
             self.assertIn("SUPERFLIP directory detected", status_text)
@@ -565,6 +567,15 @@ class SplitDistributionTests(unittest.TestCase):
                 # just Autosolve's borrowed progress bars; the determinate
                 # range/value path is unchanged.
                 excluded |= {"_apply_cycle_progress_state"}
+                # 2.0.8 Addendum 3.16.20 §5 / 3.16.22 §1: the workflow-steps
+                # display order now follows the user-prescribed narrative
+                # (Superflip -> SharpED -> EDMA). Presentation only: every
+                # stage-eligibility guard is byte-identical to the released
+                # baseline -- only the order of two stages.append calls
+                # swapped. The new order and the per-state step list are
+                # pinned by test_run_overview_steps.py and
+                # test_workflow_states.py.
+                excluded |= {"cycle_progress_stages"}
                 # 2.0.2 release-blocker repair: Result Selection now passes
                 # the exact hash-pinned EDMA CIF into the established
                 # maxcycles=0 Jana m80/m81 conversion instead of reconstructing

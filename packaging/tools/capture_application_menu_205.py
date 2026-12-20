@@ -205,7 +205,10 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         def inspect_about():
             dialog=app.activeModalWidget()
             assert isinstance(dialog,AboutDialog) and dialog.parentWidget() is w.dialog
-            assert VERSION in dialog.citation and dialog.isVisible()
+            # (Addendum 3.16.20 §11) the user-facing citation carries the
+            # clean display version ("2.0.8"); the full provenance string
+            # stays in the About build-details row and diagnostics.
+            assert display_version(VERSION) in dialog.citation and dialog.isVisible()
             capture('09-about-dialog',dialog);dialog.accept()
         menu.actions()[-1].trigger();settle();inspect_about()
         assert w.dialog.geometry()==initial

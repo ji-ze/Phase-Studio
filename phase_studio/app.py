@@ -1130,6 +1130,10 @@ class CycleProgressState:
     detail: str = ""
     busy: bool = False
     complete: bool = False
+    # (Addendum 3.16.20 §5) full ordered stage list for this run's pipeline
+    # (cycle_progress_stages(cfg)); drives the Run Overview workflow-steps
+    # panel in the future-viewer space while the first round is pending.
+    stage_names: tuple = ()
 
     def display_text(self) -> str:
         # sub_index/sub_total (Superflip's internal repeat-pass counter) is
@@ -1221,21 +1225,116 @@ class SuperflipRepeatProgressParser:
         return None
 
 
+def _stage_rank(stage_name: str) -> int:
+    """(Addendum 3.16.20 §5/§6) monotone display rank for the stale-event
+    guard. SharpED and the EDMA Superflip-map branch are PARALLEL siblings
+    (both consume the completed Superflip map; neither waits for the other),
+    so their events legitimately interleave: they share one rank and a
+    sideways move between them is not stale. Everything strictly after the
+    siblings (symmetry averaging, EDMA on the deblurred map, finalizing)
+    ranks higher, so late repeats from a finished branch stay dropped."""
+    if stage_name == "Preparing cycle":
+        return 0
+    if stage_name == "Superflip":
+        return 1
+    if stage_name in ("SharpED", "EDMA · Superflip map"):
+        return 2
+    if stage_name == "Superflip symmetry averaging":
+        return 3
+    if stage_name.startswith("EDMA · "):
+        return 4
+    return 5  # Finalizing cycle and unknown stages
+
+
 def cycle_progress_stages(cfg: object) -> List[str]:
     """Return only workflow stages that can actually execute for this run."""
     modelfile_mode = normalize_modelfile_source(str(getattr(cfg, "modelfile_source", "")))
     raw_superflip_cycling = modelfile_mode == "superflip_xplor"
     stages = ["Preparing cycle", "Superflip"]
-    if bool(getattr(cfg, "run_edma_superflip", False)):
-        stages.append("EDMA · Superflip map")
+    # (Addendum 3.16.20 §5) display order follows the user-prescribed
+    # workflow narrative: Superflip charge flipping -> SharpED map
+    # enhancement -> EDMA peak analysis. In EXECUTION the EDMA branch and the
+    # SharpED deblur are parallel siblings consuming the same completed
+    # Superflip map (neither depends on the other), so this ordering is a
+    # presentation choice, not a scientific claim about sequencing.
     if bool(getattr(cfg, "run_sharped", False)) and not raw_superflip_cycling:
         stages.append("SharpED")
+    if bool(getattr(cfg, "run_edma_superflip", False)):
+        stages.append("EDMA · Superflip map")
     if bool(getattr(cfg, "symmetrize_deblurred_map", False)) and not raw_superflip_cycling:
         stages.append("Superflip symmetry averaging")
     if bool(getattr(cfg, "run_edma_deblurred", False)) and not raw_superflip_cycling:
         stages.append(f"EDMA · {result_map_label('deblurred')}")
     stages.append("Finalizing cycle")
     return stages
+
+
+# (Addendum 3.16.20 §5) user-facing scientific names for the pipeline
+# stages shown in the Run Overview workflow-steps panel. Stage keys are the
+# exact cycle_progress_stages() strings (result_map_label('deblurred') is
+# matched by prefix); unknown stages fall back to their internal name --
+# never invented here.
+RUN_OVERVIEW_STEP_LABELS = {
+    "Preparing cycle": "Reflection data preparation",
+    "Superflip": "Superflip charge flipping",
+    "EDMA · Superflip map": "EDMA peak analysis · charge-flipping map",
+    "SharpED": "SharpED map enhancement",
+    "Superflip symmetry averaging": "Map symmetry averaging",
+    "Finalizing cycle": "Finalizing results",
+}
+
+
+def run_overview_step_label(stage: str) -> str:
+    label = RUN_OVERVIEW_STEP_LABELS.get(str(stage))
+    if label:
+        return label
+    text = str(stage)
+    if text.startswith("EDMA · "):
+        return f"EDMA peak analysis · {text[len('EDMA · '):].lower()}"
+    return text
+
+
+def _run_step_marker_pixmap(kind: str):
+    """(Addendum 3.16.20 §5) vector-drawn state marker for the Run Overview
+    workflow steps.
+
+    Font glyphs proved unreliable for this (the brand font lacks U+2713 and
+    symbol-font anti-aliasing blurred it at 10 pt), so the completed check,
+    the active disc and the pending ring are drawn with QPainter: crisp at
+    any DPI, no font dependency, one shared visual authority."""
+    from PySide6.QtGui import QColor, QPainter, QPen, QBrush, QPixmap, QPainterPath
+    from PySide6.QtCore import QPointF, Qt
+
+    colors = {
+        "completed": QColor("#1e7e34"),
+        "active": QColor("#005a9e"),
+        "pending": QColor("#a9b6cc"),
+    }
+    color = colors.get(kind, colors["pending"])
+    pixmap = QPixmap(18, 18)
+    pixmap.fill(QColor(0, 0, 0, 0))
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.Antialiasing, True)
+    if kind == "completed":
+        pen = QPen(color, 2.4)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        painter.setPen(pen)
+        path = QPainterPath(QPointF(3.5, 9.5))
+        path.lineTo(7.2, 13.2)
+        path.lineTo(14.5, 5.2)
+        painter.drawPath(path)
+    elif kind == "active":
+        painter.setPen(QPen(color, 1.4))
+        painter.setBrush(QBrush(color))
+        painter.drawEllipse(QPointF(9.0, 9.0), 4.6, 4.6)
+    else:
+        pen = QPen(color, 1.4)
+        painter.setPen(pen)
+        painter.setBrush(QColor(0, 0, 0, 0))
+        painter.drawEllipse(QPointF(9.0, 9.0), 4.2, 4.2)
+    painter.end()
+    return pixmap
 
 @dataclass
 class HklAnalysis:
@@ -10684,6 +10783,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
 
     def _build_structure_comparison_section(self) -> None:
         structure_section, structure_layout = self._make_result_section("STRUCTURE COMPARISON")
+        self.structure_section_title = structure_section.findChild(QLabel, "sectionLabel")
         self.structure_view_mode = "molecule"
         controls = QHBoxLayout()
         self.structure_element_legend = QLabel("")
@@ -10721,7 +10821,15 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         controls.addWidget(camera_settings_button(self))
         self._classic_detached_viewers = {}
         self.structure_fullscreen_buttons = {}
-        structure_layout.addLayout(controls)
+        # (Addendum 3.16.20 §5) the viewer control strip and the review
+        # columns live in their own containers so the pending Run Overview
+        # can swap the whole viewer body for the workflow-steps panel
+        # without changing the section or window geometry.
+        controls_holder = QWidget()
+        controls_holder.setObjectName("structureControlsRow")
+        controls_holder.setLayout(controls)
+        structure_layout.addWidget(controls_holder)
+        self._structure_controls_row = controls_holder
         self.classic_review_controls = {}
         review_row = QHBoxLayout()
         review_row.setContentsMargins(0, 0, 0, 0)
@@ -10789,7 +10897,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 )
             self.classic_review_controls[panel] = controls_for_panel
             review_row.addWidget(column, 1)
-        structure_layout.addLayout(review_row)
+        review_holder = QWidget()
+        review_holder.setObjectName("structureReviewRow")
+        review_holder.setLayout(review_row)
+        structure_layout.addWidget(review_holder)
+        self._structure_review_row = review_holder
         self.structure_rotation_hint = QLabel(
             "Left-drag: rotate · Right/Middle/Shift-left-drag: pan · Wheel: zoom · Double-click: fit"
             " — orientation stays in sync"
@@ -10822,7 +10934,136 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         for label in self.structure_metadata_labels:
             metadata_row.addWidget(label, 1)
         structure_layout.addWidget(self.structure_metadata_band)
+        # (Addendum 3.16.20 §5) Run Overview pending state: while a round is
+        # running and no structure exists yet, the future-viewer space shows
+        # the real scientific workflow steps with their live state instead
+        # of an empty viewer canvas. It occupies the canvas's own layout
+        # slot (same section, same window geometry) and yields to the viewer
+        # as soon as the first structure becomes available.
+        self.run_steps_overview = QFrame()
+        self.run_steps_overview.setObjectName("runStepsOverview")
+        self.run_steps_overview.setStyleSheet(
+            "QFrame#runStepsOverview { background:#eef3fa; border:1px solid #c3d2e8; border-radius:6px; }"
+        )
+        steps_layout = QVBoxLayout(self.run_steps_overview)
+        steps_layout.setContentsMargins(16, 12, 16, 12)
+        steps_layout.setSpacing(8)
+        steps_header = QHBoxLayout()
+        steps_title = QLabel("SCIENTIFIC WORKFLOW")
+        steps_title.setObjectName("runStepsTitle")
+        steps_title.setStyleSheet("font-weight:600; color:#001170; letter-spacing:1px;")
+        steps_header.addWidget(steps_title)
+        steps_header.addStretch(1)
+        self.run_steps_round_label = QLabel("")
+        self.run_steps_round_label.setObjectName("runStepsRound")
+        self.run_steps_round_label.setStyleSheet("color:#52658b;")
+        steps_header.addWidget(self.run_steps_round_label)
+        steps_layout.addLayout(steps_header)
+        self.run_steps_rows = QVBoxLayout()
+        self.run_steps_rows.setSpacing(6)
+        steps_layout.addLayout(self.run_steps_rows)
+        steps_layout.addStretch(1)
+        self.run_steps_footnote = QLabel(
+            "Step states come from the pipeline's own stage reports; "
+            "nothing is marked complete before it finishes.")
+        self.run_steps_footnote.setStyleSheet("color:#7c8aa5; font-size:11px;")
+        steps_layout.addWidget(self.run_steps_footnote)
+        self.run_steps_overview.setVisible(False)
+        structure_layout.addWidget(self.run_steps_overview, 1)
         self.result_splitter.addWidget(structure_section)
+
+    def _refresh_run_steps_overview(self) -> None:
+        """(Addendum 3.16.20 §5) rebuild the workflow-step rows from the
+        authoritative CycleProgressState -- the same single source that
+        drives the progress bar and the status line (§6). Completed stages
+        are exactly the stages the pipeline has reported as passed; the
+        active stage is the last reported one; later stages wait. Concurrent
+        branch work shows as the active stage's live detail text. No step
+        is ever marked from a timer or an estimate."""
+        rows = getattr(self, "run_steps_rows", None)
+        if rows is None:
+            return
+        while rows.count():
+            item = rows.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
+        state = getattr(self, "_cycle_progress_state", None)
+        if state is None:
+            return
+        stages = tuple(state.stage_names) or (state.stage_name,)
+        for index, stage in enumerate(stages, start=1):
+            completed = bool(state.complete) or index < int(state.stage_index)
+            active = (not state.complete) and index == int(state.stage_index)
+            row = QWidget()
+            # (Addendum 3.16.20 §5) rows keep their natural height: with the
+            # default Preferred policy the QVBoxLayout stretched every row
+            # across the panel, leaving a large dead band below the steps
+            # (user testing 2026-12-20).
+            from PySide6.QtWidgets import QSizePolicy
+            row.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            row_layout.setSpacing(8)
+            marker = QLabel()
+            marker.setFixedSize(18, 18)
+            marker.setAlignment(Qt.AlignCenter)
+            kind = "completed" if completed else "active" if active else "pending"
+            # Machine-readable state for regression tests (labels carry
+            # pixmaps, not text): the drawn marker + this property stay in
+            # sync by construction.
+            marker.setProperty("step_state", kind)
+            # (Addendum 3.16.20 §5) the state markers are DRAWN pixmaps, not
+            # font glyphs: U+2713 rendered as a garbled box at the row height
+            # whatever font carried it (brand font lacks the glyph; symbol
+            # fonts anti-aliased it to mush at 10 pt). A vector-drawn
+            # checkmark/disc is crisp, DPI-clean and font-independent.
+            marker.setPixmap(_run_step_marker_pixmap(kind))
+            row_layout.addWidget(marker)
+            name = QLabel(run_overview_step_label(stage))
+            if active:
+                name.setStyleSheet("color:#001170; font-weight:600;")
+            elif completed:
+                name.setStyleSheet("color:#3f4f6b;")
+            else:
+                name.setStyleSheet("color:#52658b;")
+            row_layout.addWidget(name)
+            if active and state.detail:
+                detail = QLabel(state.detail[:1].upper() + state.detail[1:])
+                detail.setStyleSheet("color:#52658b;")
+                row_layout.addSpacing(4)
+                row_layout.addWidget(detail)
+            row_layout.addStretch(1)
+            rows.addWidget(row)
+        self.run_steps_round_label.setText(f"Round {state.cycle_index} of {state.cycle_total}")
+
+    def _set_run_steps_overview_visible(self, visible: bool) -> None:
+        """(Addendum 3.16.20 §5) swap the viewer body for the workflow-steps
+        panel (and back) inside the same layout slots: the section frame,
+        the splitter and the main window keep their geometry."""
+        overview = getattr(self, "run_steps_overview", None)
+        # isHidden() (the explicit visibility flag) rather than isVisible():
+        # the main window may not be on screen yet when run events arrive,
+        # and isVisible() would read False for BOTH states and skip the swap.
+        if overview is None or (not overview.isHidden()) == visible:
+            return
+        overview.setVisible(visible)
+        # (Addendum 3.16.20 §5, Astra review 2026-12-20) the section title
+        # follows its content: while the first round is pending the section
+        # hosts the scientific workflow steps (no structure exists to
+        # compare), so the heading must not promise a comparison.
+        title = getattr(self, "structure_section_title", None)
+        if title is not None:
+            title.setText("RUN OVERVIEW" if visible else "STRUCTURE COMPARISON")
+        for widget in (
+            getattr(self, "_structure_controls_row", None),
+            getattr(self, "_structure_review_row", None),
+            getattr(self, "structure_rotation_hint", None),
+            getattr(self, "structure_canvas", None),
+            getattr(self, "structure_metadata_band", None),
+        ):
+            if widget is not None:
+                widget.setVisible(not visible)
 
     def _jana_single_viewer_mode(self) -> bool:
         """2.0.8 (Addendum 3.15.10 §3): True for any Wizard-launched window.
@@ -11276,7 +11517,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.manual_metadata_panel = QWidget()
         self.manual_metadata_panel.setObjectName("manualMetadataPanel")
         manual_layout = QGridLayout(self.manual_metadata_panel)
-        manual_layout.setContentsMargins(0, 0, 0, 0)
+        # (Addendum 3.16.20 §1) keep the trailing unit labels ('Å', '°') off
+        # the panel's right border: with zero right margin the degree labels
+        # sat flush against the edge and rendered as a clipped sliver
+        # (Astra review 2026-12-20). 10 px matches the panel's inner rhythm.
+        manual_layout.setContentsMargins(0, 0, 10, 0)
         manual_layout.setHorizontalSpacing(8)
         manual_layout.setVerticalSpacing(CONFIG_FORM_VERTICAL_SPACING)
 
@@ -13421,9 +13666,28 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             detail=str(detail),
             busy=bool(busy),
             complete=bool(complete),
+            stage_names=tuple(str(stage) for stage in stages),
         ))
 
     def _apply_cycle_progress_state(self, state: CycleProgressState) -> None:
+        # (Addendum 3.16.20 §6) drop STALE stage events: a worker thread
+        # (e.g. Superflip's native-output reader) can enqueue its last
+        # repeat-progress lines after the pipeline has already advanced to a
+        # later stage. Applying them regressed the status line to
+        # 'Superflip · …' while SharpED was already uploading (user testing
+        # 2026-12-20 screenshot). Stage events move strictly forward within
+        # a round; a new round resets the stage index.
+        current = getattr(self, "_cycle_progress_state", None)
+        if current is not None and not state.complete:
+            # (Addendum 3.16.20 §5) rank-based comparison: the SharpED and
+            # EDMA Superflip-map branches run in PARALLEL, so their events
+            # interleave sideways without being stale; only a move to a
+            # strictly earlier rank (e.g. a late Superflip reader repeat) is
+            # dropped, and a new round resets via cycle_index.
+            if (int(state.cycle_index) < int(current.cycle_index)
+                    or (int(state.cycle_index) == int(current.cycle_index)
+                        and _stage_rank(state.stage_name) < _stage_rank(current.stage_name))):
+                return
         if state.cycle_index == 1 and state.stage_name == 'Superflip' and self._cycle_progress_state is None:
             self._sharped_display_phases.clear()
         if state.stage_name == 'SharpED':
@@ -13453,6 +13717,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.current_cycle_stage_counter.setText(
             "Completed" if state.complete else f"Stage {state.stage_index} of {stage_total}"
         )
+        # (Addendum 3.16.20 §5) the Run Overview steps panel shares this
+        # exact state -- one authoritative source for the status line, the
+        # progress bar and the pending viewer space (§6 single-source rule).
+        self._refresh_run_steps_overview()
         self._apply_superflip_repeat_state(state)
 
     def _apply_superflip_repeat_state(self, state: Optional[CycleProgressState]) -> None:
@@ -16558,6 +16826,19 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         status = str(getattr(self, "_run_status", "READY")).upper()
         waiting = status in {"RUNNING", "STOPPING"}
         failed = status in {"ERROR", "CANCELLED"}
+        # (Addendum 3.16.20 §5) pending Run Overview: while a round runs and
+        # the viewer has nothing to show yet (no reference, no completed
+        # charge-flipping or SharpED structure), the viewer space presents
+        # the scientific workflow steps instead of empty canvases. As soon
+        # as the first structure exists the viewer returns in the same
+        # geometry -- no window resize, no splitter change.
+        if hasattr(self, "run_steps_overview"):
+            first_structure_available = bool(
+                self.reference_atoms_for_plot
+                or self.superflip_atoms_for_plot
+                or self.deblur_atoms_for_plot
+            )
+            self._set_run_steps_overview_visible(waiting and not first_structure_available)
         panels = [
             ("reference", "Reference", self.reference_atoms_for_plot, "No reference structure selected"),
             (

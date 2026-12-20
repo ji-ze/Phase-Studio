@@ -123,6 +123,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w.model.currentIndex() == 2 and w.model_user_picked['value']
         capture('04-manual-override', w.dialog)
         w.restore_automatic_model_button.click()
+        # (Addendum 3.16.13 §3) honest single-line provenance wording
         assert 'Controlled offline catalogue' in w.model_status.text()
         capture('05-offline-catalogue-fixture', w.dialog)
         response['provenance'] = 'live';w.refresh_models_button.click();pump(w)
@@ -195,10 +196,14 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         # (Addendum 3.16.15 §2) About must expose the compact Build ID
         # (commit + variant) so a screenshot identifies the running build.
         from phase_studio.build_identity import build_id
+        # (Addendum 3.16.20 §11) build identity row is two-line:
+        # 'Runtime version: <full>\nBuild  <commit · variant>' -- full
+        # identity stays out of the always-visible About surfaces.
         build_labels = about.findChildren(QLabel, 'buildIdentity')
         assert len(build_labels) == 1
         build_text = build_labels[0].text()
-        assert build_text.startswith('Build  ') and ' · ' in build_text
+        assert build_text.startswith('Runtime version: ')
+        assert '\nBuild  ' in build_text and ' · ' in build_text
         assert build_id().split(' · ')[-1] in build_text
         assert area.contains(about.frameGeometry())
         assert show_about_dialog(w.dialog, jana=True) is about

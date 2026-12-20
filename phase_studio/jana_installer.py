@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QSettings, QTimer
 from PySide6.QtWidgets import (QApplication, QDialog, QWidget, QVBoxLayout, QHBoxLayout,
     QScrollArea, QFrame, QGroupBox, QLineEdit, QPushButton, QLabel, QTextEdit,
     QFileDialog, QMessageBox)
-from phase_studio.version import VERSION
+from phase_studio.version import VERSION, display_version
 from phase_studio.ui_style import apply_phase_studio_style
 from phase_studio.ui_branding import (create_phase_studio_brand_header,
     create_phase_studio_context_banner, apply_safe_dialog_geometry, apply_phase_studio_app_icon,
@@ -20,7 +20,7 @@ def create_integration_dialog(parent=None, configured_paths=()):
     from phase_studio import jana_integration as ji
 
     dialog = QDialog(parent)
-    dialog.setWindowTitle(f"Phase Studio {VERSION} - Jana2020 Integration")
+    dialog.setWindowTitle(f"Phase Studio {display_version()} - Jana2020 Integration")
     outer = QVBoxLayout(dialog)
     outer.setContentsMargins(0, 0, 0, 0)
     outer.setSpacing(0)

@@ -160,10 +160,12 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         QTimer.singleShot(0,lambda:ticks.append(True));qt.processEvents();assert ticks
         gate[0].set();settle(service);gate[0]=None
         assert len(calls)==before and all(t!=threading.get_ident() for t in threads)
-        # This checkout is 2.0.8-development: numeric (2,0,8) is ahead of the
-        # latest published stable, so the honest no-update notice title is
-        # 'Development version installed', exactly per UpdateNotice's logic.
-        assert service.notice.title.text()==('Development version installed' if up_to_date_release.version<installed else 'Phase Studio is up to date')
+        # (Addendum 3.16.20 §11) production-clean update notice: the
+        # 'Development version installed' internal-dev label was removed
+        # from the normal UI; a checkout newer than the latest stable now
+        # shows the same clean 'Phase Studio is up to date' title, with the
+        # accurate 'newer than the latest published release' message line.
+        assert service.notice.title.text()=='Phase Studio is up to date'
         def notice_capture(name):
             if capture:
                 label=QLabel('CONTROLLED MOCK GITHUB METADATA — NOT A LIVE RELEASE CHECK')

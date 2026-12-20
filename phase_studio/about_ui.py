@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog,
 from phase_studio import version
 from phase_studio.legal_content import legal_directory, source_text, citation_text
 from phase_studio.ui_branding import (activate_owned_dialog, create_phase_studio_brand_header,
+                                     create_phase_studio_context_banner,
                                      fit_dialog_to_available_screen, standard_ui_font)
 
 RELEASES_URL = 'https://github.com/ji-ze/Phase-Studio/releases'
@@ -375,29 +376,39 @@ class AboutDialog(QDialog):
         title.setStyleSheet(title.styleSheet() + 'font-size: 15pt;')
         header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         badge = header.findChild(QLabel, 'versionBadge')
-        badge.setText('v' + version.VERSION + '  ·  Development')
+        # Explicit argument: display_version's default binds at import time;
+        # reading version.VERSION here keeps dynamic/patched versions honest.
+        badge.setText(version.display_version(version.VERSION))
         badge.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.version_label = badge
         layout.addWidget(header)
-        # (Addendum 3.16.15 §2) compact Build ID line under the version badge:
-        # commit, build date and packaging variant of the actually-running
-        # program. Keep it to one restrained line -- legal texts, citations
-        # and the version authority stay untouched.
+        # (Addendum 3.16.20) Build identity (commit, build date, packaging
+        # variant, dirty flag, full runtime version) is kept OUT of the
+        # always-visible About surfaces: it lives in this collapsible
+        # diagnostics row (default collapsed), the execution log and the
+        # --build-id command. Legal texts, citations and the version
+        # authority stay untouched.
         from phase_studio.build_identity import build_id
-        build_row = QLabel('Build  ' + build_id())
-        build_row.setObjectName('buildIdentity')
-        build_row.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self.build_label = build_row
-        layout.addWidget(build_row)
+        self.build_details = QLabel(
+            f'Runtime version: {version.VERSION}\nBuild  {build_id()}')
+        self.build_details.setObjectName('buildIdentity')
+        self.build_details.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.build_details.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.build_details.setVisible(False)
+        self.build_details.setAccessibleName('Build diagnostics')
+        self.build_label = self.build_details
         profile = 'Jana2020 integration' if jana else 'Standalone application'
-        description = QLabel('Crystallographic structure solution and electron-density processing. · ' + profile)
-        description.setObjectName('aboutDescription')
-        description.setWordWrap(True)
-        description.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-        description.setToolTip(profile)
-        description.setAccessibleDescription(description.toolTip())
-        self.mode_label = description
-        layout.addWidget(description)
+        # (Addendum 3.16.20 §10) the same navy context banner as the other
+        # Phase Studio surfaces: ABOUT PHASE STUDIO title with the profile
+        # as its subtitle. It replaces the separate description label, so
+        # the profile text appears exactly once.
+        banner = create_phase_studio_context_banner(
+            'ABOUT PHASE STUDIO',
+            'Crystallographic structure solution and electron-density processing. · ' + profile)
+        banner.setToolTip(profile)
+        banner.setAccessibleName('About Phase Studio')
+        self.mode_label = banner
+        layout.addWidget(banner)
         self.tabs = QTabBar()
         self.tabs.setObjectName('aboutTabs')
         self.tabs.setAccessibleName('About sections')
@@ -405,7 +416,7 @@ class AboutDialog(QDialog):
         self.tabs.setExpanding(True)
         self.tabs.setUsesScrollButtons(True)
         self.tabs.setDrawBase(False)
-        for name in ('Authors & contacts', 'License', 'Third-party licenses', 'How to cite'):
+        for name in ('Authors && contacts', 'License', 'Third-party licenses', 'How to cite'):
             self.tabs.addTab(name)
         layout.addWidget(self.tabs)
         self.stack = QStackedWidget()
@@ -425,11 +436,26 @@ class AboutDialog(QDialog):
         self._page('Third-party components',
                    '<p>Bundled dependencies retain their own licenses. Complete original notices are available locally.</p>',
                    [('Browse licenses', lambda: self.open_document('THIRD_PARTY_NOTICES.md', third_party=True))])
-        self.citation = citation_text(version.VERSION)
+        # (Addendum 3.16.20 §11) user-facing citation carries the clean
+        # display version, derived from the CURRENT runtime VERSION (the
+        # explicit argument keeps patched/dynamic versions in effect --
+        # display_version's default binds at import time).
+        self.citation = citation_text(version.display_version(version.VERSION))
         self._page('How to cite', '<p>Cite the components actually used: Phase Studio, Superflip, EDMA or SharpED.</p>',
                    [('Copy citation', lambda: QApplication.clipboard().setText(self.citation)),
                     ('View citations', self.open_citations)])
         self.tabs.currentChanged.connect(self.stack.setCurrentIndex)
+        # Collapsible build diagnostics: the full technical identity
+        # (runtime version, commit, build timestamp, packaging variant,
+        # dirty flag) is disclosed on request, never by default.
+        self.diagnostics_button = QPushButton('Diagnostics')
+        self.diagnostics_button.setObjectName('aboutLink')
+        self.diagnostics_button.setFlat(True)
+        self.diagnostics_button.setCheckable(True)
+        self.diagnostics_button.setFocusPolicy(Qt.NoFocus)
+        self.diagnostics_button.setAccessibleName('Show build diagnostics')
+        self.diagnostics_button.setToolTip('Show build and version diagnostics')
+        self.diagnostics_button.toggled.connect(self._toggle_build_details)
         footer_widget = QWidget()
         footer_widget.setObjectName('aboutFooter')
         footer = QHBoxLayout(footer_widget)
@@ -443,12 +469,14 @@ class AboutDialog(QDialog):
             link.setToolTip(url)
             link.clicked.connect(lambda checked=False, u=url: QDesktopServices.openUrl(QUrl(u)))
             footer.addWidget(link)
+        footer.addWidget(self.diagnostics_button)
         footer.addStretch(1)
         self.close_button = QPushButton('Close')
         self.close_button.setMinimumWidth(72)
         self.close_button.clicked.connect(self.reject)
         footer.addWidget(self.close_button)
         layout.addWidget(footer_widget)
+        layout.addWidget(self.build_details)
         self.viewer = None
         self.citations_viewer = None
         self.resize(760, 450)
@@ -516,6 +544,14 @@ class AboutDialog(QDialog):
         self.citations_viewer.finished.connect(finished)
         self.citations_viewer.open()
         return self.citations_viewer
+
+    def _toggle_build_details(self, checked):
+        """Expand/collapse the About build-diagnostics row."""
+        self.build_details.setVisible(checked)
+        self.diagnostics_button.setText('Diagnostics ▴' if checked else 'Diagnostics ▾')
+        self.diagnostics_button.setAccessibleName(
+            'Hide build diagnostics' if checked else 'Show build diagnostics')
+        self._fit()
 
     def _fit(self):
         self.layout().activate()

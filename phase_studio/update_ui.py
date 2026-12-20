@@ -139,17 +139,20 @@ class UpdateNotice(QDialog):
         layout.setSpacing(12)
         installed = numeric_version(VERSION)
         ahead = bool(latest_stable and installed and latest_stable.version < installed)
-        title = QLabel('A new Phase Studio version is available' if release else 'Unable to check for updates' if failed else 'Development version installed' if ahead else 'Phase Studio is up to date')
+        title = QLabel('A new Phase Studio version is available' if release else 'Unable to check for updates' if failed else 'Phase Studio is up to date')
         self.title = title
         title.setWordWrap(True)
         title.setStyleSheet('font-weight:600; color:#001170; border-bottom:2px solid #36b5ed; padding-bottom:8px;')
         layout.addWidget(title)
-        message = (f'Phase Studio {release.label} is available. You are using version {VERSION}.' if release
+        display = display_version()
+        version_lines = (f'Installed version: {display}.\nLatest stable release: {latest_stable.label}.'
+                         if latest_stable else f'Installed version: {display}.')
+        message = (f'Phase Studio {release.label} is available. You are using version {display}.' if release
                    else 'GitHub is temporarily unavailable. Please try again later.' if failed and error in {'service','rate-limit'}
                    else 'GitHub returned incomplete release information. Please try again later.' if failed and error.startswith('metadata')
                    else 'Check your internet connection and try again.' if failed
-                   else f'Installed development version: {VERSION}. Latest published stable: {latest_stable.label}.' if ahead
-                   else f'Installed version: {VERSION}. No newer stable release is available.')
+                   else f'The installed version is newer than the latest published release.\n{version_lines}' if ahead
+                   else f'{version_lines}\nNo newer stable release is available.')
         self.message = QLabel(message)
         self.message.setTextFormat(Qt.PlainText)
         self.message.setWordWrap(True)
@@ -498,8 +501,8 @@ def install_application_header_menu(header, window, *, about, mode='jana', autom
     label.setStyleSheet('color:#52658b; background:transparent; border:0; padding:0; font-size:13px; font-weight:400;')
     label.setFocusPolicy(Qt.NoFocus)
     label.setTextInteractionFlags(Qt.NoTextInteraction)
-    label.setAccessibleName('Phase Studio version ' + VERSION)
-    label.setToolTip(f'Phase Studio {display_version()} (build provenance: {VERSION})')
+    label.setAccessibleName('Phase Studio version ' + display_version())
+    label.setToolTip(f'Phase Studio {display_version()}')
     button = wizard_update_menu(window, mode=mode, automatic=automatic)
     button.setObjectName('applicationMenuButton')
     button.menu().addSeparator()

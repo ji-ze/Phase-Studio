@@ -708,9 +708,10 @@ def create_phase_studio_brand_header() -> QWidget:
     version_badge = QLabel(display_version())
     version_badge.setObjectName("versionBadge")
     version_badge.setAlignment(Qt.AlignCenter)
-    # User-facing badge shows the display version; hovering reveals the
-    # full runtime provenance (kept internal per Addendum 3.15.13).
-    version_badge.setToolTip(f"Phase Studio {__version__}")
+    # User-facing badge shows the display version only; build provenance
+    # (full runtime version, commit, variant) stays in the About
+    # diagnostics details, the execution log and --build-id.
+    version_badge.setToolTip(f"Phase Studio {display_version()}")
     brand_title_row.addWidget(brand_title, 1)
     brand_title_row.addWidget(version_badge)
     brand_subtitle = QLabel(

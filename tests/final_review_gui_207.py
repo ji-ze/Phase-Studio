@@ -64,7 +64,7 @@ assert f'SharpED cycle {viewer.cycle} science' in viewer.text.toPlainText()
 viewer.kind.setCurrentIndex(viewer.kind.findData('warnings'));viewer.search.setText('science');events()
 assert 'WARNING' in viewer.text.toPlainText()
 with patch.object(QDialog,'exec',capture):selector._why_cycle_button.click();selector._candidate_info.click()
-assert 'Why this cycle?' in details and 'Displayed candidate and transfer identity' in details
+assert 'Why this round?' in details and 'Displayed candidate and transfer identity' in details
 assert all(hashlib.sha256(path.read_bytes()).hexdigest()==digest for path,digest in before.items())
 out=ROOT/'build/final-review207/gui';out.mkdir(parents=True,exist_ok=True)
 selector.grab().save(str(out/'result-selection.png'));viewer.grab().save(str(out/'filtered-execution-log.png'));backend.resize(1600,1050);backend.show();events();backend.grab().save(str(out/'stopped-run-overview.png'))

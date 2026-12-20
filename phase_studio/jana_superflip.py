@@ -1415,14 +1415,37 @@ class _JanaWorkflowWizard:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
         return int(target)
 
+    def _chrome_height_for_width(self, width: int) -> int:
+        """(Addendum 3.16.20 §2) vertical chrome at *width*: brand header +
+        context banner + fixed footer. The footer now hosts the
+        always-visible readiness line and Scientific-validation notice,
+        whose word-wrapped labels make sizeHint() overestimate the laid-out
+        height by ~50 px; heightForWidth() tracks the real height for the
+        widgets that provide it (Qt returns -1 otherwise, e.g. for the
+        fixed-height header/banner, which fall back to sizeHint()).
+        """
+        total = 0
+        for widget in (self.brand_header, self.context_banner, self.footer):
+            # (Addendum 3.16.20 §2, Astra review 2026-12-20) a freshly set
+            # word-wrapped label inside the footer only changes its
+            # height-for-width answer once its layout is ACTIVATED: measuring
+            # right after the text lands (powder toggle -> validation notice)
+            # returned the stale one-line height and the fit then left the
+            # dialog ~88 px short, clipping the last content row mid-line.
+            layout = widget.layout()
+            if layout is not None:
+                layout.activate()
+            height = widget.heightForWidth(width) if hasattr(widget, 'heightForWidth') else -1
+            total += height if height and height > 0 else int(widget.sizeHint().height())
+        return int(total)
+
     def _preferred_dialog_height(self) -> int:
         """Measure the initial page once; later navigation preserves user geometry."""
         from phase_studio.ui_style import PHASE_STUDIO_SPACING as spacing
         target = self.WIZARD_PREFERRED_HEIGHT
         if getattr(self, 'chrome_holder', {}).get('footer') is not None:
             width = self._preferred_dialog_width()
-            chrome = sum(widget.sizeHint().height() for widget in
-                         (self.brand_header, self.context_banner, self.footer))
+            chrome = self._chrome_height_for_width(width)
             # Leave one normal inline gap for deferred font/metadata layout;
             # otherwise Qt can create a scrollbar for just two padding pixels.
             # (Addendum 3.16.17-B) floor 450: a short monocrystal page must
@@ -1433,6 +1456,59 @@ class _JanaWorkflowWizard:
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
         return int(target)
+
+    def _dialog_height_mode(self) -> str:
+        """(Addendum 3.16.20 §2) 'user' once the user resized the window.
+
+        Distinguishes the three geometry cases the spec requires:
+        'user'  -- a real window-system resize happened at some point;
+        'auto'  -- the height is our computed fit (or a legacy saved
+                   height from before this addendum -- stale, re-fit).
+        """
+        if getattr(self, '_dialog_height_user_chosen', False):
+            return 'user'
+        try:
+            return str(self.settings.value('wizard/heightMode', 'auto') or 'auto')
+        except Exception:
+            return 'auto'
+
+    def _install_dialog_height_mode_tracking(self) -> None:
+        """(Addendum 3.16.20 §2) mark the height as user-chosen on the first
+        real (window-system) resize. Programmatic fits are never spontaneous,
+        so auto-fitting can never itself lock the height."""
+        if getattr(self, '_height_mode_filter_installed', False):
+            return
+        self._height_mode_filter_installed = True
+        from PySide6.QtCore import QEvent, QObject
+
+        wizard = self
+
+        class _UserResizeMarker(QObject):
+            def eventFilter(self, watched, event) -> bool:  # noqa: N802
+                if event.type() == QEvent.Resize and event.spontaneous():
+                    wizard._dialog_height_user_chosen = True
+                    try:
+                        wizard.settings.setValue('wizard/heightMode', 'user')
+                    except Exception:
+                        pass
+                return False
+
+        self._height_mode_marker = _UserResizeMarker(self.dialog)
+        self.dialog.installEventFilter(self._height_mode_marker)
+
+    def _height_fit_signature(self):
+        """(Addendum 3.16.20 §2) content-state key for the height fit: the
+        visibility of the repartitioning blocks plus the free-text lengths
+        that legitimately change the laid-out height (inline warnings /
+        readiness line). Model-status and other free text stays OUT: the
+        window geometry must be stable while only text changes
+        (capture_wizard_geometry_204 'long-model-status')."""
+        return (
+            bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
+            bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+            len(self.powder_wavelength_status.text() or "") if hasattr(self, "powder_wavelength_status") else 0,
+            len(self.run_validation_label.text() or "") if hasattr(self, "run_validation_label") else 0,
+        )
 
     def _fit_dialog_height_to_content(self) -> None:
         """(Addendum 3.16.14) adapt the dialog height to the currently visible
@@ -1450,18 +1526,7 @@ class _JanaWorkflowWizard:
         stays stable unless visible content appears or disappears."""
         if not getattr(self, "_geometry_initialized", False):
             return
-        signature = (
-            bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
-            bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
-            # (3.16.17-B) powder warnings land AFTER the visibility fit: their
-            # text length is part of the signature so the page re-fits to
-            # include them instead of clipping the last row (Astra round 2).
-            # Model-status and other free text stays OUT: the window geometry
-            # must be stable while only text changes
-            # (capture_wizard_geometry_204 'long-model-status').
-            len(self.powder_wavelength_status.text() or "") if hasattr(self, "powder_wavelength_status") else 0,
-            len(self.run_validation_label.text() or "") if hasattr(self, "run_validation_label") else 0,
-        )
+        signature = self._height_fit_signature()
         previous = getattr(self, "_last_height_fit_signature", None)
         if previous == signature:
             return
@@ -1469,8 +1534,7 @@ class _JanaWorkflowWizard:
         from phase_studio.ui_style import PHASE_STUDIO_SPACING as spacing
         width = self.dialog.width()
         self._size_stack_to_current_page(width)
-        chrome = sum(widget.sizeHint().height() for widget in
-                     (self.brand_header, self.context_banner, self.footer))
+        chrome = self._chrome_height_for_width(width)
         # (Addendum 3.16.17-B) floor 450 (user spec: 450-550). +16 px slack:
         # sizeHint underestimates laid-out wrapped labels by ~6 px, so +8
         # clipped the last powder row mid-line (Astra round 2).
@@ -1478,14 +1542,71 @@ class _JanaWorkflowWizard:
         available = self._available_screen_height()
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
-        if previous is not None and int(target) < int(self.dialog.height()):
-            # (3.16.17-B) grow-only after the first fit: the window may expand
-            # for the powder section and its late warnings, but must never
-            # shrink below the height the user already has
-            # (capture_wizard_geometry_204 'feedback-enabled' stability).
+        if self.WIZARD_PREFERRED_HEIGHT < target <= self.WIZARD_PREFERRED_HEIGHT + 24:
+            # (Addendum 3.16.20 §2) compact-default snap: a raw fit within
+            # one text line above the preferred cap still belongs to the
+            # compact default -- the +16 sizeHint slack plus wrapped-label
+            # variance already cover it (no scrollbar in practice). This
+            # keeps each content state's auto height STABLE: the initial
+            # preferred fit and later re-fits of the same content agree
+            # exactly, so toggling a section off returns to the initial
+            # geometry instead of drifting ~20 px taller.
+            target = self._preferred_dialog_height()
+        # (Addendum 3.16.20 §2) per-state auto height memory: every content
+        # state (signature) has ONE computed auto height, remembered after
+        # the fit settles. Toggling a section off returns EXACTLY to the
+        # height that state had before the growth -- no drift, no leftover
+        # dead band (user testing 2026-12-20: several hundred empty pixels
+        # with repartitioning disabled). A user-chosen height (mode 'user')
+        # is still preserved: fits may grow it, never silently shrink it.
+        memory = getattr(self, "_auto_height_memory", None)
+        if memory is None:
+            memory = {}
+            self._auto_height_memory = memory
+        remembered = memory.get(signature)
+        if remembered is not None:
+            target = remembered
+        if int(target) < int(self.dialog.height()) and self._dialog_height_mode() == 'user':
             return
         if abs(int(target) - int(self.dialog.height())) >= 4:
             self.dialog.resize(width, int(target))
+        # Record the height this content state actually settled at.
+        memory[signature] = int(self.dialog.height())
+        # (Addendum 3.16.20 §2, Astra review 2026-12-20) the measurement
+        # above can catch the page mid-transition: a row that is about to
+        # hide (error text clearing when powder is disabled) is still laid
+        # out and counted, so the state records ~20 px more than it really
+        # needs and the leftover stays as a dead band at the bottom. One
+        # event-loop turn later everything has settled: re-measure the SAME
+        # signature and shrink to the true need. Shrink-only: a status line
+        # that GREW meanwhile must never be squeezed (and a user-chosen
+        # height is never touched), so this cannot fight the fits.
+        if not getattr(self, "_height_shrink_verify_pending", False):
+            self._height_shrink_verify_pending = True
+
+            def _verify_shrink():
+                self._height_shrink_verify_pending = False
+                from shiboken6 import isValid
+                if not isValid(self.dialog) or not getattr(self, "_geometry_initialized", False):
+                    return
+                if self._dialog_height_mode() == "user":
+                    return
+                if self._height_fit_signature() != signature:
+                    return  # content state moved on; its own fit will run
+                vw = self.dialog.width()
+                fresh = max(450, self._content_height_for_width(vw)
+                            + self._chrome_height_for_width(vw) + 16)
+                available = self._available_screen_height()
+                if available > 0:
+                    fresh = min(fresh, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+                if fresh < int(self.dialog.height()) - 4:
+                    self.dialog.resize(vw, int(fresh))
+                    memory[signature] = int(self.dialog.height())
+                    from phase_studio.ui_branding import clamp_window_to_available_screen
+                    clamp_window_to_available_screen(self.dialog)
+
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, _verify_shrink)
         from phase_studio.ui_branding import clamp_window_to_available_screen
         clamp_window_to_available_screen(self.dialog)
 
@@ -1601,6 +1722,16 @@ class _JanaWorkflowWizard:
         """
         page = self.stack.currentWidget()
         self._watch_page_growth(page)
+        # (Addendum 3.16.20 §2, Astra review 2026-12-20) freshly set word-
+        # wrapped labels (the powder wavelength / map-contribution warnings)
+        # change a nested layout's height-for-width answer only once that
+        # layout is ACTIVATED; measuring before activation returns the stale
+        # pre-text height and the resulting fit then leaves the last warning
+        # clipped mid-line at the viewport bottom. Activating the page layout
+        # forces Qt to lay out the new text before it is measured.
+        page_layout = page.layout()
+        if page_layout is not None:
+            page_layout.activate()
         needed = self._page_height_for_width(page, self._content_inner_width(width))
         # Never pin below the page's own minimum: a height-for-width answer
         # computed before late content (e.g. the deferred .inflip input
@@ -1716,6 +1847,7 @@ class _JanaWorkflowWizard:
         self._size_stack_to_current_page(target_width)
         if not getattr(self, "_geometry_initialized", False) and self.chrome_holder.get("footer") is not None:
             self._geometry_initialized = True
+            self._install_dialog_height_mode_tracking()
             apply_safe_dialog_geometry(self.dialog, target_width, self._preferred_dialog_height())
             saved = self.settings.value("wizard/windowGeometry")
             restored=bool(saved and self.dialog.restoreGeometry(saved))
@@ -1723,9 +1855,18 @@ class _JanaWorkflowWizard:
             saved_rect = self.settings.value("wizard/windowRect")
             if isinstance(saved_rect,QRect) and saved_rect.isValid():
                 self.dialog.setGeometry(saved_rect);restored=True
-            if restored and not self.settings.value("wizard/contentGeometryV2", False, type=bool):
-                if self.dialog.height() in (690, 760):
-                    self.dialog.resize(self.dialog.width(), self._preferred_dialog_height())
+            # (Addendum 3.16.20 §2) the three geometry cases are distinct:
+            # a saved 'user' height is restored verbatim (fits stay
+            # grow-only for this session); a saved 'auto' height -- or a
+            # legacy height saved before this addendum -- is stale whenever
+            # the current page differs, so it is re-fit to the CURRENT
+            # content instead of surviving as dead space. This replaces the
+            # legacy 690/760 special case. A first run (no saved geometry
+            # at all) keeps the preferred fit from
+            # apply_safe_dialog_geometry -- no re-fit needed there.
+            self._restored_height_mode = (
+                'user' if restored and self._dialog_height_mode() == 'user'
+                else ('auto' if restored else None))
             self.settings.setValue("wizard/contentGeometryV2", True)
             # (Addendum 3.16.17-B) the generic "shrink stale tall heights"
             # rule was removed: it also crushed a deliberate user-enlarged
@@ -1739,6 +1880,28 @@ class _JanaWorkflowWizard:
             from phase_studio.ui_branding import clamp_window_to_available_screen
             clamp_window_to_available_screen(self.dialog)
             self._size_stack_to_current_page(self.dialog.width())
+            # (Addendum 3.16.20 §2) re-fit a restored auto/stale height to
+            # the current page content: a legacy tall height (e.g. saved
+            # while the powder section was open) must not survive as dead
+            # space when today's page is shorter. User-chosen heights were
+            # restored verbatim above and are left untouched; first runs
+            # (_restored_height_mode None) keep apply_safe_dialog_geometry's
+            # preferred fit.
+            if getattr(self, "_restored_height_mode", None) == "auto":
+                chrome = self._chrome_height_for_width(self.dialog.width())
+                target = max(450, self._content_height_for_width(self.dialog.width()) + chrome + 16)
+                available = self._available_screen_height()
+                if available > 0:
+                    target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+                if abs(int(target) - int(self.dialog.height())) >= 4:
+                    self.dialog.resize(self.dialog.width(), int(target))
+            # (Addendum 3.16.20 §2) seed the per-state auto-height memory with
+            # the initial state's settled height, so any later re-fit of the
+            # same content state returns to exactly this geometry.
+            if getattr(self, "_auto_height_memory", None) is None:
+                self._auto_height_memory = {}
+            self._auto_height_memory.setdefault(
+                self._height_fit_signature(), int(self.dialog.height()))
             # (Addendum 3.16.14) seed the height-fit signature so the first
             # routine sync after construction does NOT resize the dialog:
             # the initial geometry (user-saved or parent-centered) must be
@@ -1960,7 +2123,7 @@ class _JanaWorkflowWizard:
             wavelength, source = self._map_feedback_wavelength()
             if wavelength > 0:
                 self.powder_wavelength_status.setText(
-                    f"Automatic wavelength: {wavelength:.10g} \u00c5 \u00b7 {source}")
+                    f"Automatic λ: {wavelength:.10g} \u00c5 \u00b7 {source}")
                 self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")
                 self.powder_wavelength_status.setToolTip(source)
             else:
@@ -2111,33 +2274,74 @@ class _JanaWorkflowWizard:
         # (Addendum 3.16.15 §4A).
         self.input_metadata_line.setToolTip(str(inflip) if inflip else text)
 
+    def _run_readiness(self):
+        """(Addendum 3.16.20 §4) THE single authoritative readiness state.
+
+        One source for the readiness banner, the Run phasing button state and
+        the click-time gate (attempt_run keeps using _check_run_validity,
+        which walks the same conditions in the same order and returns the
+        specific message). This maps those conditions to the five
+        user-facing states; an invalid configuration can NEVER show a green
+        Ready banner -- the 3.16.17 §8 field-message suppression did
+        exactly that while the button stayed disabled.
+
+        Returns (state, message, run_enabled) with state in
+        {'ready', 'checking', 'signin', 'incomplete', 'invalid'}.
+        """
+        issue = self._scientific_input_issue()
+        if issue:
+            state = getattr(issue, 'state', None)
+            if state in ('Loading', 'Parsed'):
+                return ('incomplete', 'Configuration incomplete — waiting for input verification.', False)
+            return ('incomplete', 'Configuration incomplete — review the input metadata before running.', False)
+        if getattr(self, 'model_policy_error', ''):
+            return ('incomplete', 'Configuration incomplete — resolve the SharpED model selection.', False)
+        if not getattr(self, 'model_cache', {}).get('loaded', False):
+            return ('checking', 'Checking model availability…', False)
+        if not self.model.currentText().strip():
+            return ('incomplete', 'Configuration incomplete — select a SharpED model.', False)
+        if (
+            getattr(self, 'feedback_is_powder', False)
+            and self.powder_group.isVisibleTo(self.powder_group.window())
+            and self.powder_enabled_checkbox.isChecked()
+            and (getattr(self, 'hkl_load_result', None) is None
+                 or not getattr(self.hkl_load_result, 'format_verified', False))
+        ):
+            return ('incomplete', 'Configuration incomplete — waiting for reflection column verification.', False)
+        field_issue = self._powder_field_issue()
+        if field_issue:
+            # The powder field shows the specific message inline; the banner
+            # states the state, never a green Ready (P0, user testing
+            # 2026-12-20: Map contribution 0.0 % + warning + green Ready).
+            return ('invalid', 'Invalid repartitioning parameters — see the highlighted powder field.', False)
+        if self._current_workflow() != WORKFLOW_SUPERFLIP_ONLY and not (
+            self.api_token.text().strip() or os.environ.get('SHARPED_API_TOKEN', '').strip()
+        ):
+            # Sign-in stays actionable: Run remains enabled and opens the
+            # preflight remediation (sign-in dialog) on click.
+            return ('signin', 'Sign-in required — enter your SharpED access key before running.', True)
+        return ('ready', 'Ready for phasing.', True)
+
     def _refresh_run_validation_message(self) -> None:
-        message = self._check_run_validity()
-        if message and message == self._powder_field_issue():
-            # (Addendum 3.16.17 §8) the powder field already shows this
-            # inline; the banner must not repeat it a second time.
-            message = None
-        # (Addendum 3.16.18 §4) the run banner doubles as the readiness
-        # indication and as a real gate: an invalid configuration both
-        # states the problem and DISABLES the primary "Run phasing" action
-        # (previously the button stayed enabled and only failed on click);
-        # a valid configuration states readiness explicitly.
-        primary = getattr(self, "primary_button", None)
-        if message:
-            self.run_validation_label.setText(message)
-            self.run_validation_label.setStyleSheet("color:#9c5d10;")
-            self.run_validation_label.setVisible(True)
-            if primary is not None:
-                primary.setEnabled(False)
-                primary.setToolTip(message)
+        # (Addendum 3.16.20 §4) one authoritative state machine drives the
+        # banner AND the primary button; the click-time gate
+        # (_check_run_validity in attempt_run) walks the same conditions.
+        state, message, run_enabled = self._run_readiness()
+        primary = getattr(self, 'primary_button', None)
+        self.run_validation_label.setText(message)
+        self.run_validation_label.setVisible(True)
+        if state == 'ready':
+            self.run_validation_label.setStyleSheet('color:#2e7d32;')
+        elif state == 'checking':
+            self.run_validation_label.setStyleSheet('color:#5c6f8f;')
         else:
-            self.run_validation_label.setText(
-                "Configuration valid — ready to run phasing.")
-            self.run_validation_label.setStyleSheet("color:#2e7d32;")
-            self.run_validation_label.setVisible(True)
-            if primary is not None:
-                primary.setEnabled(True)
-                primary.setToolTip("")
+            self.run_validation_label.setStyleSheet('color:#9c5d10;')
+        if primary is not None:
+            primary.setEnabled(run_enabled)
+            if state == 'signin':
+                primary.setToolTip('Opens the SharpED sign-in.')
+            else:
+                primary.setToolTip('' if run_enabled else message)
 
     def _current_workflow(self) -> str:
         return self.workflow_state["key"]
@@ -2649,7 +2853,7 @@ class _JanaWorkflowWizard:
                         edit.setText(value)
                         edit.blockSignals(was_blocked)
                 self._deferred_input_defaults = False
-            from phase_studio.scientific_typography import scientific_text
+            from phase_studio.scientific_typography import scientific_text, chemical_formula
             from phase_studio.hkl_diagnostics_ui import _spacegroup_display
             rcell = metadata.cell
             self.cell_value.setText('<table cellspacing="0" cellpadding="0"><tr>'+''.join(
@@ -2659,7 +2863,7 @@ class _JanaWorkflowWizard:
                 f'alpha = {rcell.alpha:.4g}°', f'beta = {rcell.beta:.4g}°', f'gamma = {rcell.gamma:.4g}°')))+ '</tr></table>')
             symbol, setting = _spacegroup_display(metadata.spacegroup.xhm())
             self.spacegroup_value.setText(symbol);self.spacegroup_value.setToolTip(setting)
-            self.composition_value.setText((metadata.composition or '—').translate(str.maketrans('0123456789','₀₁₂₃₄₅₆₇₈₉')))
+            self.composition_value.setText(chemical_formula(metadata.composition or '—'))
 
         from phase_studio.input_readiness import InputReadinessLoader
         self.input_loader = InputReadinessLoader(self.dialog)
@@ -3203,6 +3407,11 @@ class _JanaWorkflowWizard:
         self.model_status = QLabel("Loading models…")
         self.model_status.setObjectName("recommendationReason")
         self.model_status.setStyleSheet("color: #52658b;")
+        # (Addendum 3.16.20 §3) word wrap stays ON: a pathological long
+        # catalogue warning must wrap, never force a horizontal scrollbar
+        # (capture_wizard_geometry_204 'long-model-status'). The ragged
+        # two-line break of the NORMAL short status is fixed by layout:
+        # the status line gets the full field-column width below.
         self.model_status.setWordWrap(True)
         self.model_status.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.model_row_layout.addWidget(self.refresh_models_button)
@@ -3215,15 +3424,22 @@ class _JanaWorkflowWizard:
         state_layout.setSpacing(8)
         self.manual_model_indicator.setWordWrap(True)
         self.refresh_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-        # (Addendum 3.16.17-B) the catalog status line sits directly under
-        # the model selector, aligned with the field column -- no longer
-        # isolated at the far right edge of the panel. The selection-mode
-        # indicator (automatic rationale, or manual + Restore automatic)
-        # fills the remaining space of the same compact row.
+        # (Addendum 3.16.20 §3) two dedicated compact lines under the model
+        # selector, each with the FULL field-column width: line 1 = refresh
+        # button + catalogue availability; line 2 = selection mode +
+        # automatic-selection rationale. The normal one-line texts no
+        # longer wrap raggedly (user testing 2026-12-20: "4 models · Live
+        # / server catalogue"), and long warnings still wrap safely.
         state_layout.addWidget(self.refresh_row)
-        state_layout.addWidget(self.manual_model_row, 1)
-        state_layout.addWidget(self.model_recommendation, 1)
+        self.model_info_row = QWidget()
+        self.model_info_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        info_layout = QHBoxLayout(self.model_info_row)
+        info_layout.setContentsMargins(0,0,0,0)
+        info_layout.setSpacing(8)
+        info_layout.addWidget(self.manual_model_row, 1)
+        info_layout.addWidget(self.model_recommendation, 1)
         self.processing_form.addRow("", self.model_state_row)
+        self.processing_form.addRow("", self.model_info_row)
 
         # 2.0.8: powder repartitioning moved from the deleted Map feedback
         # page; directly below the required calculation settings, shown only
@@ -3320,7 +3536,25 @@ class _JanaWorkflowWizard:
                 'Signing in is optional for model discovery; account access is verified by '
                 f'the workflow preflight.\nCredentials: {credentials}\nServer connection: {connection}'
                 '\nA live model catalogue does not verify inference authentication.')
-            self.sharped_account_button.setVisible(status != 'Connected')
+            # (Addendum 3.16.20 §4) the connection action matches the actual
+            # account state: "Fix account…" only for a real failure
+            # (expired / rejected / unavailable). Discovery-only or
+            # unverified states get Sign in / Verify account.
+            if status == 'Connected':
+                self.sharped_account_button.setVisible(False)
+            elif status == 'Checking':
+                self.sharped_account_button.setVisible(False)
+            else:
+                if status == 'Not connected':
+                    label = 'Sign in…'
+                elif status == 'Credentials available — not yet verified':
+                    label = 'Verify account…'
+                else:
+                    label = 'Fix account…'
+                self.sharped_account_button.setText(label)
+                self.sharped_account_button.setAccessibleName(
+                    label.rstrip('…').strip() + ' — SharpED account')
+                self.sharped_account_button.setVisible(True)
         self._update_account_presentation = update_account_presentation
         self.api_token.textChanged.connect(update_account_presentation)
         update_account_presentation()
@@ -3361,10 +3595,16 @@ class _JanaWorkflowWizard:
 
         def catalogue_status() -> str:
             count = len(self.model_catalog['values'])
+            # (Addendum 3.16.13 §3 wording, 3.16.20 layout) single-line
+            # honest provenance status: no word-wrap raggedness (fixed by
+            # giving the label the full field-column width below), full
+            # details in the tooltip. The blocking empty-catalogue state
+            # names the recovery action directly in the status line.
+            if self.model_catalog['provenance'] == 'unavailable' and not count:
+                return "Catalogue unavailable · Use Refresh models"
             origin = {'live': 'Live server catalogue', 'offline': 'Controlled offline catalogue',
                       'cached': 'Cached catalogue · Entries not reverified',
-                      'pending': 'Loading catalogue',
-                      'unavailable': 'Catalogue unavailable'}[self.model_catalog['provenance']]
+                      'pending': 'Loading catalogue'}[self.model_catalog['provenance']]
             return f"{count} {'model' if count == 1 else 'models'} · {origin}"
 
         def update_model_recommendation(_value: int = 0) -> None:
@@ -3561,7 +3801,10 @@ class _JanaWorkflowWizard:
         self.warning_text.setWordWrap(True)
         validation_body.addWidget(self.warning_text)
         self.validation_layout.addLayout(validation_body, 1)
-        self.page2_layout.addWidget(self.validation_group)
+        # (Addendum 3.16.20 §2) NOT added to the scrollable page: the notice
+        # moves into the FIXED footer area (built after the page), so it can
+        # never be cut mid-box at the scroll fold on a short screen while
+        # the buttons stay visible (user testing 2026-12-20).
 
         # Phase recycling only: maps directly onto the existing full-pipeline
         # compute_omit_maps / compute_omit_rfree settings (see build_jana_handoff_import).
@@ -3678,7 +3921,20 @@ class _JanaWorkflowWizard:
         powder_header_layout.addWidget(powder_heading)
         powder_header_layout.addStretch(1)
         self.powder_enabled_checkbox = QCheckBox("Enabled")
-        self.powder_enabled_checkbox.setStyleSheet("QCheckBox { font-weight:700; color:#173c6d; }")
+        # (Addendum 3.16.20 §3) no white plate behind the toggle: the
+        # checkbox renders transparent on the light-blue panel like the
+        # rest of the row (user testing 2026-12-20). A widget stylesheet
+        # switches Qt away from the native indicator drawing, so the
+        # indicator itself must be styled EXPLICITLY -- without these
+        # rules the box vanished entirely in the unchecked state and only
+        # a bare check glyph showed when checked (Astra review 2026-12-20):
+        # empty bordered box = off, solid navy box = on.
+        self.powder_enabled_checkbox.setStyleSheet(
+            "QCheckBox { font-weight:700; color:#173c6d; background:transparent; spacing:7px; }"
+            "QCheckBox::indicator { width:14px; height:14px;"
+            " border:1.5px solid #5b7fb5; border-radius:3px; background:#f4f7fc; }"
+            "QCheckBox::indicator:checked { background:#005a9e; border-color:#005a9e; }"
+            "QCheckBox::indicator:disabled { border-color:#b9c4d6; }")
         powder_header_layout.addWidget(self.powder_enabled_checkbox)
         self.powder_body.addWidget(powder_header)
         # (Addendum 3.16.17 §8) round-applicability warning lives in the
@@ -3709,11 +3965,15 @@ class _JanaWorkflowWizard:
         self.powder_start_cycle_spin.setRange(1, 999)
         self.powder_start_cycle_spin.setValue(1)
         self.powder_start_cycle_spin.setToolTip("First round AFTER which repartitioning is applied.")
+        # (Addendum 3.16.20 §3) aligned value editors: the powder fields
+        # share one consistent editor width so the numbers line up.
+        self.powder_start_cycle_spin.setMinimumWidth(110)
         self.powder_parameters_layout.addRow("Start after round", self.powder_start_cycle_spin)
         self.powder_separation_spin = QDoubleSpinBox()
         self.powder_separation_spin.setDecimals(3)
         self.powder_separation_spin.setRange(0.001, 89.999)
         self.powder_separation_spin.setValue(1.0)
+        self.powder_separation_spin.setMinimumWidth(110)
         # (Addendum 3.16.13) the factor is dimensionless: the tooltip now
         # states its actual FWHM-based definition instead of "degrees 2theta".
         self.powder_separation_spin.setToolTip(
@@ -3742,10 +4002,13 @@ class _JanaWorkflowWizard:
         self.powder_mix_slider.setValue(0)
         self.powder_mix_slider.setToolTip(self.powder_mix_spin.toolTip())
         self.powder_mix_slider.setSizePolicy(qt["QSizePolicy"].Expanding, qt["QSizePolicy"].Fixed)
-        # (Addendum 3.16.17 §8) the slider no longer spans the full page
-        # width: bounded like the other parameter editors so the row stays
-        # visually aligned with the compact fields above it.
-        self.powder_mix_slider.setMaximumWidth(220)
+        # (Addendum 3.16.20 §3) the slider again uses the available field
+        # width (user spec: "Prodluž Map contribution slider přiměřeně
+        # dostupnému prostoru"): bounded wider than the 3.16.17 §8 cap so
+        # the row fills the field column proportionally, while the numeric
+        # % field stays directly beside it.
+        self.powder_mix_slider.setMinimumWidth(240)
+        self.powder_mix_slider.setMaximumWidth(360)
         powder_mix_row = QWidget()
         powder_mix_row_layout = QHBoxLayout(powder_mix_row)
         powder_mix_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -3776,6 +4039,7 @@ class _JanaWorkflowWizard:
             "from the project (.inflip / .m90 / reference); the source is shown below."
         )
         self.powder_wavelength_spin.setSpecialValueText("Automatic")
+        self.powder_wavelength_spin.setMinimumWidth(110)
         self.powder_parameters_layout.addRow("Wavelength, \u03bb (\u00c5)", self.powder_wavelength_spin)
         # (Addendum 3.16.17 §8) THE single wavelength message: one inline
         # status line directly under the Wavelength field. The former
@@ -3798,7 +4062,8 @@ class _JanaWorkflowWizard:
         # shows the section; monocrystal data never shows it.
         self.page2_layout.insertWidget(
             self.page2_layout.indexOf(self.processing_panel) + 1, self.powder_group)
-        self.page2_layout.addWidget(self.run_validation_label)
+        # (Addendum 3.16.20 §2) run_validation_label also lives in the fixed
+        # footer (see validation_group above), not at the page bottom.
 
         def sync_powder_dependency(_value=None) -> None:
             enabled = self.powder_enabled_checkbox.isChecked()
@@ -3811,6 +4076,15 @@ class _JanaWorkflowWizard:
             for control in (self.powder_start_cycle_spin, self.powder_separation_spin,
                             self.powder_mix_spin, self.powder_mix_slider, self.powder_wavelength_spin):
                 control.setEnabled(enabled)
+            if not enabled:
+                # (Addendum 3.16.20 §2) unchecked repartitioning hides the
+                # parameter block AND clears its inline status text: the
+                # auto-wavelength line describes a disabled feature, and a
+                # lingering text kept the height-fit signature from
+                # reverting, so the window never shrank back after the
+                # toggle-off (several hundred px of dead space, user
+                # testing 2026-12-20).
+                self.powder_wavelength_status.setText("")
             # merged single-message field warnings: wavelength, map
             # contribution and round applicability each get ONE inline
             # message at their own field (3.16.17 §8).
@@ -3879,6 +4153,7 @@ class _JanaWorkflowWizard:
         QHBoxLayout = qt["QHBoxLayout"]
         QPushButton = qt["QPushButton"]
         QTimer = qt["QTimer"]
+        QVBoxLayout = qt["QVBoxLayout"]
         QWidget = qt["QWidget"]
 
         # ----- Fixed action footer: added to outer_root (NOT the scrollable
@@ -3893,8 +4168,17 @@ class _JanaWorkflowWizard:
         # Advanced's own page2/page3 flow keeps it. -----
         self.footer = QWidget()
         self.footer.setObjectName("wizardFooter")
-        self.button_row = QHBoxLayout(self.footer)
-        self.button_row.setContentsMargins(14, 8, 14, 12)
+        # (Addendum 3.16.20 §2) the footer is a vertical column: readiness
+        # line + Scientific validation notice above the button row, so the
+        # warning is ALWAYS fully visible (never cut by the scroll fold on
+        # short screens), while the buttons remain reachable.
+        footer_column = QVBoxLayout(self.footer)
+        footer_column.setContentsMargins(14, 8, 14, 12)
+        footer_column.setSpacing(6)
+        footer_column.addWidget(self.run_validation_label)
+        footer_column.addWidget(self.validation_group)
+        self.button_row = QHBoxLayout()
+        footer_column.addLayout(self.button_row)
         self.back_button = QPushButton("‹ Back")
         self.back_button.setToolTip("Return to the workflow selection.")
         self.cancel_button = QPushButton("Cancel")
@@ -3936,8 +4220,13 @@ class _JanaWorkflowWizard:
         self.chrome_holder["footer"] = self.footer
         self.brand_header.setFixedHeight(self.brand_header.sizeHint().height())
         self.context_banner.setFixedHeight(self.context_banner.sizeHint().height())
-        self.footer.setFixedHeight(max(button.sizeHint().height() for button in
-            (self.back_button, self.cancel_button, self.primary_button)) + 20)
+        # (Addendum 3.16.20 §2) the footer's height follows its content
+        # (readiness line + validation notice + buttons) instead of a fixed
+        # button-only height: the notice is part of the always-visible
+        # footer and must never be clipped by a fixed chrome height.
+        self.footer.setMinimumHeight(
+            max(button.sizeHint().height() for button in
+                (self.back_button, self.cancel_button, self.primary_button)) + 20)
 
         # Qt's default scroll-area focus handling may expose only a child or
         # cursor rectangle. Keep the whole focused control and its focus ring
@@ -4218,6 +4507,10 @@ class _JanaWorkflowWizard:
         def remember_window_geometry(_result):
             self.settings.setValue("wizard/windowGeometry", self.dialog.saveGeometry())
             self.settings.setValue("wizard/windowRect", self.dialog.geometry())
+            # (Addendum 3.16.20 §2) persist WHICH kind of height this is, so
+            # the next open can distinguish a user-chosen geometry from a
+            # computed (stale-prone) one.
+            self.settings.setValue("wizard/heightMode", self._dialog_height_mode())
         self.dialog.finished.connect(remember_window_geometry)
         accepted = self.dialog.exec()
         self.refresh_timer.stop()

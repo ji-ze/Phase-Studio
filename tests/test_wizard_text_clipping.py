@@ -90,7 +90,12 @@ app.processEvents()
 problems = []
 summary_labels = (w.reflections_value, w.data_type_value, w.format_value,
                   w.cell_value, w.spacegroup_value, w.composition_value)
-page_labels = (w.processing_progress, w.model_status, w.execution_summary,
+# (Addendum 3.16.20 §3) the processing page was simplified: the old
+# processing_progress / execution_summary labels no longer exist, and the
+# catalogue availability line is now part of model_status; the page's
+# free-text labels are the model status, the readiness notice and the
+# context subtitle.
+page_labels = (w.model_status, w.run_validation_label,
                w.context_subtitle_label)
 problems += label_problems("processing page", page_labels)
 for _ in range(30):

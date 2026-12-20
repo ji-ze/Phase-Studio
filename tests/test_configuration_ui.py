@@ -87,7 +87,12 @@ def probe(scale):
                 gap = box(w.inflip_info).top() - box(w.context_banner).bottom()
                 from phase_studio.ui_style import PHASE_STUDIO_SPACING
                 assert PHASE_STUDIO_SPACING['heading_gap'] <= gap <= 24, (gap, height, expanded)
-                assert box(w.validation_group).bottom() < 650, "extra height must stay below the compact form"
+                # (Addendum 3.16.20 §2) the Scientific validation block moved
+                # from the page body into the FIXED footer (always reachable,
+                # never clipped by the button bar): it must sit fully above
+                # the buttons and inside the dialog at every tested height.
+                assert box(w.validation_group).bottom() < box(w.primary_button).top()
+                assert box(w.validation_group).bottom() <= w.dialog.height() - 40
                 assert w.primary_button.isVisible() and not w.back_button.isVisibleTo(w.dialog)
                 assert w.warning_text.height() >= w.warning_text.heightForWidth(w.warning_text.width())
                 assert w.dialog.devicePixelRatioF() == float(scale)

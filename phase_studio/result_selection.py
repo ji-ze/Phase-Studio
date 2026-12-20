@@ -39,6 +39,7 @@ from phase_studio.map_quality import (
     ValidationProfileDefinition,
     recommend_best_result,
 )
+from phase_studio.scientific_typography import chemical_formula
 from phase_studio.ui_branding import (
     apply_safe_dialog_geometry, clamp_window_to_available_screen, create_callout_label,
     create_phase_studio_brand_header, create_phase_studio_context_banner,
@@ -244,6 +245,32 @@ def result_selection_metric_columns(
 def format_result_metric(value: Optional[float]) -> str:
     """Format candidate metrics consistently without changing their values."""
     return "n/a" if value is None or not math.isfinite(float(value)) else f"{float(value):.3f}"
+
+
+def selected_result_summary_text(
+    candidate: ResultCandidate,
+    metric_columns: tuple[tuple[str, str, str], ...],
+) -> str:
+    """(Addendum 3.16.20 §7) one compact, verified parameter line for the
+    selected result. Full metric names (the table shows only compact
+    headings), the EDMA threshold, the SharpED model and the Superflip
+    initialization. Site counts deliberately stay in the viewer caption
+    (right panel) so no fact is stated twice."""
+    parts: list[str] = []
+    for compact, _full_name, key in metric_columns:
+        value = format_result_metric(candidate.metrics.value(key))
+        if value != "n/a":
+            # Compact heading without the sort arrow (the tooltip/full
+            # definition stays on the table header and the Details dialog).
+            short_name = compact.replace(" ↑", "").replace(" ↓", "")
+            parts.append(f"{short_name}: {value}")
+    if candidate.edma_enabled and candidate.edma_sigma is not None:
+        parts.append(f"EDMA threshold {candidate.edma_sigma:.2f} σ")
+    if candidate.sharped_model:
+        parts.append(f"SharpED model {candidate.sharped_model}")
+    if candidate.source == "superflip" and candidate.superflip_initialization:
+        parts.append(candidate.superflip_initialization)
+    return " · ".join(parts)
 
 
 def recorded_edma_site_lineage(candidate: ResultCandidate) -> dict:
@@ -490,6 +517,17 @@ class _SourceView:
         title_label.setWordWrap(True)
         container_layout.addWidget(title_label)
         container_layout.addWidget(self.table)
+        # (Addendum 3.16.20 §7) the free space under the table carries a
+        # compact parameter summary of the SELECTED result. Only verified
+        # candidate values are shown (pipeline-recorded metrics, threshold,
+        # model, initialization); site counts stay in the viewer caption so
+        # no fact appears twice.
+        self.selection_summary = QLabel("")
+        self.selection_summary.setObjectName("selectedResultSummary")
+        self.selection_summary.setWordWrap(True)
+        self.selection_summary.setStyleSheet("color:#52658b;")
+        self.selection_summary.setVisible(False)
+        container_layout.addWidget(self.selection_summary)
         container_layout.addStretch(1)
 
     def current_row_candidate(self) -> Optional[ResultCandidate]:
@@ -905,7 +943,9 @@ class ResultSelectionDialog(QDialog):
         # not in a permanent caption under the toolbar.
         preview_canvas.setToolTip(CAMERA_HELP_TEXT)
         self._metadata_label = PanelMetadataLabel()
-        self._metadata_label.setMaxLines(3)
+        # (Addendum 3.16.20 §7) at most two concise lines under the viewer;
+        # anything longer is available in Details and the tooltip.
+        self._metadata_label.setMaxLines(2)
         self._metadata_label.setObjectName("autosolveReviewDetail")
         self._metadata_label.setWordWrap(True)
         metadata_row=QHBoxLayout()
@@ -917,7 +957,9 @@ class ResultSelectionDialog(QDialog):
         self._candidate_info.clicked.connect(self._show_candidate_details)
         metadata_row.addWidget(self._candidate_info)
         self._why_cycle_button = QToolButton()
-        self._why_cycle_button.setText('Why this cycle?')
+        # (Addendum 3.16.20 §7) rounds, not cycles: one processing round is
+        # one Superflip -> SharpED sequence (consistent with §8 wording).
+        self._why_cycle_button.setText('Why this round?')
         self._why_cycle_button.clicked.connect(self._show_recommendation_details)
         self._execution_log_button = QToolButton()
         self._execution_log_button.setText('View execution log')
@@ -1827,9 +1869,29 @@ class ResultSelectionDialog(QDialog):
             detached.title_label.setText(title)
             detached.candidate_identity = CandidateSelection(candidate,False,False,'').identity
 
+    def _update_selection_summary(self, candidate: Optional[ResultCandidate]) -> None:
+        """(Addendum 3.16.20 §7) keep the under-table parameter summary in
+        step with the selected result of the ACTIVE source only."""
+        view = self._views.get(self._active_source)
+        label = getattr(view, "selection_summary", None) if view is not None else None
+        if label is None:
+            return
+        if candidate is None:
+            label.setVisible(False)
+            label.setText("")
+            return
+        definition = getattr(self, "_definition", None)
+        text = selected_result_summary_text(
+            candidate,
+            result_selection_metric_columns(definition) if definition is not None else (),
+        )
+        label.setText(text)
+        label.setVisible(bool(text))
+
     def _render_preview(self, candidate: ResultCandidate) -> None:
         from phase_studio.autosolve_window import structure_site_summary
         from .viewer_alignment import comparison_policy
+        self._update_selection_summary(candidate)
         status = candidate_selection(candidate, jana=self._jana_context)
         if not status.geometry:
             self._show_empty_preview(candidate, status.reason)
@@ -1951,7 +2013,7 @@ class ResultSelectionDialog(QDialog):
             ('Jana model SHA-256',candidate.jana_model_sha256),
         )
         self._candidate_info.setEnabled(True)
-        subscripts = (composition or 'Unavailable').translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
+        subscripts = chemical_formula(composition or 'Unavailable')
         jana_count = candidate.jana_model_site_count if candidate.jana_model_site_count is not None else None
         # (Addendum 3.16.17-B §2.4) the preview-vs-export distinction gets
         # its own line: detected maxima visualized in the preview are a

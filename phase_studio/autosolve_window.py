@@ -79,6 +79,7 @@ from phase_studio.ui_branding import create_phase_studio_app_icon, create_phase_
 from phase_studio.fullscreen_viewer import show_single_structure_viewer
 from phase_studio.structure_camera import StructureCameraController, fit_projected_structure, set_structure_viewport_clip, structure_marker_sizes
 from phase_studio.version import VERSION as __version__
+from phase_studio.scientific_typography import chemical_formula
 from phase_studio.structure_camera import camera_settings_button
 
 # Idle rotation: slow enough to read the structure while it turns, fast
@@ -3379,7 +3380,7 @@ class AutosolveWindow(QMainWindow):
             else:
                 composition_label = "EDMA asymmetric-unit composition" if counts_known else "EDMA-detected ASU sites (proposal)"
             text = panel.edma_asu_composition if panel is not None and path is not None else ""
-            display_composition = text.translate(str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")) if self._ordinary_dual_workflow else text
+            display_composition = chemical_formula(text) if self._ordinary_dual_workflow else text
             column["formula"].setText(f"{composition_label}: {display_composition}" if text else "")
             display_title = (
                 ("Charge-flipping solution" if role == guided.ROLE_OBSERVED else "Structure prediction")

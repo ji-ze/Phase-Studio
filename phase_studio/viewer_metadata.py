@@ -43,16 +43,27 @@ class PanelMetadataLabel(QLabel):
     def _wrap(self):
         metrics = self.fontMetrics()
         width = max(1, self.width()-8)
-        words = self._full_text.replace('EDMA asymmetric-unit composition:', 'EDMA ASU:').split()
+        # (Addendum 3.16.20 §7) the line separator produced by <br> is a
+        # HARD break. Paragraphs were previously re-flowed into one run-on
+        # line, which joined distinct facts without any separator -- user
+        # testing showed 'Jana model: 3 atomic sites SharpED'. Each
+        # paragraph now wraps independently inside its own width.
+        text = self._full_text.replace('EDMA asymmetric-unit composition:', 'EDMA ASU:')
+        paragraphs = text.replace(chr(0x2028), chr(10)).splitlines()
         lines = []
         truncated=False
-        while words and len(lines) < self._max_lines-1:
-            line = words.pop(0)
-            while words and metrics.horizontalAdvance(line+' '+words[0]) <= width:
-                line += ' '+words.pop(0)
-            rendered=metrics.elidedText(line, Qt.ElideMiddle, width)
-            truncated=truncated or rendered!=line
-            lines.append(rendered)
+        words: list = []
+        for paragraph in paragraphs:
+            words = paragraph.split()
+            while words and len(lines) < self._max_lines-1:
+                line = words.pop(0)
+                while words and metrics.horizontalAdvance(line+' '+words[0]) <= width:
+                    line += ' '+words.pop(0)
+                rendered=metrics.elidedText(line, Qt.ElideMiddle, width)
+                truncated=truncated or rendered!=line
+                lines.append(rendered)
+            if words:
+                break
         if words:
             final=' '.join(words)
             self._truncated=truncated or metrics.horizontalAdvance(final)>width

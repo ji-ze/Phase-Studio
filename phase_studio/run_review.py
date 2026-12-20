@@ -10,17 +10,23 @@ def workflow_status_text(manifest):
     completed = int(count) if isinstance(count,(int,float)) and count>=0 else 'unavailable'
     planned = manifest.get('configured_cycles')
     planned = planned if planned is not None else 'unavailable'
-    available = ('Completed-result count unavailable.' if completed=='unavailable' else f'Results from {completed} completed cycle(s) are available.' if completed else 'No completed results are recorded.')
+    # (Addendum 3.16.20 §7) compact round language. The previous long form
+    # ('Completed normally · 3 of 3 cycles completed. Results from 3
+    # completed cycle(s) are available.') restated one fact twice; the
+    # completed-round count is already the available-results count.
+    rounds = f'{completed} of {planned} rounds completed'
     if status == 'stopped':
-        return f'Stopped by user after cycle {completed} of {planned}. {available}'
+        return f'Stopped by user after round {completed} of {planned}'
     if status in ('stopping_after_current_cycle', 'stop_requested'):
-        return f'Stop requested; finishing the current cycle. {completed} of {planned} cycles completed.'
+        return f'Stop requested; finishing the current round. {rounds}'
     if status in ('prepared','running','resuming'):
-        return f'Last persisted status: {status} ? {completed} of {planned} cycles completed. Current process liveness and a terminal outcome are not verified by this saved record.'
+        return f'Last persisted status: {status} ? {rounds}. Current process liveness and a terminal outcome are not verified by this saved record.'
     if status == 'cancelling':
-        return f'Immediate cancellation requested; stopping unfinished work. {available}'
-    labels = dict(completed='Completed normally', cancelled='Cancelled immediately', failed='Failed', interrupted='Interrupted unexpectedly')
-    return f'{labels.get(status, status)} · {completed} of {planned} cycles completed. {available}'
+        return f'Immediate cancellation requested; stopping unfinished work. {rounds}'
+    if status == 'completed':
+        return rounds
+    labels = dict(cancelled='Cancelled immediately', failed='Failed', interrupted='Interrupted unexpectedly')
+    return f'{labels.get(status, status)} · {rounds}'
 
 
 class PersistedRunReview:

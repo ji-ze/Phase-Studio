@@ -13,12 +13,12 @@ def run_release_ui_check(output_path):
     os.environ['PHASE_STUDIO_STARTUP_PROBE'] = '1'
     os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
     from PySide6.QtCore import QSettings
-    from PySide6.QtWidgets import QApplication, QDialog
+    from PySide6.QtWidgets import QApplication, QDialog, QLabel
     from phase_studio import jana_superflip as js, update_ui
     from phase_studio.credentials import CredentialStore
     from phase_studio.sharped_access import SharpEDAccessDialog
     from phase_studio.ui_style import apply_phase_studio_style
-    from phase_studio.version import VERSION
+    from phase_studio.version import VERSION, display_version
     report = {'version': VERSION, 'offline': True, 'inference_submitted': False}
     app = QApplication.instance() or QApplication([])
     apply_phase_studio_style(app)
@@ -82,8 +82,13 @@ def run_release_ui_check(output_path):
                 for _ in range(15): app.processEvents()
                 from phase_studio.about_ui import AboutDialog, legal_directory
                 about = wizard.dialog._phase_studio_about
-                assert isinstance(about, AboutDialog) and VERSION in about.version_label.text()
-                assert 'Jana2020' in about.mode_label.text()
+                # (Addendum 3.16.20 §11) the About badge shows only the clean
+                # display version; the full runtime identity is asserted in
+                # the collapsible build-diagnostics row below.
+                assert isinstance(about, AboutDialog) and display_version() in about.version_label.text()
+                assert VERSION in about.build_details.text()
+                assert 'Jana2020' in " ".join(
+                    label.text() for label in about.mode_label.findChildren(QLabel))
                 assert all((legal_directory()/name).is_file() for name in
                            ('LICENSE', 'AUTHORS.md', 'CITATION.cff', 'THIRD_PARTY_NOTICES.md'))
                 about.close()

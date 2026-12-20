@@ -118,7 +118,9 @@ class WizardGateTests(unittest.TestCase):
 
     def test_connection_link_follows_account_state(self):
         button = self.wizard.sharped_account_button
-        self.assertEqual(button.text(), 'Fix account…')
+        # (Addendum 3.16.20 §4) 'Fix account…' only after a REAL account
+        # error; the fresh wizard offers sign-in first.
+        self.assertEqual(button.text(), 'Sign in…')
         self.assertTrue(button.isFlat())
         cases = (
             ('Stored credentials', 'OK', 'Connected', False),

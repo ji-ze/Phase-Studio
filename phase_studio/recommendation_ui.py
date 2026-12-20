@@ -11,15 +11,15 @@ from .ui_style import apply_standard_dialog_style
 class RecommendationDialog(QDialog):
     def __init__(self, parent, recommendation):
         super().__init__(parent)
-        self.setWindowTitle('Why this cycle?')
+        self.setWindowTitle('Why this round?')
         self.setObjectName('recommendationExplanation')
         apply_standard_dialog_style(self)
         layout = QVBoxLayout(self)
-        title = QLabel('Why this cycle was recommended')
+        title = QLabel('Why this round was recommended')
         title.setObjectName('sectionLabel')
         layout.addWidget(title)
         candidate = recommendation.recommended_candidate
-        reason = QLabel((f'Cycle {candidate.cycle}. ' if candidate else '') + recommendation.reason)
+        reason = QLabel((f'Round {candidate.cycle}. ' if candidate else '') + recommendation.reason)
         reason.setWordWrap(True)
         layout.addWidget(reason)
         definition = profile_definition(recommendation.profile)

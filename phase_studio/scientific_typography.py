@@ -30,6 +30,15 @@ for _word, _symbol in {'lambda':'λ', 'theta':'θ', 'alpha':'α', 'beta':'β', '
 _PATTERN = re.compile('|'.join(re.escape(k) for k in sorted(_SYMBOLS, key=len, reverse=True)))
 
 
+def chemical_formula(text):
+    """(Addendum 3.16.20 §9) one shared authority for composition display:
+    'Pb4 S4 O16' becomes 'Pb₄ S₄ O₁₆'. Only element-count digits are
+    subscripted; unknown compositions pass through unchanged."""
+    if not text:
+        return text
+    return str(text).translate(str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉'))
+
+
 def scientific_text(text, target='qt'):
     """Render variable tokens inline, escaping prose for Qt rich text."""
     text = str(text)

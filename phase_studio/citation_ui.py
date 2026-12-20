@@ -9,7 +9,7 @@ from .about_ui import LegalBrowser, DocumentDialog, _restore_focus
 from .scientific_citations import references
 from .ui_style import apply_standard_dialog_style
 from .ui_branding import fit_dialog_to_available_screen, standard_ui_font, activate_owned_dialog
-from .version import VERSION
+from .version import VERSION, display_version
 
 
 class CitationDialog(QDialog):
@@ -18,7 +18,7 @@ class CitationDialog(QDialog):
         apply_standard_dialog_style(self)
         self.setWindowTitle('How to cite')
         self.setWindowModality(Qt.WindowModal)
-        self.references = references(VERSION)
+        self.references = references(display_version())
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 12, 14, 12)
         guidance = QLabel('Cite the components actually used in your work. Check references to copy or export a selection.')

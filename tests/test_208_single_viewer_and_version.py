@@ -159,8 +159,10 @@ class SingleSharpedViewerAndDisplayVersion(unittest.TestCase):
         badge = header.findChild(QLabel, "versionBadge")
         self.assertIsNotNone(badge)
         self.assertEqual(badge.text(), "2.0.8")
-        self.assertIn(VERSION, badge.toolTip())
-        # The About dialog keeps the full provenance string.
+        self.assertIn(display_version(), badge.toolTip())
+        self.assertNotIn("-development", badge.toolTip())
+        # The About dialog keeps the full provenance string in its
+        # collapsible build diagnostics (default collapsed).
         about_source = Path(__file__).resolve().parents[1] / "phase_studio" / "about_ui.py"
         text = about_source.read_text(encoding="utf8")
         self.assertIn("version.VERSION", text)
@@ -183,9 +185,13 @@ class SingleSharpedViewerAndDisplayVersion(unittest.TestCase):
         self.assertIsNotNone(label)
         self.assertEqual(label.text(), "v" + display_version())
         self.assertNotIn("-development", label.text())
-        # Provenance stays internally available (accessibility + tooltip).
-        self.assertIn(VERSION, label.accessibleName())
-        self.assertIn(VERSION, label.toolTip())
+        # User-facing surfaces (accessibility, tooltip) show the display
+        # version; provenance stays in About diagnostics, the run log and
+        # --build-id only.
+        self.assertIn(display_version(), label.accessibleName())
+        self.assertNotIn("-development", label.accessibleName())
+        self.assertIn(display_version(), label.toolTip())
+        self.assertNotIn("-development", label.toolTip())
         # The interactive blue badge is replaced by the controls row.
         badge = header.findChild(QLabel, "versionBadge")
         self.assertTrue(badge.isHidden() or badge is None)

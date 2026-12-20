@@ -463,8 +463,8 @@ def _check_final_review(a,backend,selector,candidates,map_path,cif,cfg,report,di
     snap('13-filtered-execution-log',viewer);snap('14-controlled-stop',backend)
     def close_details():
         for dialog in QApplication.topLevelWidgets():
-            if dialog.isVisible() and dialog.windowTitle() in ('Why this cycle?','Confirm selected result export'):
-                snap('15-'+('recommendation-reason' if dialog.windowTitle()=='Why this cycle?' else 'export-identity'),dialog);dialog.reject()
+            if dialog.isVisible() and dialog.windowTitle() in ('Why this round?','Confirm selected result export'):
+                snap('15-'+('recommendation-reason' if dialog.windowTitle()=='Why this round?' else 'export-identity'),dialog);dialog.reject()
     QTimer.singleShot(150,close_details);selector._why_cycle_button.click()
     before=len(p.manifest['selections'])
     QTimer.singleShot(150,close_details)

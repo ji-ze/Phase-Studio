@@ -82,8 +82,11 @@ def main():
         wizard_cls.WIZARD_PREFERRED_WIDTH >= OLD_NARROW_WIDTH + 60,
     )
     check(
-        "preferred width is in the intended 960-1040 px desktop band",
-        960 <= wizard_cls.WIZARD_PREFERRED_WIDTH <= 1040,
+        "preferred width matches the deliberate 2.0.8 compact desktop band",
+        # (3.16.17-B, commit 8acc4c6) the wizard width was deliberately
+        # reduced from the 2.0.7 ~1000 px band to 880 px; the old 960-1040
+        # expectation was left stale until Addendum 3.16.20 replaced it.
+        860 <= wizard_cls.WIZARD_PREFERRED_WIDTH <= 920,
     )
     check(
         "minimum practical width is wider than the old narrow layout",
