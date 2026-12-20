@@ -116,21 +116,21 @@ a = Analysis(
         "PySide2",
         "tkinter",
         "matplotlib.backends.backend_tkagg",
-        # Pillow plugin exclusions are NOT safe by default: the offline
-        # packaging acceptance exercises matplotlib savefig over all
-        # registered image formats including .avif (2026-12-18: excluding
-        # PIL.AvifImagePlugin made both builds fail acceptance with "The
-        # installed pillow version does not support avif"). Do not trim
-        # Pillow plugins without re-deriving the acceptance contract.
+        # Pillow plugin exclusions: see the AVIF note below (Addendum
+        # 3.16.18 §3) -- PIL.AvifImagePlugin is excluded by default because
+        # no user-facing export path produces .avif. Any other plugin trims
+        # still require re-deriving the acceptance contract.
     ] + (
-        # (Addendum 3.16.17 §11, user-approved experiment) opt-in AVIF-less
-        # distribution: PHASE_STUDIO_NO_AVIF=1 drops PIL.AvifImagePlugin and
-        # with it the _avif codec binary. UI export filters are PNG/PDF/SVG
-        # only (hkl_diagnostics_ui, input_analysis_ui); no user-facing path
-        # can produce an .avif file. Default (unset) keeps the codec so the
-        # packaging acceptance contract stays intact.
-        ["PIL.AvifImagePlugin"]
-        if os.environ.get("PHASE_STUDIO_NO_AVIF") == "1" else []
+        # Pillow plugin exclusion, Addendum 3.16.18 §3 (USER-APPROVED):
+        # PIL.AvifImagePlugin is excluded from the DEFAULT build. UI export
+        # filters are PNG/PDF/SVG only (hkl_diagnostics_ui,
+        # input_analysis_ui); no user-facing path can produce an .avif file.
+        # The offline packaging acceptance iterates the formats actually
+        # REGISTERED at runtime, so the codec's absence is self-consistent.
+        # Set PHASE_STUDIO_KEEP_AVIF=1 to restore the codec (experimental
+        # graphics fallback re-verification uses this).
+        [] if os.environ.get("PHASE_STUDIO_KEEP_AVIF") == "1"
+        else ["PIL.AvifImagePlugin"],
     ),
     noarchive=False,
     optimize=0,

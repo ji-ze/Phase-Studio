@@ -36,7 +36,10 @@ def test_qt_collection_excludes_only_already_disabled_keyboard(monkeypatch):
 
 def test_matplotlib_fonts_and_public_image_formats_remain():
     from matplotlib.backends.backend_agg import FigureCanvasAgg
-    assert {'png','pdf','svg','avif'}<=FigureCanvasAgg.get_supported_filetypes().keys()
+    # Addendum 3.16.18 §3 (user-approved): PNG/PDF/SVG are the required
+    # public export formats; AVIF is optional and excluded from the default
+    # distribution (no user-facing path produces .avif).
+    assert {'png','pdf','svg'}<=FigureCanvasAgg.get_supported_filetypes().keys()
     source=(ROOT/'packaging/pyinstaller/hooks/hook-matplotlib.py').read_text()
     assert "excludes=['mpl-data/sample_data/**']" in source
     assert 'fonts/**' not in source and 'stylelib/**' not in source
