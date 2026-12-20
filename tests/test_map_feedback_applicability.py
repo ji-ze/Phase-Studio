@@ -302,10 +302,10 @@ class FeedbackTests(unittest.TestCase):
         self.assertLessEqual(w.powder_start_cycle_spin.value(), w.cycles.value())
         self.assertEqual(w.inflip_path.read_bytes(), before)
         w.powder_enabled_checkbox.setChecked(False)
-        # (Addendum 3.16.13) powder_note is the section's static short
-        # description and stays with the visible group; what collapses
-        # when unchecked is the parameter area.
-        self.assertTrue(w.powder_note.isVisibleTo(w.powder_group))
+        # (Addendum 3.16.17 §8) the static short description moved from an
+        # always-visible powder_note label into the panel tooltip; what
+        # collapses when unchecked is the parameter area.
+        self.assertIn('Redistributes intensity', w.powder_group.toolTip())
         self.assertFalse(w.powder_parameters.isVisibleTo(w.dialog))
 
     def test_powder_panels_independent_and_no_fake_sigma(self):

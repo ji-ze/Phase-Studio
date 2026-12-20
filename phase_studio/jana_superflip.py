@@ -1367,8 +1367,11 @@ class _JanaWorkflowWizard:
     # to the screen that is actually available, so 1366x768 and smaller stay
     # usable.
     WIZARD_MIN_WIDTH = 720
-    WIZARD_PREFERRED_WIDTH = 1000
-    WIZARD_MAX_WIDTH = 1040
+    # (Addendum 3.16.17-B) compact professional configuration dialog, not a
+    # wide dashboard: preferred logical width in the 800-950 band (user
+    # guidance; readability and no dead space take priority).
+    WIZARD_PREFERRED_WIDTH = 880
+    WIZARD_MAX_WIDTH = 960
     # (Addendum 3.16.17 §6) monocrystal Wizard target height: the content of
     # the configuration page is ~300 px plus brand/footer chrome, so a compact
     # 540 px window holds it without empty space (user spec: 450-550).
@@ -1422,7 +1425,10 @@ class _JanaWorkflowWizard:
                          (self.brand_header, self.context_banner, self.footer))
             # Leave one normal inline gap for deferred font/metadata layout;
             # otherwise Qt can create a scrollbar for just two padding pixels.
-            target = min(target, max(520, self._content_height_for_width(width) + chrome + 16 + spacing['inline_gap']))
+            # (Addendum 3.16.17-B) floor 450: a short monocrystal page must
+            # never be padded with a blank band above the footer just to
+            # reach the old 520 px minimum (user spec: height 450-550).
+            target = min(target, max(450, self._content_height_for_width(width) + chrome + 8))
         available = self._available_screen_height()
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
@@ -1456,7 +1462,10 @@ class _JanaWorkflowWizard:
         self._size_stack_to_current_page(width)
         chrome = sum(widget.sizeHint().height() for widget in
                      (self.brand_header, self.context_banner, self.footer))
-        target = max(520, self._content_height_for_width(width) + chrome + 16 + spacing['inline_gap'])
+        # (Addendum 3.16.17-B) floor 450 (user spec: 450-550) and only +8 px
+        # slack: the former 520 floor plus +24 slack padded every page with
+        # a blank band above the footer even when the content fit.
+        target = max(450, self._content_height_for_width(width) + chrome + 8)
         available = self._available_screen_height()
         if available > 0:
             target = min(target, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
@@ -1893,9 +1902,9 @@ class _JanaWorkflowWizard:
         if hasattr(self, "powder_group"):
             self.powder_group.setVisible(is_powder)
             if is_powder:
-                reason = self._powder_unavailable_reason()
-                self.powder_availability_note.setText(reason or "")
-                self.powder_availability_note.setVisible(bool(reason))
+                # (Addendum 3.16.17 §8) field-level warnings refresh here;
+                # there is no separate group-bottom note anymore.
+                self._refresh_powder_field_warnings()
         self._adjust_dialog_size()
         # (Addendum 3.16.14) the whole powder section appearing/disappearing
         # with the verified data type re-fits the dialog height, so the
@@ -1911,6 +1920,56 @@ class _JanaWorkflowWizard:
             Path(reference).expanduser() if reference else None,
             jana_m90_path=resolve_jana_m90_path(self.inflip_path),
         )
+
+    def _refresh_powder_field_warnings(self) -> None:
+        """(Addendum 3.16.17 §8) ONE inline warning per powder field.
+
+        Consolidates the former triple wavelength messaging (grey helper
+        under the field, group-bottom availability note, run-validation
+        banner) into a single message at the Wavelength field. Map
+        contribution 0 % (scientific no-op) and round applicability each get
+        their own single inline warning at the relevant control. Run gating
+        is unchanged: _check_run_validity still enforces all three through
+        _powder_field_issue.
+        """
+        if not hasattr(self, "powder_wavelength_spin"):
+            return
+        active = (self.powder_enabled_checkbox.isChecked()
+                  and self.powder_enabled_checkbox.isEnabled())
+        # --- Wavelength: THE single message, directly at the field ---
+        if not active:
+            self.powder_wavelength_status.setVisible(False)
+        elif self.powder_wavelength_spin.value() == 0:
+            wavelength, source = self._map_feedback_wavelength()
+            if wavelength > 0:
+                self.powder_wavelength_status.setText(
+                    f"Automatic wavelength: {wavelength:.10g} \u00c5 \u00b7 {source}")
+                self.powder_wavelength_status.setStyleSheet("color:#8fa3bf;")
+                self.powder_wavelength_status.setToolTip(source)
+            else:
+                self.powder_wavelength_status.setText(
+                    "No automatic wavelength found \u2014 enter a positive measured "
+                    "wavelength (\u00c5) to enable repartitioning.")
+                self.powder_wavelength_status.setStyleSheet("color:#e0a558;")
+                self.powder_wavelength_status.setToolTip("No wavelength source verified")
+            self.powder_wavelength_status.setVisible(True)
+        else:
+            self.powder_wavelength_status.setVisible(False)
+        # --- Map contribution 0 %: no-op, stated at the field ---
+        if active and self.powder_mix_spin.value() <= 0.0:
+            self.powder_mix_status.setText(
+                "0 % keeps the measured intensity ratios \u2014 repartitioning would not "
+                "change any intensity. Raise the map contribution or disable powder "
+                "intensity repartitioning.")
+            self.powder_mix_status.setVisible(True)
+        else:
+            self.powder_mix_status.setVisible(False)
+        # --- Round applicability: at the Start-after-round field ---
+        reason = self._powder_unavailable_reason()
+        if reason and reason.startswith("Disabled: no wavelength"):
+            reason = ""  # already shown at the Wavelength field
+        self.powder_availability_note.setText(reason or "")
+        self.powder_availability_note.setVisible(bool(reason))
 
     def _powder_unavailable_reason(self) -> Optional[str]:
         """Why powder repartitioning cannot currently run, for verified powder input.
@@ -1953,31 +2012,44 @@ class _JanaWorkflowWizard:
                  or not getattr(self.hkl_load_result, "format_verified", False))
         ):
             return "Powder repartitioning is unavailable until the incoming HKL column format has been verified."
-        total_cycles = max(1, self.cycles.value())
-        if (
-            total_cycles > 1
-            and getattr(self, "feedback_is_powder", False)
+        # (Addendum 3.16.17 §8) powder field issues (round applicability,
+        # wavelength, map-contribution no-op) live in _powder_field_issue so
+        # the field warnings and the run gate share ONE authoritative source
+        # of truth; the run-validation banner suppresses them because the
+        # relevant field already shows the message inline.
+        issue = self._powder_field_issue()
+        if issue:
+            return issue
+        return None
+
+    def _powder_field_issue(self) -> Optional[str]:
+        """The powder configuration issue currently shown inline at its field.
+
+        Empty means powder configuration is runnable. Returned by
+        _check_run_validity for run gating; _refresh_run_validation_message
+        suppresses the banner for these because the field already shows
+        them (Addendum 3.16.17 §8)."""
+        if not (
+            getattr(self, "feedback_is_powder", False)
+            and self.powder_group.isVisibleTo(self.powder_group.window())
             and self.powder_enabled_checkbox.isChecked()
-            and self.powder_start_cycle_spin.value() >= total_cycles
         ):
+            return None
+        total_cycles = max(1, self.cycles.value())
+        if total_cycles <= 1:
+            return None  # the Enabled toggle is force-disabled at one round
+        if self.powder_start_cycle_spin.value() >= total_cycles:
             return "A subsequent round is required for powder repartitioning."
-        if total_cycles > 1 and self.powder_enabled_checkbox.isChecked():
-            wavelength, _source = self._map_feedback_wavelength()
-            import math
-            if wavelength <= 0 or not math.isfinite(wavelength):
-                return "Enter a positive wavelength (Å) for powder repartitioning; automatic detection found none."
+        wavelength, _source = self._map_feedback_wavelength()
+        import math
+        if wavelength <= 0 or not math.isfinite(wavelength):
+            return "Enter a positive wavelength (Å) for powder repartitioning; automatic detection found none."
         # 2.0.8 (Addendum 3.15.12 P0.3): zero map-ratio mixing means measured
         # intensities only -- repartitioning would be a scientific no-op and
         # must never run (nor be reported) as applied repartitioning. Block
         # with an actionable message; the user can raise the mixing ratio or
         # explicitly disable the mechanism.
-        if (
-            total_cycles > 1
-            and getattr(self, "feedback_is_powder", False)
-            and self.powder_group.isVisibleTo(self.powder_group.window())
-            and self.powder_enabled_checkbox.isChecked()
-            and self.powder_mix_spin.value() <= 0.0
-        ):
+        if self.powder_mix_spin.value() <= 0.0:
             return ("Map contribution is 0 % (original measured intensities only): powder "
                     "intensity repartitioning would be a no-op. Enter a positive map "
                     "contribution (0 % < contribution ≤ 100 %), or explicitly disable "
@@ -1985,7 +2057,12 @@ class _JanaWorkflowWizard:
         return None
 
     def _refresh_input_metadata_line(self) -> None:
-        """(Addendum 3.16.13) compact line: project + verified data type."""
+        """(Addendum 3.16.13) compact line: project + verified data type.
+
+        (Addendum 3.16.17-B) the project filename is THE project line
+        (inflip_info, shown once with the full path in its tooltip); this
+        secondary line states only the verified input type and reflection
+        column format, so the project name never appears twice."""
         if not hasattr(self, "input_metadata_line"):
             return
         inflip = getattr(self, "inflip_path", None)
@@ -1997,21 +2074,27 @@ class _JanaWorkflowWizard:
                 data_type = format_reflection_data_mode(getattr(result, "data_mode", "") or "")
             except Exception:
                 data_type = "verified diffraction data"
-            parts = [project or "Jana2020 project", data_type or "verified diffraction data"]
+            parts = [data_type or "verified diffraction data"]
         elif result is not None:
-            parts = [project or "Jana2020 project", "Input format not verified"]
+            parts = ["Input format not verified"]
         elif project:
-            parts = [project, "Verifying diffraction data…"]
+            parts = ["Verifying diffraction data…"]
         else:
-            parts = ["No Jana2020 input selected"]
+            parts = []
         text = " · ".join(part for part in parts if part)
         self.input_metadata_line.setText(text)
-        # The visible line elides unbreakable project stems; the full text
-        # stays available on hover (Addendum 3.16.15 §4A).
-        self.input_metadata_line.setToolTip(text)
+        self.input_metadata_line.setVisible(bool(text))
+        # The project line above already elides and holds the full path;
+        # this secondary line keeps the full metadata text on hover
+        # (Addendum 3.16.15 §4A).
+        self.input_metadata_line.setToolTip(str(inflip) if inflip else text)
 
     def _refresh_run_validation_message(self) -> None:
         message = self._check_run_validity()
+        if message and message == self._powder_field_issue():
+            # (Addendum 3.16.17 §8) the powder field already shows this
+            # inline; the banner must not repeat it a second time.
+            message = None
         self.run_validation_label.setText(message or "")
         self.run_validation_label.setVisible(bool(message))
 
@@ -3090,10 +3173,15 @@ class _JanaWorkflowWizard:
         state_layout.setContentsMargins(0,0,0,0)
         state_layout.setSpacing(8)
         self.manual_model_indicator.setWordWrap(True)
-        state_layout.addWidget(self.manual_model_row,1)
-        state_layout.addWidget(self.model_recommendation,1)
-        self.refresh_row.setSizePolicy(QSizePolicy.Maximum,QSizePolicy.Preferred)
+        self.refresh_row.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        # (Addendum 3.16.17-B) the catalog status line sits directly under
+        # the model selector, aligned with the field column -- no longer
+        # isolated at the far right edge of the panel. The selection-mode
+        # indicator (automatic rationale, or manual + Restore automatic)
+        # fills the remaining space of the same compact row.
         state_layout.addWidget(self.refresh_row)
+        state_layout.addWidget(self.manual_model_row, 1)
+        state_layout.addWidget(self.model_recommendation, 1)
         self.processing_form.addRow("", self.model_state_row)
 
         # 2.0.8: powder repartitioning moved from the deleted Map feedback
@@ -3172,7 +3260,17 @@ class _JanaWorkflowWizard:
             credentials, connection, status = account_state(
                 credential_store, DEFAULT_SERVER_URL, entered_token=self.api_token.text())
             self.account_state = {'credentials': credentials, 'connection': connection}
-            self.connection_status.setText(connection if status == 'Connected' else status)
+            # (Addendum 3.16.17-B) 'Not connected' read as if the server were
+            # unreachable while the public model catalogue loads fine. State
+            # the actual distinction: signing in is optional for discovery,
+            # verified authentication is checked by the workflow preflight.
+            if status == 'Connected':
+                shown = connection
+            elif status == 'Not connected':
+                shown = 'Not signed in — model discovery is public; account access is verified by the workflow preflight'
+            else:
+                shown = status
+            self.connection_status.setText(shown)
             self.connection_status.setToolTip(f'Credentials: {credentials}\nServer connection: {connection}\nA live model catalogue does not verify inference authentication.')
             self.sharped_account_button.setVisible(status != 'Connected')
         self._update_account_presentation = update_account_presentation
@@ -3497,8 +3595,21 @@ class _JanaWorkflowWizard:
         QSpinBox = qt["QSpinBox"]
         QVBoxLayout = qt["QVBoxLayout"]
         QWidget = qt["QWidget"]
+        QFrame = qt["QFrame"]
 
-        self.powder_group = QGroupBox("Powder intensity repartitioning")
+        # (Addendum 3.16.17 §8) compact card matching Processing
+        # Configuration: QFrame panel, bold heading, the enable toggle inline
+        # in the header row. Collapsed (unchecked) state shows ONLY that one
+        # header row -- the former always-visible description and the
+        # parameter grid are gone; the description lives in the tooltip.
+        self.powder_group = QFrame()
+        self.powder_group.setObjectName("powderPanel")
+        self.powder_group.setStyleSheet(
+            "QFrame#powderPanel { background-color:#eef4fc;"
+            " border:1px solid #c9dcf2; border-radius:6px; }"
+            " QFrame#powderPanel QLabel, QFrame#powderPanel .QWidget {"
+            " background:transparent; }"
+        )
         self.powder_group.setToolTip(
             "Redistributes intensity within overlapping powder reflection groups "
             "between rounds using the Superflip-derived map. Preserves native "
@@ -3507,34 +3618,44 @@ class _JanaWorkflowWizard:
         )
         self.powder_group.setVisible(False)  # hidden until a verified powder load
         self.powder_body = QVBoxLayout(self.powder_group)
-        self.powder_body.setSpacing(4)
-        # (Addendum 3.16.13) short description: always visible with the group,
-        # so the collapsed section still states what repartitioning does.
-        self.powder_note = QLabel(
-            "Redistributes intensity within overlapping powder reflection groups "
-            "after the chosen round. Original experimental input files are never modified."
-        )
-        self.powder_note.setWordWrap(True)
-        self.powder_note.setStyleSheet("color:#8fa3bf;")
-        self.powder_body.addWidget(self.powder_note)
-        self.powder_form = QFormLayout()
-        self.powder_form.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
-        self.powder_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
-        self.powder_form.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
-
-        self.powder_enabled_checkbox = QCheckBox("Enable powder intensity repartitioning")
-        self.powder_form.addRow(self.powder_enabled_checkbox)
-        # (Addendum 3.16.13) all parameter controls live in one collapsible
-        # container: when repartitioning is unchecked, only the section
-        # heading, the short description and the enable checkbox remain.
-        # Hidden controls cannot accidentally activate repartitioning: the
-        # checkbox state alone drives build_options.
+        self.powder_body.setContentsMargins(12, 8, 12, 10)
+        self.powder_body.setSpacing(6)
+        powder_header = QWidget()
+        powder_header_layout = QHBoxLayout(powder_header)
+        powder_header_layout.setContentsMargins(0, 0, 0, 0)
+        powder_header_layout.setSpacing(8)
+        powder_heading = QLabel("POWDER INTENSITY REPARTITIONING")
+        powder_heading.setStyleSheet("color:#173c6d; font-weight:700; letter-spacing:0.4px;")
+        powder_header_layout.addWidget(powder_heading)
+        powder_header_layout.addStretch(1)
+        self.powder_enabled_checkbox = QCheckBox("Enabled")
+        self.powder_enabled_checkbox.setStyleSheet("QCheckBox { font-weight:700; color:#173c6d; }")
+        powder_header_layout.addWidget(self.powder_enabled_checkbox)
+        self.powder_body.addWidget(powder_header)
+        # (Addendum 3.16.17 §8) round-applicability warning lives in the
+        # header area (outside the collapsible parameters): it must stay
+        # visible when the Enabled toggle itself is disabled at one round.
+        # It appears ONLY when there is a reason -- a healthy collapsed
+        # section shows just the header row.
+        self.powder_availability_note = QLabel("")
+        self.powder_availability_note.setWordWrap(True)
+        self.powder_availability_note.setStyleSheet("color:#c9a95c;")
+        self.powder_availability_note.setVisible(False)
+        self.powder_body.addWidget(self.powder_availability_note)
         self.powder_parameters = QWidget()
+        self.powder_body.addWidget(self.powder_parameters)
         self.powder_parameters_layout = QFormLayout(self.powder_parameters)
         self.powder_parameters_layout.setContentsMargins(18, 0, 0, 0)
         self.powder_parameters_layout.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
         self.powder_parameters_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         self.powder_parameters_layout.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
+        self.powder_body.addWidget(self.powder_parameters)
+        # verified-input provenance labels: kept as status surface (tests and
+        # _sync_powder_availability update them), but NOT displayed in the
+        # panel anymore -- the page-top metadata line already states the
+        # verified input type and column format exactly once (3.16.17 §8).
+        self.reflection_type_value = QLabel("")
+        self.reflection_format_value = QLabel("")
         self.powder_start_cycle_spin = QSpinBox()
         self.powder_start_cycle_spin.setRange(1, 999)
         self.powder_start_cycle_spin.setValue(1)
@@ -3572,6 +3693,10 @@ class _JanaWorkflowWizard:
         self.powder_mix_slider.setValue(0)
         self.powder_mix_slider.setToolTip(self.powder_mix_spin.toolTip())
         self.powder_mix_slider.setSizePolicy(qt["QSizePolicy"].Expanding, qt["QSizePolicy"].Fixed)
+        # (Addendum 3.16.17 §8) the slider no longer spans the full page
+        # width: bounded like the other parameter editors so the row stays
+        # visually aligned with the compact fields above it.
+        self.powder_mix_slider.setMaximumWidth(220)
         powder_mix_row = QWidget()
         powder_mix_row_layout = QHBoxLayout(powder_mix_row)
         powder_mix_row_layout.setContentsMargins(0, 0, 0, 0)
@@ -3579,6 +3704,14 @@ class _JanaWorkflowWizard:
         powder_mix_row_layout.addWidget(self.powder_mix_slider, 1)
         powder_mix_row_layout.addWidget(self.powder_mix_spin)
         self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
+        # (Addendum 3.16.17 §8) map-contribution no-op warning directly at
+        # the Map contribution field (formerly only the run-validation
+        # banner stated it, far away from the control).
+        self.powder_mix_status = QLabel("")
+        self.powder_mix_status.setWordWrap(True)
+        self.powder_mix_status.setStyleSheet("color:#e0a558;")
+        self.powder_mix_status.setVisible(False)
+        self.powder_parameters_layout.addRow("", self.powder_mix_status)
         self.powder_wavelength_spin = QDoubleSpinBox()
         self.powder_wavelength_spin.setDecimals(6)
         self.powder_wavelength_spin.setRange(0.0, 20.0)
@@ -3589,25 +3722,17 @@ class _JanaWorkflowWizard:
         )
         self.powder_wavelength_spin.setSpecialValueText("Automatic")
         self.powder_parameters_layout.addRow("Wavelength, \u03bb (\u00c5)", self.powder_wavelength_spin)
+        # (Addendum 3.16.17 §8) THE single wavelength message: one inline
+        # status line directly under the Wavelength field. The former
+        # group-level availability note and the run-validation banner no
+        # longer repeat it -- run gating still enforces it (see
+        # _powder_field_issue / _refresh_run_validation_message).
         self.powder_wavelength_status = QLabel("")
         self.powder_wavelength_status.setStyleSheet("color:#8fa3bf;")
         self.powder_wavelength_status.setWordWrap(True)
         self.powder_parameters_layout.addRow("", self.powder_wavelength_status)
-        # verified input provenance (compact, shown only for powder input)
-        self.reflection_type_value = QLabel("")
-        self.reflection_type_value.setStyleSheet("color:#8fa3bf;")
-        self.reflection_format_value = QLabel("")
-        self.reflection_format_value.setStyleSheet("color:#8fa3bf;")
-        self.powder_parameters_layout.addRow("Verified input type", self.reflection_type_value)
-        self.powder_parameters_layout.addRow("Input column format", self.reflection_format_value)
-        self.powder_form.addRow(self.powder_parameters)
-        self.powder_availability_note = QLabel("")
-        self.powder_availability_note.setWordWrap(True)
-        self.powder_availability_note.setStyleSheet("color:#c9a95c;")
-        self.powder_availability_note.setVisible(False)
-        self.powder_form.addRow("", self.powder_availability_note)
-        self.powder_body.addLayout(self.powder_form)
-        # run validation message (moved from the deleted Map feedback page)
+        # run validation message (moved from the deleted Map feedback page);
+        # shows only issues NOT already displayed inline at a powder field.
         self.run_validation_label = QLabel("")
         self.run_validation_label.setWordWrap(True)
         self.run_validation_label.setStyleSheet("color:#e0a558;")
@@ -3622,31 +3747,24 @@ class _JanaWorkflowWizard:
 
         def sync_powder_dependency(_value=None) -> None:
             enabled = self.powder_enabled_checkbox.isChecked()
-            # (Addendum 3.16.13) unchecked repartitioning collapses all
-            # parameter controls; enabling expands them immediately.
+            # (Addendum 3.16.17 §8) unchecked repartitioning collapses the
+            # whole parameter block: only the one header row (heading +
+            # Enabled toggle) remains. Hidden controls cannot accidentally
+            # activate repartitioning: the checkbox state alone drives
+            # build_options.
             self.powder_parameters.setVisible(enabled)
             for control in (self.powder_start_cycle_spin, self.powder_separation_spin,
                             self.powder_mix_spin, self.powder_mix_slider, self.powder_wavelength_spin):
                 control.setEnabled(enabled)
-            if getattr(self, "hkl_load_result", None) is not None:
-                if self.powder_wavelength_spin.value() == 0:
-                    wavelength, source = self._map_feedback_wavelength()
-                    self.powder_wavelength_status.setText(
-                        f"Automatic wavelength: {wavelength:.10g} \u00c5 \u00b7 {source}"
-                        if wavelength > 0 else "No automatic wavelength was found. Enter a positive measured wavelength."
-                    )
-                    self.powder_wavelength_status.setToolTip(source if wavelength > 0 else 'No wavelength source verified')
-                    self.powder_wavelength_status.setVisible(True)
-                else:
-                    self.powder_wavelength_status.setVisible(False)
-            reason = self._powder_unavailable_reason()
-            self.powder_availability_note.setText(reason or "")
-            self.powder_availability_note.setVisible(bool(reason))
+            # merged single-message field warnings: wavelength, map
+            # contribution and round applicability each get ONE inline
+            # message at their own field (3.16.17 §8).
+            self._refresh_powder_field_warnings()
             # (Addendum 3.16.14) expanding/collapsing the repartitioning
             # parameters re-fits the dialog height to the visible content.
             self._fit_dialog_height_to_content()
             # Insufficient rounds: disable repartitioning entirely with the
-            # specific reason shown above (never silently skipped).
+            # specific reason shown at the field (never silently skipped).
             if getattr(self, "feedback_is_powder", False):
                 self.powder_enabled_checkbox.setEnabled(max(1, self.cycles.value()) > 1)
                 if self.cycles.value() <= 1 and self.powder_enabled_checkbox.isChecked():

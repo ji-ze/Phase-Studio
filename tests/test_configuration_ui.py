@@ -98,7 +98,9 @@ def probe(scale):
             (4, "Extended iterative processing · Longer runtime", "SEED (cyclic CF)"),
         ):
             w.cycles.setValue(value)
-            assert w.cycles_recommendation.text() == 'Each round is one Superflip → SharpED processing sequence. Additional rounds increase processing time and may improve the iterative solution.'
+            # (Addendum 3.16.17 §6) companion text is one short line; the
+            # longer guidance lives in the field tooltip.
+            assert w.cycles_recommendation.text() == 'One Superflip → SharpED sequence per round.'
             assert w.model.currentText() == model
         w.cycles.setValue(3)
         w.model.activated.emit(w.model.currentIndex())
