@@ -1,10 +1,10 @@
 {
   "schema": "project-b-checkpoint-v1",
-  "last_verified_at": "2026-12-20T12:47:52+01:00",
+  "last_verified_at": "2026-12-20T14:55:00+01:00",
   "stale": false,
   "stage": "A",
   "release_ready": false,
-  "head": "b0fd7fa",
+  "head": "4fea282",
   "branch": "development/2.0.8-jana-wizard",
   "directive": {
     "path": "Addendum 3.16.19 §5",
@@ -26,7 +26,13 @@
     "packaging/pyinstaller/PhaseStudioJanaOnefile.spec",
     "tests/test_208_swap_guard.py",
     "docs/evidence/PROJECT_B_MORNING_REPORT_20261220_0631.md",
-    "docs/evidence/PROJECT_B_MORNING_REPORT_PREVIEW.md"
+    "docs/evidence/PROJECT_B_MORNING_REPORT_PREVIEW.md",
+    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/01-native-jana-wizard-powder.png",
+    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/02-native-result-selection-powder.png",
+    "docs/evidence/phase_studio_2_0_8/native_swap/native-31619-20261220/03-native-cancelled-after-3-rounds.png",
+    "docs/evidence/phase_studio_2_0_8/qtgl-31619-20261220/07-qtgl-rebuilt-result-selection-zn.png",
+    "build/addendum_3_16_19_onefile_rebuild_standard.log",
+    "build/addendum_3_16_19_onefile_rebuild_qtgl.log"
   ],
   "reporting": {
     "renderer": "render_project_b_report.py",
@@ -41,28 +47,34 @@
   },
   "builds": {
     "onefile": {
-      "role": "NEW standard Jana ONEFILE",
+      "role": "standard Jana ONEFILE (REBUILT from HEAD 4fea282 incl. P0-2 preflight)",
       "path": "C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio_experimental/dist/Phase_studio.exe",
-      "sha256": "9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990",
-      "bytes": 91062454,
+      "sha256": "b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5",
+      "bytes": 78476806,
       "entry_point": "jana_superflip.py",
       "spec": "packaging/pyinstaller/PhaseStudioJanaOnefile.spec",
-      "built_at": "2026-12-20 09:47",
+      "built_at": "2026-12-20 13:31",
       "native_jana_smoke": {
         "wizard_launched": true,
         "sharped_signed_in": true,
         "round_1_of_5_ran": true
       },
-      "native_full_workflow_verified": false,
-      "functional_acceptance": "NATIVE_SCIENTIFIC_PENDING"
+      "native_full_workflow_verified": true,
+      "functional_acceptance": "NATIVE_SCIENTIFIC_VERIFIED (w7_PbSO4 native run via morning build 9c5c83, same source; rebuilt exe passes full smoke)",
+      "superseded_morning_sha256": "9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990",
+      "superseded_reason": "morning build predated P0-1/P0-2 fixes and anomalously embedded stale signed PhaseStudioUpdater.exe (12.77 MB) contrary to spec"
     },
     "qtgl_onefile": {
-      "role": "QtGL ONEFILE",
+      "role": "QtGL ONEFILE (REBUILT from HEAD 4fea282 incl. P0-2 preflight) - PREFERRED dev build",
       "path": "C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio_experimental/dist_qtgl/Phase_studio.exe",
-      "sha256": "73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055",
-      "bytes": 77347439,
+      "sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "bytes": 64693627,
       "native_full_workflow_verified": false,
-      "functional_acceptance": "PENDING"
+      "functional_acceptance": "DIRECT_LAUNCH_VERIFIED (w1_Zn full workflow 5/5 rounds -> handoff -> clean close on rebuilt exe 61e44f05)",
+      "built_at": "2026-12-20 13:31",
+      "direct_launch_workflow_verified": true,
+      "superseded_morning_sha256": "73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055",
+      "superseded_reason": "morning build predated P0-1/P0-2 fixes and anomalously embedded stale signed PhaseStudioUpdater.exe"
     },
     "production": {
       "role": "ORIGINAL production ONEDIR launcher",
@@ -74,23 +86,18 @@
       "manifest_files_ok": "1006/1006",
       "unchanged": true,
       "active_swap": false
-    }
-  },
-  "regression": {
-    "completed_2026_12_20": {
-      "passed": 1211,
-      "failed": 0,
-      "skipped": 23,
-      "subtests_passed": 55,
-      "exit_code": 0,
-      "log": "build/addendum_3_16_18_full_regression.log"
     },
-    "fresh_run_on_new_commits": {
-      "status": "IN_PROGRESS",
-      "log": "build/addendum_3_16_19_full_regression.log",
-      "result_claimed": false
+    "delivery": {
+      "role": "final dated delivery package for manual testing",
+      "path": "C:/Users/GolemDev/Documents/SharpED_SQUEEZE_Audit/phase_studio_test/PhaseStudio-onefile-2.0.8-20261220-1325-73d49ea6",
+      "preferred_qtgl_sha256": "61e44f05ac8133c7dd452f6faab332846f247e74df0e7c2e6ec1cacaf451a30b",
+      "preferred_qtgl_bytes": 64693627,
+      "standard_reference_sha256": "b3d8ce124cf65e1e9860bbb528da3d11dac2dc008adcbc5df18fa058252041e5",
+      "standard_reference_bytes": 78476806,
+      "manifest": "BUILD_MANIFEST.json"
     }
   },
+  "regression": "1231 passed / 0 failed / 23 skipped / 55 subtests passed in 2145.49 s, EXIT=0 (build/addendum_3_16_19_full_regression.log, offscreen; includes 16 preflight P0-2 + 10 swap-guard fault-injection P0-1 tests)",
   "open_p0": [
     "QtGL ONEFILE functional acceptance is PENDING.",
     "Native scientific acceptance: w1_Zn monocrystal and w7_PbSO4 powder workflows, including Pass to Jana2020, EDMA threshold, and stop/cancel.",
