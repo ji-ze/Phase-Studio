@@ -97,7 +97,7 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         after=d._preview_canvas.geometry()
         self.assertEqual(before,after)
         self.assertEqual(selected,d.selected_candidate)
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text())
+        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
         from test_result_selection_viewer import large_cif
         path=Path(selected.structure_path).parent/'nine-edma-sites.cif'
         path.write_text(large_cif(9),encoding='utf8')
@@ -109,7 +109,7 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         self.assertEqual(dict(d._candidate_detail_rows)['EDMA candidate'],'9 sites')
         self.assertIn('EDMA ASU composition',d._metadata_label.toolTip())
         self.assertNotIn('&lt;b&gt;',d._metadata_label.toolTip())
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text())
+        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
         captured=[]
         def inspect_details(widget):
             from PySide6.QtWidgets import QLabel
@@ -139,7 +139,7 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         self.assertTrue(d._action_button.isEnabled())
         self.assertEqual(d.selected_candidate,updated)
         self.assertEqual(Path(updated.jana_model_path).read_bytes(),model)
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text())
+        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
         callback(original,None,req)
         self.assertEqual(d.selected_candidate,updated)
         d._change_threshold(False)

@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
         assert w.powder_group.isVisibleTo(w.dialog),'powder group shown for powder input'
         # Collapsed by default: only heading + short description + checkbox.
         assert not w.powder_parameters.isVisibleTo(w.dialog)
-        assert w.powder_note.isVisibleTo(w.powder_group)
+        assert w.powder_wavelength_status.isVisibleTo(w.powder_group)
         snap('31613-powder-collapsed',w.dialog)
         w.powder_enabled_checkbox.setChecked(True);settle()
         assert w.powder_parameters.isVisibleTo(w.dialog)

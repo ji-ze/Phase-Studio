@@ -1961,13 +1961,13 @@ class _JanaWorkflowWizard:
             if wavelength > 0:
                 self.powder_wavelength_status.setText(
                     f"Automatic wavelength: {wavelength:.10g} \u00c5 \u00b7 {source}")
-                self.powder_wavelength_status.setStyleSheet("color:#8fa3bf;")
+                self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")
                 self.powder_wavelength_status.setToolTip(source)
             else:
                 self.powder_wavelength_status.setText(
                     "No automatic wavelength found \u2014 enter a positive measured "
                     "wavelength (\u00c5) to enable repartitioning.")
-                self.powder_wavelength_status.setStyleSheet("color:#e0a558;")
+                self.powder_wavelength_status.setStyleSheet("color:#9c5d10;")
                 self.powder_wavelength_status.setToolTip("No wavelength source verified")
             self.powder_wavelength_status.setVisible(True)
         else:
@@ -2117,8 +2117,27 @@ class _JanaWorkflowWizard:
             # (Addendum 3.16.17 §8) the powder field already shows this
             # inline; the banner must not repeat it a second time.
             message = None
-        self.run_validation_label.setText(message or "")
-        self.run_validation_label.setVisible(bool(message))
+        # (Addendum 3.16.18 §4) the run banner doubles as the readiness
+        # indication and as a real gate: an invalid configuration both
+        # states the problem and DISABLES the primary "Run phasing" action
+        # (previously the button stayed enabled and only failed on click);
+        # a valid configuration states readiness explicitly.
+        primary = getattr(self, "primary_button", None)
+        if message:
+            self.run_validation_label.setText(message)
+            self.run_validation_label.setStyleSheet("color:#9c5d10;")
+            self.run_validation_label.setVisible(True)
+            if primary is not None:
+                primary.setEnabled(False)
+                primary.setToolTip(message)
+        else:
+            self.run_validation_label.setText(
+                "Configuration valid — ready to run phasing.")
+            self.run_validation_label.setStyleSheet("color:#2e7d32;")
+            self.run_validation_label.setVisible(True)
+            if primary is not None:
+                primary.setEnabled(True)
+                primary.setToolTip("")
 
     def _current_workflow(self) -> str:
         return self.workflow_state["key"]
@@ -3730,16 +3749,22 @@ class _JanaWorkflowWizard:
         powder_mix_row = QWidget()
         powder_mix_row_layout = QHBoxLayout(powder_mix_row)
         powder_mix_row_layout.setContentsMargins(0, 0, 0, 0)
+        # (Addendum 3.16.18 §4) the slider keeps its fixed width and the
+        # numeric field sits directly beside it -- no expanding stretch in
+        # between, so the row reads as one compact control cluster aligned
+        # with the other parameter editors instead of a stretched-out row
+        # with the number pushed to the far edge.
         powder_mix_row_layout.setSpacing(8)
-        powder_mix_row_layout.addWidget(self.powder_mix_slider, 1)
+        powder_mix_row_layout.addWidget(self.powder_mix_slider)
         powder_mix_row_layout.addWidget(self.powder_mix_spin)
+        powder_mix_row_layout.addStretch(1)
         self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
         # (Addendum 3.16.17 §8) map-contribution no-op warning directly at
         # the Map contribution field (formerly only the run-validation
         # banner stated it, far away from the control).
         self.powder_mix_status = QLabel("")
         self.powder_mix_status.setWordWrap(True)
-        self.powder_mix_status.setStyleSheet("color:#e0a558;")
+        self.powder_mix_status.setStyleSheet("color:#9c5d10;")
         self.powder_mix_status.setVisible(False)
         self.powder_parameters_layout.addRow("", self.powder_mix_status)
         self.powder_wavelength_spin = QDoubleSpinBox()
@@ -3758,14 +3783,14 @@ class _JanaWorkflowWizard:
         # longer repeat it -- run gating still enforces it (see
         # _powder_field_issue / _refresh_run_validation_message).
         self.powder_wavelength_status = QLabel("")
-        self.powder_wavelength_status.setStyleSheet("color:#8fa3bf;")
+        self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")
         self.powder_wavelength_status.setWordWrap(True)
         self.powder_parameters_layout.addRow("", self.powder_wavelength_status)
         # run validation message (moved from the deleted Map feedback page);
         # shows only issues NOT already displayed inline at a powder field.
         self.run_validation_label = QLabel("")
         self.run_validation_label.setWordWrap(True)
-        self.run_validation_label.setStyleSheet("color:#e0a558;")
+        self.run_validation_label.setStyleSheet("color:#9c5d10;")
         self.run_validation_label.setVisible(False)
         # (Addendum 3.16.17 §6) powder repartitioning sits directly below
         # Processing Configuration (not at the page bottom): it is the second

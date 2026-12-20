@@ -924,6 +924,17 @@ class ResultSelectionDialog(QDialog):
         self._execution_log_button.clicked.connect(self._open_execution_log)
         self._execution_log_button.setEnabled(self._log_directory is not None)
         preview_layout.addLayout(metadata_row)
+        # (Addendum 3.16.18 §4) prominent, un-elided callout for unexpected
+        # preview-vs-Jana-model site-count differences. The plain metadata
+        # label elides to three lines and strips styling, so the warning
+        # would otherwise be indistinguishable from the metadata itself.
+        self._count_warning_label = QLabel("")
+        self._count_warning_label.setObjectName("siteCountWarning")
+        self._count_warning_label.setStyleSheet(
+            "color:#9c5d10; font-weight:700;")
+        self._count_warning_label.setWordWrap(True)
+        self._count_warning_label.setVisible(False)
+        preview_layout.addWidget(self._count_warning_label)
         self._element_legend = QLabel("")
         self._element_legend.setObjectName("elementLegend")
         self._element_legend.setTextFormat(Qt.RichText)
@@ -1872,6 +1883,8 @@ class ResultSelectionDialog(QDialog):
             self._resolved_preview = None
             atoms, coords, bonds, composition, detected_count, fit, cell_segments = [], np.zeros((0, 3)), [], "", 0, None, []
             composition_label = "Composition"
+            if getattr(self, "_count_warning_label", None) is not None:
+                self._count_warning_label.setVisible(False)
         self._current_formula = composition
         self._preview_fit = fit
         self._preview_fit_coords = (
@@ -1945,13 +1958,27 @@ class ResultSelectionDialog(QDialog):
         # different quantity from the sites of the native EDMA Jana model
         # that the handoff exports. It must not be buried in a tooltip.
         model_line = (
-            f"<br><i>Preview: {detected_count} detected maxima (visualization) · "
-            f"Handoff: native EDMA Jana model with {jana_count} sites</i>"
+            f" · Jana model: {jana_count} atomic sites"
             if jana_count is not None else ""
         )
+        # (Addendum 3.16.18 §4) the metadata under the viewer is SHORT: the
+        # preview count vs. the exported Jana model count is the decision-
+        # relevant line; composition detail and provenance remain available
+        # in the Details dialog and the label tooltip.
+        count_warning = ""
+        if jana_count is not None and detected_count is not None and jana_count != detected_count:
+            count_warning = (
+                f"Site-count difference: the preview shows {detected_count:,} maxima "
+                f"but the Jana model contains {jana_count:,} sites — verify the EDMA "
+                "threshold before export."
+            )
+        warning_label = getattr(self, "_count_warning_label", None)
+        if warning_label is not None:
+            warning_label.setText(count_warning)
+            warning_label.setVisible(bool(count_warning))
         self._metadata_label.setText(
-            f"<b>{html.escape(composition_label)}:</b> {html.escape(subscripts)}"
-            f" · Jana model: {jana_count if jana_count is not None else 'unavailable'} atomic sites{model_line}<br>"
+            f"<b>Preview:</b> {detected_count:,} detected maxima (visualization)"
+            f"{model_line}<br>"
             f"{html.escape(source)} · Round {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
         )
         self._metadata_label.setToolTip(
@@ -1989,11 +2016,20 @@ class ResultSelectionDialog(QDialog):
                     "Display expansion does not detect additional sites."
                 )
         elements = sorted({str(atom.element) for atom in atoms})
-        legend = "&nbsp;&nbsp;&nbsp; ".join(
-            f'<span style="color:{host._element_color(element)}; font-size:12pt;">&#9679;</span>&nbsp;{html.escape(element)}'
-            for element in elements
-        )
-        self._element_legend.setText(f"Elements:&nbsp;&nbsp; {legend}" if legend else "")
+        # (Addendum 3.16.18 §4) placeholder elements must not be presented as
+        # confirmed chemistry: only an authoritative run composition justifies
+        # listing element symbols; every other label state (placeholder
+        # composition or plain site counts) renders placeholder colours.
+        if composition_label == "EDMA asymmetric-unit composition" and elements:
+            legend = "&nbsp;&nbsp;&nbsp; ".join(
+                f'<span style="color:{host._element_color(element)}; font-size:12pt;">&#9679;</span>&nbsp;{html.escape(element)}'
+                for element in elements
+            )
+            self._element_legend.setText(f"Elements:&nbsp;&nbsp; {legend}")
+        else:
+            self._element_legend.setText(
+                "Elements:&nbsp;&nbsp; not assigned — preview colours are "
+                "placeholders, not confirmed element types")
         # Source/cycle identity belongs to the compact metadata header.  The
         # scientific canvas contains geometry only and can use its full area.
         figure.subplots_adjust(left=0.005, right=0.995, bottom=0.005, top=0.995)

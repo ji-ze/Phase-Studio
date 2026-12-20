@@ -123,6 +123,10 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         w.files_toggle.click()
         # 2.0.8: workflow tiles are gone; the Wizard opens directly on the
         # processing page, so exercise keyboard focus on the primary action.
+        # (Addendum 3.16.18 §4) the run action is hard-gated on validation,
+        # so the primary button is disabled while the model catalogue is
+        # still loading -- wait for it before exercising keyboard focus.
+        models_done()
         w.primary_button.setFocus(Qt.TabFocusReason)
         settle()
         capture('03-workflow-keyboard-focus', w.dialog, w)
