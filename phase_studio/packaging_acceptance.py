@@ -41,7 +41,7 @@ def run(directory):
         return run_saved_map_check(directory, os.environ['PHASE_STUDIO_EDMA_ACCEPTANCE_INPUT'])
     directory=Path(directory).absolute();directory.mkdir(parents=True,exist_ok=True)
     responsive=os.environ.get('PHASE_STUDIO_RESPONSIVE_ACCEPTANCE')=='1'
-    started=time.perf_counter();report={'offline':True,'scientific_run':False,'real_jana':False,'controlled_fixtures':True}
+    started=time.perf_counter();report: dict[str, object]={'offline':True,'scientific_run':False,'real_jana':False,'controlled_fixtures':True}
     os.environ['PHASE_STUDIO_STARTUP_PROBE']='1'
     from PySide6.QtCore import QSettings,QTimer,QLocale,Qt,QRect
     from PySide6.QtGui import QScreen
@@ -209,10 +209,24 @@ def run(directory):
                 figure=Figure(figsize=(7,4));canvas=FigureCanvasQTAgg(figure)
                 grid=np.arange(256,dtype=float).reshape(16,16)/255;figure.add_subplot().imshow(grid)
                 canvas.show();canvas.draw();snap('08-density-array',canvas)
+                # Matplotlib may advertise AVIF even if the frozen Pillow
+                # deliberately omits its codec. Only report formats that
+                # actually exported successfully from this executable.
+                available_formats=[];unavailable_formats={}
                 for extension in canvas.get_supported_filetypes():
                     if extension in ('pgf','eps','ps'):continue  # external TeX/PostScript is not an acceptance prerequisite
-                    figure.savefig(directory/('image-format.'+extension))
-                report['image_formats']=sorted(canvas.get_supported_filetypes());report['array_sha256']=hashlib.sha256(grid.tobytes()).hexdigest();canvas.close()
+                    try:
+                        figure.savefig(directory/('image-format.'+extension))
+                    except (RuntimeError, ValueError, OSError) as exc:
+                        unavailable_formats[extension]=str(exc)
+                        if extension != 'avif':
+                            raise  # An unexpected failure must fail acceptance.
+                    else:
+                        available_formats.append(extension)
+                report['image_formats']=sorted(available_formats)
+                report['unavailable_image_formats']=unavailable_formats
+                report['avif_export_available']='avif' in available_formats
+                report['array_sha256']=hashlib.sha256(grid.tobytes()).hexdigest();canvas.close()
                 from .map_quality import ResultCandidate,MapQualityMetrics,ValidationProfile,profile_definition,recommend_best_result
                 from .result_selection import ResultSelectionDialog,create_result_preview_host
                 cif=directory/'structure.cif'
