@@ -1,0 +1,9 @@
+cycle 1: input_l2=None raw_l2=1.127216214260161e-06 deb_l2=0.23408851076217596 raw_sites=5 deb_sites=3
+cycle 2: input_l2=0.23408851076217596 raw_l2=1.0994459152380862e-06 deb_l2=0.235511555308455 raw_sites=5 deb_sites=2
+cycle 3: input_l2=0.2331702654499463 raw_l2=8.080362112751164e-07 deb_l2=0.2462149795029725 raw_sites=5 deb_sites=2
+cycle 4: input_l2=0.23618345131371893 raw_l2=1.1765983738198917e-06 deb_l2=0.25295468031623686 raw_sites=5 deb_sites=2
+cycle 5: input_l2=0.2398929810561486 raw_l2=1.854950282337405e-06 deb_l2=0.22433928189186048 raw_sites=5 deb_sites=2
+cycle 6: input_l2=None raw_l2=None deb_l2=None raw_sites=None deb_sites=None
+cycle 7: input_l2=None raw_l2=None deb_l2=None raw_sites=None deb_sites=None
+cycle 8: input_l2=None raw_l2=None deb_l2=None raw_sites=None deb_sites=None
+JSON: docs\evidence\phase_studio_2_0_8\W7_RUN3_ALL_CYCLES_LOCALIZATION.json

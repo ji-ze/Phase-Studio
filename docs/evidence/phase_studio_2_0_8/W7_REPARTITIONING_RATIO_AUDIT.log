@@ -1,0 +1,22 @@
+{
+  "cycles": 8,
+  "passed_cycles": 8,
+  "overlap_groups": 648,
+  "grouped_reflection_values": 2168,
+  "failed_values": 0,
+  "nonoverlap_violations": 0,
+  "fallback_groups": 0,
+  "max_absolute_error": 9.916811904986389e-08,
+  "max_scaled_relative_error": 4.670866488990941e-08,
+  "max_group_conservation_error": 4.000012268079445e-07,
+  "result": "PASS"
+}
+run_0001 cycle 1: PASS groups=81 failed_values=0 max_abs=4.98774e-08 max_scaled_rel=3.88385e-08
+run_0001 cycle 2: PASS groups=81 failed_values=0 max_abs=9.11172e-08 max_scaled_rel=2.78014e-08
+run_0001 cycle 3: PASS groups=81 failed_values=0 max_abs=8.89017e-08 max_scaled_rel=4.67087e-08
+run_0001 cycle 4: PASS groups=81 failed_values=0 max_abs=9.03528e-08 max_scaled_rel=2.89009e-08
+run_0003 cycle 1: PASS groups=81 failed_values=0 max_abs=4.96999e-08 max_scaled_rel=1.56741e-08
+run_0003 cycle 2: PASS groups=81 failed_values=0 max_abs=8.77429e-08 max_scaled_rel=3.4185e-08
+run_0003 cycle 3: PASS groups=81 failed_values=0 max_abs=9.91681e-08 max_scaled_rel=3.82707e-08
+run_0003 cycle 4: PASS groups=81 failed_values=0 max_abs=9.62578e-08 max_scaled_rel=2.86102e-08
+JSON: docs\evidence\phase_studio_2_0_8\W7_REPARTITIONING_RATIO_AUDIT.json

@@ -1,0 +1,89 @@
+{
+  "result": "ANALYSIS_COMPLETE_NOT_A_WORKFLOW_PASS",
+  "equivalent_pairs": 8052,
+  "absences": 240,
+  "maps": {
+    "raw_superflip": {
+      "pnma_l2": 8.530295580087958e-07,
+      "equivalent_complex_rms": 3.5334294159166634e-05,
+      "absence_ratio": 1.819341431441153e-07,
+      "fourier_l2_to_raw": 0.0
+    },
+    "deblurred": {
+      "pnma_l2": 0.22461158540489873,
+      "equivalent_complex_rms": 0.5346409555343689,
+      "absence_ratio": 0.12351251059233327,
+      "fourier_l2_to_raw": 0.8881429505206405
+    },
+    "superflip_perform_symmetry": {
+      "pnma_l2": 4.0817721535541667e-07,
+      "equivalent_complex_rms": 5.005426956243585e-07,
+      "absence_ratio": 9.520478705262434e-08,
+      "fourier_l2_to_raw": 0.8872919018479009
+    },
+    "independent_group_projection": {
+      "pnma_l2": 1.208949289719619e-16,
+      "equivalent_complex_rms": 3.914621762228408e-14,
+      "absence_ratio": 6.406176084433899e-17,
+      "fourier_l2_to_raw": 0.8876749719863053
+    }
+  },
+  "projection_vs_superflip_l2": 0.04779355479489515,
+  "repartitioning": {
+    "raw_superflip": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 105.76003511173303,
+        "rms": 21.9087958592215,
+        "changed_values_above_5e-4": 271
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.09573048352814817,
+        "rms": 0.029439418547739835,
+        "median": 0.0017561234179771512
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 105.76003512606849,
+        "rms": 21.908795856238562
+      },
+      "fallback_groups": 0
+    },
+    "deblurred": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 0.0,
+        "rms": 0.0,
+        "changed_values_above_5e-4": 0
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.0,
+        "rms": 0.0,
+        "median": 0.0
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 9.625779284760938e-08,
+        "rms": 2.9223289968478856e-08
+      },
+      "fallback_groups": 0
+    },
+    "independent_group_projection": {
+      "difference_from_deblurred_expected": {
+        "max_absolute": 65.1009261805236,
+        "rms": 13.902142538524185,
+        "changed_values_above_5e-4": 271
+      },
+      "map_ratio_difference_from_deblurred": {
+        "count": 271,
+        "max": 0.42020655443574984,
+        "rms": 0.05434749412837954,
+        "median": -0.0010061699652841039
+      },
+      "actual_after_error_if_this_map_were_used": {
+        "max_absolute": 65.1009262259117,
+        "rms": 13.902142538613772
+      },
+      "fallback_groups": 0
+    }
+  }
+}
+JSON: docs\evidence\phase_studio_2_0_8\W7_SYMMETRY_FOURIER_AUDIT.json

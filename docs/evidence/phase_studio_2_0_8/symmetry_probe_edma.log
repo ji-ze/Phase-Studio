@@ -1,0 +1,59 @@
+XPLOR map normalized atomically for Superflip/EDMA strict reader: C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_experimental\docs\evidence\phase_studio_2_0_8\symmetry_probe_run4\w7_deblur_symmetrized.xplor -> C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\PhaseStudio_experimental\docs\evidence\phase_studio_2_0_8\symmetry_probe_run4\edma_after\w7_deblur_symmetrized.xplor · SHA-256 7fe7541acf1e9215907d99c69bcf50a3ac20bdc5fcf90ae546b6d410cbbf1c6b
+  [EDMA] Superflip map · threshold 0.5 σ
+  map σ=0.557756 · plimit=0.278878
+  $ EDMA.exe after_symmetry_probe_edma.inp
+  [EDMA] Jana peak protocol preserved: density and integrated charge; ADP unavailable
+  [EDMA] CIF mirrors the Jana m40 model: 2 typed sites from after_symmetry_probe_edma.m40
+  [EDMA] ADP unavailable: maxima contain charge/density, not Biso/Uiso; no conversion or clamping applied
+  [EDMA] Site lineage · raw detected 2 · independent ASU 2 · Jana m40 2 · composition-constrained selection
+{
+  "before": {
+    "map_sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+    "cif": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\docs\\evidence\\phase_studio_2_0_8\\symmetry_probe_run4\\edma_before\\before_symmetry_probe_edma.cif",
+    "cif_sha256": "1aeeaaf4899ff16213370790fa6733a2eee0963224cb37f2d9126e6b7a41bfd4",
+    "atoms": [
+      [
+        "Pb1",
+        "Pb",
+        0.314973,
+        0.750472,
+        0.163129
+      ],
+      [
+        "Pb2",
+        "Pb",
+        0.064552,
+        0.251523,
+        0.17723
+      ],
+      [
+        "S1",
+        "S",
+        0.421612,
+        0.248758,
+        0.39207
+      ]
+    ]
+  },
+  "after": {
+    "map_sha256": "80478f1cee6ca97294467dc26d10074a3076b34b4ebd7cbc775f3301230d2e2a",
+    "cif": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\PhaseStudio_experimental\\docs\\evidence\\phase_studio_2_0_8\\symmetry_probe_run4\\edma_after\\after_symmetry_probe_edma.cif",
+    "cif_sha256": "8232dd7366d78522cc0e51d636b64fc1dcb3b7e3f23d23798c1cec939410b4ed",
+    "atoms": [
+      [
+        "Pb1",
+        "Pb",
+        0.313257,
+        0.749999,
+        0.163288
+      ],
+      [
+        "Pb2",
+        "Pb",
+        0.067722,
+        0.249999,
+        0.176238
+      ]
+    ]
+  }
+}

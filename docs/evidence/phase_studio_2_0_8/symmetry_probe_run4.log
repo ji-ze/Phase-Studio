@@ -1,0 +1,50 @@
+XPLOR map normalized atomically for Superflip modelfile reader: C:\Users\GolemDev\Documents\SharpED_SQUEEZE_Audit\phase_studio_test\jana_test_install\jobs\w7_PbSO4\output\run_0005\handed_to_jana\PbSO4_Superflip-deb.xplor -> docs\evidence\phase_studio_2_0_8\symmetry_probe_run4\superflip_symmetrized_deblur\deblurred_modelfile_for_symmetry.xplor · SHA-256 4e14f5a4a8ebbb4530c224bf29a4fe2637e4c68f305570448a491d393aae1d57
+  Superflip symmetry voxel grid taken from input XPLOR map: voxel 48 30 36
+[Superflip symmetry] Running w7_deblur_symmetrized.inflip
+  $ superflip.exe w7_deblur_symmetrized.inflip
+[Superflip symmetry] Completed · w7_deblur_symmetrized.xplor
+{
+  "input": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\jana_test_install\\jobs\\w7_PbSO4\\output\\run_0005\\handed_to_jana\\PbSO4_Superflip-deb.xplor",
+  "output": "docs\\evidence\\phase_studio_2_0_8\\symmetry_probe_run4\\w7_deblur_symmetrized.xplor",
+  "output_sha256": "80478f1cee6ca97294467dc26d10074a3076b34b4ebd7cbc775f3301230d2e2a",
+  "before_symmetry_l2": 0.22461158540489873,
+  "after_symmetry_l2": 4.0817721535541667e-07,
+  "before_grid": [
+    48,
+    0,
+    47,
+    30,
+    0,
+    29,
+    36,
+    0,
+    35
+  ],
+  "after_grid": [
+    48,
+    0,
+    47,
+    30,
+    0,
+    29,
+    36,
+    0,
+    35
+  ],
+  "before_cell": [
+    8.4827,
+    5.4002,
+    6.9621,
+    90.0,
+    90.0,
+    90.0
+  ],
+  "after_cell": [
+    8.4827,
+    5.4002,
+    6.9621,
+    90.0,
+    90.0,
+    90.0
+  ]
+}

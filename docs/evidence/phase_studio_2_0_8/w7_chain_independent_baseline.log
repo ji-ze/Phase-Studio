@@ -1,0 +1,12 @@
+0. DFT self-test: inverse err 2.81e-16, conjugate-cycle err 2.26e-16 (imag part 1.12e-16)
+A. m81 grid 48x30x36; xplor grid 48x30x36 (36 Z sections); cell [8.4827, 5.4002, 6.9621, 90.0, 90.0, 90.0]
+A. m81 vs xplor rel L2 = 1.430e-07
+B. convention 'F=(V/N)*conj(FFT(rho))': max rel err 5.054e-06
+B. convention 'F=(N/V)*conj(FFT(rho))': max rel err 2.642e+04
+B. convention 'F=(V/N)*FFT(rho)': max rel err 1.466e-01
+B. convention 'F=(N/V)*FFT(rho)': max rel err 2.642e+04
+B. m80 records checked 400; best convention 'F=(V/N)*conj(FFT(rho))' rel err 5.054e-06 (V=318.92 A^3, N=51840)
+C. 0 atoms parsed from m40 (PbSO4: expect Pb1/S1/O1 sites)
+
+RESULT: FAIL
+ - no atoms parsed from m40

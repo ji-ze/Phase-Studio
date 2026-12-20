@@ -1,0 +1,14 @@
+0. DFT self-test: inverse err 2.81e-16, conjugate-cycle err 2.26e-16 (imag part 1.12e-16)
+A. m81 grid 48x30x36; xplor grid 48x30x36 (36 Z sections); cell [8.4827, 5.4002, 6.9621, 90.0, 90.0, 90.0]
+A. m81 vs xplor rel L2 = 1.430e-07
+B. convention 'F=(V/N)*conj(FFT(rho))': max rel err 5.054e-06
+B. convention 'F=(N/V)*conj(FFT(rho))': max rel err 2.642e+04
+B. convention 'F=(V/N)*FFT(rho)': max rel err 1.466e-01
+B. convention 'F=(N/V)*FFT(rho)': max rel err 2.642e+04
+B. m80 records checked 400; best convention 'F=(V/N)*conj(FFT(rho))' rel err 5.054e-06 (V=318.92 A^3, N=51840)
+C. 3 atoms parsed from m40 (PbSO4: expect Pb1/S1/O1 sites)
+C. atom Pb1  frac (0.3150,0.7505,0.1631) voxel (15,23,6) peak 23.34 at (15,23,6) strict local max percentile 99.99% [OK]
+C. atom S1   frac (0.0646,0.2515,0.1772) voxel (3,8,6) peak 2.40 at (3,8,6) strict local max percentile 99.71% [OK]
+C. atom O1   frac (0.4216,0.2488,0.3921) voxel (20,7,14) peak 0.42 at (20,7,14) strict local max percentile 99.26% [OK]
+
+RESULT: PASS — m80/m81/xplor/m40 mutually consistent (convention F=(V/N)*conj(FFT(rho)), 400 records, 3 atoms)

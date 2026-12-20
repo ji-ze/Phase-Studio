@@ -1,0 +1,18 @@
+0. Direct DFT self-test relative error: 8.441e-16
+A. Grid 48x30x36; XPLOR sections 36; M80 coefficients 24360
+A. XPLOR mean/std trailer relative errors: 7.463e-07 / 1.037e-06
+A. M81 vs XPLOR relative L2: 1.430e-07
+B. F=(V/N)*conj(FFT(rho)): full-set max relative error 5.072e-06
+B. F=(N/V)*conj(FFT(rho)): full-set max relative error 2.642e+04
+B. F=(V/N)*FFT(rho): full-set max relative error 1.466e-01
+B. F=(N/V)*FFT(rho): full-set max relative error 2.642e+04
+B. Strong-reflection max phase error: 2.280e-03 degrees
+B. Friedel pairs 507; max relative error 1.011e-06
+B. F000 normalization relative error: 1.325e-06
+D. Map symmetry max relative L2 (8 operations): 2.246e-01
+C. Pb1: peak 23.34, percentile 99.99%, local maximum True
+C. S1: peak 2.405, percentile 99.71%, local maximum True
+C. O1: peak 0.4202, percentile 99.26%, local maximum True
+E. Manifest hash checks: 7/7; candidate run_0004:sharped:c004:t0.50:ee4f423fc7b4
+RESULT: FAIL
+ - Map symmetry mismatch 2.246e-01
