@@ -346,3 +346,28 @@ Finální plná regrese (bez maskování exit codu, kontrola textu výstupu): b�
 - Produkční spec (combined-safe, přímé ONEFILE stahování) vyžaduje
   build/updater/PhaseStudioUpdater.exe — bez něj FileNotFoundError.
 - Výstup: viz sekce 5.3 (hash, velikost, sondy).
+
+### 5.3 Finální ONEFILE build 3.16.17-B (produkční spec, commit b0f800e)
+```
+C:\Users\GolemDev\PhaseStudio-builds\PhaseStudio-onefile-2.0.8-20261220-0330-b0f800e\PhaseStudio-2.0.8-development-x64.exe
+SHA-256: 8e2b48a00431dee11fe732cfbe13fad1bfb7d70ac4403daa572a99c0e6cdee09
+Velikost: 98 630 881 B = 98,631 MB = 94,062 MiB
+```
+- Vytvořeno z čistého stromu (žádné nemodifikované trackované soubory;
+  untracked analytické artefakty stejné jako u všech předešlých buildů —
+  proto „dirty" příznak v build-id je u všech buildů této větve včetně
+  referenčního b1fc88fb).
+- `--version` = 2.0.8-development; `--build-id` = Build b0f800e · 2026-12-20
+  02:20 UTC · combined-safe (s předpostaveným updaterem PhaseStudioUpdater.exe).
+- Rozdíl proti §5.1: produkční spec (combined-safe) místo testovacího
+  `_test_jana_onefile.spec` — o 15,9 MB větší, obsahuje updater a plnou
+  distribuci; plná frozen akceptance viz níže.
+- **Frozen acceptance harness (`--packaging-acceptance`, offscreen): PROŠEL,
+  exit 0** — `ok: true`, ready 0,74 s, offline, wizard_navigation: true,
+  superflip_resolution: true, plots: true, hkl_records: 42, controlled
+  fixtures, export identity, 17 screenshotů; kompletní JSON + artefakty v
+  `build/addendum_3_16_17/onefile_b_frozen_acceptance/`. AVIF v obraze
+  formátů přítomen (kontrakt plného buildu).
+- Pozn.: starý wrapper-log probe (sekce 5.2) na produkční exe nelze použít
+  (jiný vstupní bod standalone.py bez automatického wrapper logu) — proto
+  náhrada plnou frozen akceptancí, která je přísnější.
