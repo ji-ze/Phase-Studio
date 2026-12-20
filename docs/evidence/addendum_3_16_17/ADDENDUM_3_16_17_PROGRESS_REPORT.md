@@ -125,9 +125,18 @@ Další páka optimalizace: qtgl experiment 68,8 MB (−16,7 %) — vyžaduje ov
 
 ## 6. Testy
 
-- Plná regresní sada (poslední ověřený běh): **1207 passed, 0 failed, 23 skipped**
-- Po změnách 3.16.17 byly spouštěny cílené sady: `test_final_wizard_release` (DPI matice) 3 passed; `test_autosolve_window` + routing 3 passed; `ui_focus_checks` 59/59; `gui_polish_acceptance` passed=True (83 artefaktů)
-- **NEOVĚŘENO:** plná sada po commitech c4403c8/5aa9b34 — naplánována před finálním buildem (§13)
+- **Finální plná regrese po všech změnách 3.16.17-B (commit 1f27c21,
+  2026-12-20, bez maskování exit codu): 1207 passed, 0 failed, 23 skipped,
+  55 subtests passed (34:26).** První běh na B-stromu měl 3 selhání
+  (legacy harnessy + growth-watcher) — opravy a analýza v B.8.
+- Cílené sady po B: test_wizard_navigation_geometry + test_wizard_scientific_icons
+  + test_gui_finish_207 12 passed; test_configuration_polish + navigation_about
+  + map_feedback 32 passed; test_autosolve_window 250/250; ui_B_focus_checks
+  59/59 (finální `ui_B_final2.log`); powder clip sonda 880×841 scrollbar 0.
+- Historická poznámka: tvrzení „plná regrese PASS" z období c2cdf9c–B.6 jsou
+  spolehlivá jen do c2cdf9c; mezi c2cdf9c a B.8 existovala skrytá selhání
+  (test_wizard_navigation_geometry 'user-resized', test_gui_finish_207 v Jana
+  profilu) maskovaná rourou `| tail` v exit codu.
 
 ---
 
@@ -326,3 +335,14 @@ Odhalená selhání:
 Testy po opravách: navigation_geometry + scientific_icons + gui_finish_207
 12 passed, 1 skipped. Powder clip sonda: 880×841, scrollbar 0.
 Finální plná regrese (bez maskování exit codu, kontrola textu výstupu): běží.
+
+## B.9 Finální ONEFILE build (§13)
+
+- Plná regrese na finálním stromu: 1207 passed / 0 failed (sekce 6).
+- Commit 1f27c21 (B změny) + 65dfe99 (build infra: version_resource parsuje
+  „2.0.8-development“ do numerických VS polí; PhaseStudioUpdater.spec
+  obnoven z větve signed-updater-2.0.6, aby byl ONEFILE build reprodukovatelný
+  na této větvi — updater se musí stavět PŘED hlavním specem).
+- Produkční spec (combined-safe, přímé ONEFILE stahování) vyžaduje
+  build/updater/PhaseStudioUpdater.exe — bez něj FileNotFoundError.
+- Výstup: viz sekce 5.3 (hash, velikost, sondy).
