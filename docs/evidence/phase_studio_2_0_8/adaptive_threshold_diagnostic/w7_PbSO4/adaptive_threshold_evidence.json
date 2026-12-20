@@ -1,0 +1,1214 @@
+{
+  "map_path": "docs\\evidence\\phase_studio_2_0_8\\edma_identity_corrected\\before\\deblurred.xplor",
+  "map_sha256": "d59d714117d0a575b9b5f6d3097e956497c4dd57d35b43257dc61bcf3f90a5d2",
+  "grid": [
+    0.5,
+    0.32,
+    0.2,
+    0.125,
+    0.08,
+    0.05
+  ],
+  "absolute_points": {
+    "pbso4_reproduction": 0.08
+  },
+  "records": [
+    {
+      "label": "t0.5sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.279372,
+      "map_sigma": 0.558744,
+      "n_sites": 3,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.421612,
+            0.248758,
+            0.39207
+          ],
+          "sof": 0.125,
+          "density": 0.4802,
+          "charge": 0.0356,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0668002,
+          "local_background": 0.021291665250978562,
+          "local_contrast": 0.09473134751679059
+        }
+      ],
+      "coo_maxima": 3,
+      "coo_unselected": 0,
+      "wall_seconds": 0.20123019997845404,
+      "error": ""
+    },
+    {
+      "label": "t0.32sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.32,
+      "absolute_plimit": 0.17879808,
+      "map_sigma": 0.558744,
+      "n_sites": 4,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.421612,
+            0.248758,
+            0.39207
+          ],
+          "sof": 0.125,
+          "density": 0.4802,
+          "charge": 0.0356,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0668002,
+          "local_background": 0.021291665250978562,
+          "local_contrast": 0.09473134751679059
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.422062,
+            0.556092,
+            0.796958
+          ],
+          "sof": 0.125,
+          "density": 0.2619,
+          "charge": 0.0251,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00407208,
+          "local_background": 0.03503528239032504,
+          "local_contrast": -0.05314550539225159
+        }
+      ],
+      "coo_maxima": 4,
+      "coo_unselected": 0,
+      "wall_seconds": 0.16889929998433217,
+      "error": ""
+    },
+    {
+      "label": "t0.2sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.2,
+      "absolute_plimit": 0.11174880000000001,
+      "map_sigma": 0.558744,
+      "n_sites": 5,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.422062,
+            0.556092,
+            0.796958
+          ],
+          "sof": 0.125,
+          "density": 0.2619,
+          "charge": 0.0251,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00407208,
+          "local_background": 0.03503528239032504,
+          "local_contrast": -0.05314550539225159
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.916806,
+            0.25146,
+            0.113404
+          ],
+          "sof": 0.375,
+          "density": 0.1895,
+          "charge": 0.0157,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0060749,
+          "local_background": 0.023644725409757563,
+          "local_contrast": -0.03180618016605492
+        },
+        {
+          "label": "O3",
+          "element": "O",
+          "frac": [
+            0.000791,
+            0.743876,
+            0.825538
+          ],
+          "sof": 0.125,
+          "density": 0.1657,
+          "charge": 0.005,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00890725,
+          "local_background": 0.00035437365603246626,
+          "local_contrast": 2.7406242890665053
+        }
+      ],
+      "coo_maxima": 4,
+      "coo_unselected": 0,
+      "wall_seconds": 0.17458419999456964,
+      "error": ""
+    },
+    {
+      "label": "t0.125sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.125,
+      "absolute_plimit": 0.069843,
+      "map_sigma": 0.558744,
+      "n_sites": 7,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.916806,
+            0.25146,
+            0.113404
+          ],
+          "sof": 0.5,
+          "density": 0.1895,
+          "charge": 0.0157,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0060749,
+          "local_background": 0.023644725409757563,
+          "local_contrast": -0.03180618016605492
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.917121,
+            0.551163,
+            0.703033
+          ],
+          "sof": 0.25,
+          "density": 0.1009,
+          "charge": 0.0124,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0113648,
+          "local_background": 0.03667823329952384,
+          "local_contrast": -0.04166386606187111
+        },
+        {
+          "label": "O3",
+          "element": "O",
+          "frac": [
+            0.699983,
+            0.258164,
+            0.542901
+          ],
+          "sof": 0.125,
+          "density": 0.0793,
+          "charge": 0.012,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0041445,
+          "local_background": 0.033211536851949705,
+          "local_contrast": -0.04715932896006611
+        },
+        {
+          "label": "O4",
+          "element": "O",
+          "frac": [
+            0.918685,
+            -0.002894,
+            0.710512
+          ],
+          "sof": 0.125,
+          "density": 0.0966,
+          "charge": 0.0082,
+          "symmetric_equivalents": 8,
+          "local_peak": 9.72221e-05,
+          "local_background": 0.05126170114722169,
+          "local_contrast": -0.06470340648093403
+        },
+        {
+          "label": "O5",
+          "element": "O",
+          "frac": [
+            0.000791,
+            0.743876,
+            0.825538
+          ],
+          "sof": 0.125,
+          "density": 0.1657,
+          "charge": 0.005,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00890725,
+          "local_background": 0.00035437365603246626,
+          "local_contrast": 2.7406242890665053
+        }
+      ],
+      "coo_maxima": 5,
+      "coo_unselected": 0,
+      "wall_seconds": 0.18059370000264607,
+      "error": ""
+    },
+    {
+      "label": "t0.08sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.08,
+      "absolute_plimit": 0.04469952,
+      "map_sigma": 0.558744,
+      "n_sites": 7,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.916806,
+            0.25146,
+            0.113404
+          ],
+          "sof": 0.5,
+          "density": 0.1895,
+          "charge": 0.0157,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0060749,
+          "local_background": 0.023644725409757563,
+          "local_contrast": -0.03180618016605492
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.570724,
+            0.040887,
+            0.198139
+          ],
+          "sof": 0.5,
+          "density": 0.0554,
+          "charge": 0.009,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.014137,
+          "local_background": 0.0396753252531664,
+          "local_contrast": -0.04146446470374174
+        },
+        {
+          "label": "O3",
+          "element": "O",
+          "frac": [
+            0.918685,
+            -0.002894,
+            0.710512
+          ],
+          "sof": 0.125,
+          "density": 0.0966,
+          "charge": 0.0082,
+          "symmetric_equivalents": 8,
+          "local_peak": 9.72221e-05,
+          "local_background": 0.05126170114722169,
+          "local_contrast": -0.06470340648093403
+        },
+        {
+          "label": "O4",
+          "element": "O",
+          "frac": [
+            0.310658,
+            0.743576,
+            0.444286
+          ],
+          "sof": 0.25,
+          "density": 0.0642,
+          "charge": 0.0079,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.000763367,
+          "local_background": 0.027369494587353074,
+          "local_contrast": -0.05261013074535714
+        },
+        {
+          "label": "O5",
+          "element": "O",
+          "frac": [
+            0.000791,
+            0.743876,
+            0.825538
+          ],
+          "sof": 0.125,
+          "density": 0.1657,
+          "charge": 0.005,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00890725,
+          "local_background": 0.00035437365603246626,
+          "local_contrast": 2.7406242890665053
+        }
+      ],
+      "coo_maxima": 3,
+      "coo_unselected": 0,
+      "wall_seconds": 0.18498619997990318,
+      "error": ""
+    },
+    {
+      "label": "t0.05sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.05,
+      "absolute_plimit": 0.027937200000000002,
+      "map_sigma": 0.558744,
+      "n_sites": 7,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.916806,
+            0.25146,
+            0.113404
+          ],
+          "sof": 0.5,
+          "density": 0.1895,
+          "charge": 0.0157,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0060749,
+          "local_background": 0.023644725409757563,
+          "local_contrast": -0.03180618016605492
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.570724,
+            0.040887,
+            0.198139
+          ],
+          "sof": 0.75,
+          "density": 0.0554,
+          "charge": 0.009,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.014137,
+          "local_background": 0.0396753252531664,
+          "local_contrast": -0.04146446470374174
+        },
+        {
+          "label": "O3",
+          "element": "O",
+          "frac": [
+            0.918685,
+            -0.002894,
+            0.710512
+          ],
+          "sof": 0.25,
+          "density": 0.0966,
+          "charge": 0.0082,
+          "symmetric_equivalents": 8,
+          "local_peak": 9.72221e-05,
+          "local_background": 0.05126170114722169,
+          "local_contrast": -0.06470340648093403
+        },
+        {
+          "label": "O4",
+          "element": "O",
+          "frac": [
+            0.310658,
+            0.743576,
+            0.444286
+          ],
+          "sof": 0.375,
+          "density": 0.0642,
+          "charge": 0.0079,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.000763367,
+          "local_background": 0.027369494587353074,
+          "local_contrast": -0.05261013074535714
+        },
+        {
+          "label": "O5",
+          "element": "O",
+          "frac": [
+            0.423087,
+            0.886976,
+            0.794247
+          ],
+          "sof": 0.125,
+          "density": 0.0307,
+          "charge": 0.0058,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00290845,
+          "local_background": 0.026264812914606205,
+          "local_contrast": -0.048712290241441795
+        }
+      ],
+      "coo_maxima": 3,
+      "coo_unselected": 0,
+      "wall_seconds": 0.18037550000008196,
+      "error": ""
+    },
+    {
+      "label": "abs_pbso4_reproduction",
+      "kind": "absolute",
+      "threshold_sigma": 0.14317827126555274,
+      "absolute_plimit": 0.08,
+      "map_sigma": 0.558744,
+      "n_sites": 6,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.916806,
+            0.25146,
+            0.113404
+          ],
+          "sof": 0.375,
+          "density": 0.1895,
+          "charge": 0.0157,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0060749,
+          "local_background": 0.023644725409757563,
+          "local_contrast": -0.03180618016605492
+        },
+        {
+          "label": "O2",
+          "element": "O",
+          "frac": [
+            0.917121,
+            0.551163,
+            0.703033
+          ],
+          "sof": 0.25,
+          "density": 0.1009,
+          "charge": 0.0124,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0113648,
+          "local_background": 0.03667823329952384,
+          "local_contrast": -0.04166386606187111
+        },
+        {
+          "label": "O3",
+          "element": "O",
+          "frac": [
+            0.918685,
+            -0.002894,
+            0.710512
+          ],
+          "sof": 0.125,
+          "density": 0.0966,
+          "charge": 0.0082,
+          "symmetric_equivalents": 8,
+          "local_peak": 9.72221e-05,
+          "local_background": 0.05126170114722169,
+          "local_contrast": -0.06470340648093403
+        },
+        {
+          "label": "O4",
+          "element": "O",
+          "frac": [
+            0.000791,
+            0.743876,
+            0.825538
+          ],
+          "sof": 0.125,
+          "density": 0.1657,
+          "charge": 0.005,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.00890725,
+          "local_background": 0.00035437365603246626,
+          "local_contrast": 2.7406242890665053
+        }
+      ],
+      "coo_maxima": 4,
+      "coo_unselected": 0,
+      "wall_seconds": 0.17127269998309202,
+      "error": ""
+    },
+    {
+      "label": "chlimit_audit_chlimit_0.10",
+      "kind": "chlimit_audit",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.279372,
+      "map_sigma": 0.558744,
+      "n_sites": 3,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.421612,
+            0.248758,
+            0.39207
+          ],
+          "sof": 0.125,
+          "density": 0.4802,
+          "charge": 0.0356,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0668002,
+          "local_background": 0.021291665250978562,
+          "local_contrast": 0.09473134751679059
+        }
+      ],
+      "coo_maxima": 3,
+      "coo_unselected": 0,
+      "wall_seconds": 0.16858769999817014,
+      "error": ""
+    },
+    {
+      "label": "chlimit_audit_chlimlist_off",
+      "kind": "chlimit_audit",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.279372,
+      "map_sigma": 0.558744,
+      "n_sites": 3,
+      "sites": [
+        {
+          "label": "Pb1",
+          "element": "Pb",
+          "frac": [
+            0.314973,
+            0.750472,
+            0.163129
+          ],
+          "sof": 0.5,
+          "density": 26.3993,
+          "charge": 2.0582,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.277781,
+          "local_background": 0.0004512536723333711,
+          "local_contrast": 89.83711183303437
+        },
+        {
+          "label": "S1",
+          "element": "S",
+          "frac": [
+            0.064552,
+            0.251523,
+            0.17723
+          ],
+          "sof": 0.5,
+          "density": 2.9158,
+          "charge": 0.2118,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.10313,
+          "local_background": 0.0003373827835445147,
+          "local_contrast": 28.60124744232346
+        },
+        {
+          "label": "O1",
+          "element": "O",
+          "frac": [
+            0.421612,
+            0.248758,
+            0.39207
+          ],
+          "sof": 0.125,
+          "density": 0.4802,
+          "charge": 0.0356,
+          "symmetric_equivalents": 8,
+          "local_peak": 0.0668002,
+          "local_background": 0.021291665250978562,
+          "local_contrast": 0.09473134751679059
+        }
+      ],
+      "coo_maxima": 3,
+      "coo_unselected": 0,
+      "wall_seconds": 0.16495400000712834,
+      "error": ""
+    }
+  ],
+  "tracks": [
+    {
+      "site_id": 1,
+      "element_votes": {
+        "Pb": 7
+      },
+      "first_label": "Pb1",
+      "first_seen_index": 0,
+      "last_seen_index": 6,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.314973,
+        0.750472,
+        0.163129
+      ],
+      "peak_density_range": [
+        26.3993,
+        26.3993
+      ],
+      "charge_range": [
+        2.0582,
+        2.0582
+      ],
+      "local_contrast_range": [
+        89.83711183303437,
+        89.83711183303437
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 2,
+      "element_votes": {
+        "S": 7
+      },
+      "first_label": "S1",
+      "first_seen_index": 0,
+      "last_seen_index": 6,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.064552,
+        0.251523,
+        0.17723
+      ],
+      "peak_density_range": [
+        2.9158,
+        2.9158
+      ],
+      "charge_range": [
+        0.2118,
+        0.2118
+      ],
+      "local_contrast_range": [
+        28.60124744232346,
+        28.60124744232346
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 3,
+      "element_votes": {
+        "O": 7
+      },
+      "first_label": "O1",
+      "first_seen_index": 0,
+      "last_seen_index": 6,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.055819502954722246,
+      "representative_frac": [
+        0.421612,
+        0.248758,
+        0.39207
+      ],
+      "peak_density_range": [
+        0.1895,
+        0.4802
+      ],
+      "charge_range": [
+        0.0157,
+        0.0356
+      ],
+      "local_contrast_range": [
+        -0.03180618016605492,
+        0.09473134751679059
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 4,
+      "element_votes": {
+        "O": 6
+      },
+      "first_label": "O2",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.32sigma",
+        "t0.2sigma",
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.12194854461166828,
+      "representative_frac": [
+        0.422062,
+        0.556092,
+        0.796958
+      ],
+      "peak_density_range": [
+        0.0554,
+        0.2619
+      ],
+      "charge_range": [
+        0.009,
+        0.0251
+      ],
+      "local_contrast_range": [
+        -0.05314550539225159,
+        -0.04146446470374174
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.32sigma"
+    },
+    {
+      "site_id": 5,
+      "element_votes": {
+        "O": 4
+      },
+      "first_label": "O3",
+      "first_seen_index": 0,
+      "last_seen_index": 3,
+      "present_labels": [
+        "t0.2sigma",
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.000791,
+        0.743876,
+        0.825538
+      ],
+      "peak_density_range": [
+        0.1657,
+        0.1657
+      ],
+      "charge_range": [
+        0.005,
+        0.005
+      ],
+      "local_contrast_range": [
+        2.7406242890665053,
+        2.7406242890665053
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.2sigma| vanished at t0.05sigma"
+    },
+    {
+      "site_id": 6,
+      "element_votes": {
+        "O": 4
+      },
+      "first_label": "O3",
+      "first_seen_index": 0,
+      "last_seen_index": 3,
+      "present_labels": [
+        "abs_pbso4_reproduction",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.918685,
+        -0.002894,
+        0.710512
+      ],
+      "peak_density_range": [
+        0.0966,
+        0.0966
+      ],
+      "charge_range": [
+        0.0082,
+        0.0082
+      ],
+      "local_contrast_range": [
+        -0.06470340648093403,
+        -0.06470340648093403
+      ],
+      "stable_interior": true,
+      "note": "| first seen at abs_pbso4_reproduction"
+    },
+    {
+      "site_id": 7,
+      "element_votes": {
+        "O": 3
+      },
+      "first_label": "O3",
+      "first_seen_index": 0,
+      "last_seen_index": 2,
+      "present_labels": [
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.1272539049227902,
+      "representative_frac": [
+        0.699983,
+        0.258164,
+        0.542901
+      ],
+      "peak_density_range": [
+        0.0642,
+        0.0793
+      ],
+      "charge_range": [
+        0.0079,
+        0.012
+      ],
+      "local_contrast_range": [
+        -0.05261013074535714,
+        -0.04715932896006611
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.125sigma"
+    },
+    {
+      "site_id": 8,
+      "element_votes": {
+        "O": 1
+      },
+      "first_label": "O5",
+      "first_seen_index": 0,
+      "last_seen_index": 0,
+      "present_labels": [
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.423087,
+        0.886976,
+        0.794247
+      ],
+      "peak_density_range": [
+        0.0307,
+        0.0307
+      ],
+      "charge_range": [
+        0.0058,
+        0.0058
+      ],
+      "local_contrast_range": [
+        -0.048712290241441795,
+        -0.048712290241441795
+      ],
+      "stable_interior": false,
+      "note": "| first seen at t0.05sigma"
+    }
+  ],
+  "stability_summary": {
+    "independent_sites": 8,
+    "stable_sites": 7,
+    "uncertain_sites": 1,
+    "stable_site_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "uncertain_site_ids": [
+      8
+    ],
+    "element_votes_stable": {
+      "1": {
+        "Pb": 7
+      },
+      "2": {
+        "S": 7
+      },
+      "3": {
+        "O": 7
+      },
+      "4": {
+        "O": 6
+      },
+      "5": {
+        "O": 4
+      },
+      "6": {
+        "O": 4
+      },
+      "7": {
+        "O": 3
+      }
+    },
+    "max_drift_a_by_site": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0558,
+      "4": 0.1219,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.1273,
+      "8": 0.0
+    },
+    "thresholds": [
+      "t0.5sigma",
+      "t0.32sigma",
+      "t0.2sigma",
+      "t0.125sigma",
+      "t0.08sigma",
+      "t0.05sigma",
+      "abs_pbso4_reproduction"
+    ]
+  },
+  "edma_calls": 9,
+  "total_wall_seconds": 5.417894200014416,
+  "notes": []
+}

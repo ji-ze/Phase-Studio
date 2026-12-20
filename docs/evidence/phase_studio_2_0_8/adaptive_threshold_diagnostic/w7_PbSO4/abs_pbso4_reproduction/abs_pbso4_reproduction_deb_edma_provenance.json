@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "adp": "unavailable: no atomic displacement parameter in EDMA maxima",
+  "jana_m40_protocol": "m40forjana yes: continuation = peak density, integrated charge",
+  "uiso_interval_for_physical_adp": [
+    0.01,
+    0.15
+  ],
+  "lower_clamped": 0,
+  "upper_clamped": 0,
+  "files": {
+    "coo": {
+      "name": "abs_pbso4_reproduction_deb_edma.coo",
+      "sha256": "6f41b6ba438df4d86395dae6c17b82499b0465f4278bdfb1a96a68a24518f882"
+    },
+    "cif": {
+      "name": "abs_pbso4_reproduction_deb_edma.cif",
+      "sha256": "398126309bb88f6373749fa88dd00f35a706cc5b6497207d5ca2c042bd68a6ab"
+    },
+    "jana_peak_m40": {
+      "name": "abs_pbso4_reproduction_deb_edma.m40",
+      "sha256": "f5f3a28bbb65de629939ca7929533d09e57f56131285064d16c6e3c8522a7be1"
+    }
+  },
+  "raw_peaks": [
+    {
+      "source_line": 14,
+      "fractional": [
+        0.916806,
+        0.25146,
+        0.113404
+      ],
+      "center_of_charge": [
+        0.917022,
+        0.252712,
+        0.115279
+      ],
+      "integrated_charge": 0.0157,
+      "peak_density": 0.1895,
+      "basin_volume": 5.4384,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 15,
+      "fractional": [
+        0.064552,
+        0.251523,
+        0.17723
+      ],
+      "center_of_charge": [
+        0.064045,
+        0.251557,
+        0.176921
+      ],
+      "integrated_charge": 0.21184,
+      "peak_density": 2.9158,
+      "basin_volume": 3.8204,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 16,
+      "fractional": [
+        0.314973,
+        0.750472,
+        0.163129
+      ],
+      "center_of_charge": [
+        0.314864,
+        0.750052,
+        0.162473
+      ],
+      "integrated_charge": 2.05817,
+      "peak_density": 26.3993,
+      "basin_volume": 3.9804,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 17,
+      "fractional": [
+        0.917121,
+        0.551163,
+        0.703033
+      ],
+      "center_of_charge": [
+        0.917272,
+        0.554363,
+        0.698217
+      ],
+      "integrated_charge": 0.01243,
+      "peak_density": 0.1009,
+      "basin_volume": 5.4446,
+      "edma_error_marker": false
+    }
+  ]
+}

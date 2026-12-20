@@ -1,0 +1,39 @@
+data_iterative_edma_prediction
+_cell_length_a 20.08520
+_cell_length_b 9.57090
+_cell_length_c 15.45120
+_cell_angle_alpha 90.00000
+_cell_angle_beta 102.44400
+_cell_angle_gamma 90.00000
+_symmetry_space_group_name_H-M 'P 1 21/c 1'
+_space_group_name_H-M_alt 'P 1 21/c 1'
+_symmetry_Int_Tables_number 14
+_space_group_IT_number 14
+loop_
+_space_group_symop_operation_xyz
+'x,y,z'
+'-x,y+1/2,-z+1/2'
+'-x,-y,-z'
+'x,-y+1/2,z+1/2'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+I1 I 0.850711 0.958368 0.192177
+Br1 Br 0.649790 0.540550 0.193850
+Zn1 Zn 0.576033 0.843267 0.043109
+N1 N 0.923679 0.656611 0.042427
+N2 N 0.019417 0.949583 0.199575
+N3 N 0.480504 0.550515 0.200161
+N4 N 0.112227 0.960915 0.084509
+C1 C 0.446279 0.078153 0.258236
+C2 C 0.564845 0.540491 0.078537
+C3 C 0.053933 0.421603 0.258123
+C4 C 0.934877 0.959684 0.078697
+C5 C 0.388165 0.539173 0.084759
+C6 C 0.456637 0.891122 0.033280
+C7 C 0.174179 0.994494 0.298825
+C8 C 0.791760 0.358942 0.039707
+C9 C 0.500905 0.885645 0.989850

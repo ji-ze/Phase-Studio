@@ -1,0 +1,16 @@
+{
+  "threshold_sigma": 0.2,
+  "raw_edma_sites": 4,
+  "cif_sites": 5,
+  "independent_asu_sites": 5,
+  "jana_m40_sites": 5,
+  "jana_selection": "numberofatoms composition",
+  "cif_selection": "jana_m40_parity",
+  "displacement_parameter": "unavailable",
+  "jana_continuation_fields": [
+    "peak_density",
+    "integrated_charge"
+  ],
+  "adp_lower_clamped": 0,
+  "adp_upper_clamped": 0
+}

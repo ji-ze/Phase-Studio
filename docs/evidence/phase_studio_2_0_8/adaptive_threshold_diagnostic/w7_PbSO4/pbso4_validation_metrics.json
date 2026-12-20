@@ -1,0 +1,472 @@
+{
+  "archive": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\phase_studio_test\\manual_test_208\\PbSO4_powder\\PbSO4.m40",
+  "archive_note": "archival comparison model (Jana-refined); NOT an independent reference until provenance is verified",
+  "origin_shift_fractional": [
+    0.5,
+    0.0,
+    0.0
+  ],
+  "origin_shift_determined_on": "t0.2sigma (5-position model), coarse 64-shift search",
+  "match_tolerance_a": 0.75,
+  "reference_atoms": [
+    {
+      "label": "Pb1",
+      "frac": [
+        0.187841,
+        0.25,
+        0.832465
+      ],
+      "sof": 0.5
+    },
+    {
+      "label": "S1",
+      "frac": [
+        0.436331,
+        0.75,
+        0.816745
+      ],
+      "sof": 0.5
+    },
+    {
+      "label": "O1",
+      "frac": [
+        0.421072,
+        0.527211,
+        0.685552
+      ],
+      "sof": 1.0
+    },
+    {
+      "label": "O2",
+      "frac": [
+        0.313725,
+        0.75,
+        0.957189
+      ],
+      "sof": 0.5
+    },
+    {
+      "label": "O3",
+      "frac": [
+        0.59141,
+        0.75,
+        0.905782
+      ],
+      "sof": 0.5
+    }
+  ],
+  "per_threshold": [
+    {
+      "label": "t0.5sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.279372,
+      "tp": 3,
+      "fn": [
+        "O1",
+        "O2"
+      ],
+      "fp": [],
+      "precision": 1.0,
+      "recall": 0.6,
+      "f05": 0.8824,
+      "f1": 0.75,
+      "rmsd_a": 0.091,
+      "element_correct": "3/3",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.146,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0356,
+          "site_local_contrast": 0.09473134751679059
+        }
+      ]
+    },
+    {
+      "label": "t0.32sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.32,
+      "absolute_plimit": 0.17879808,
+      "tp": 4,
+      "fn": [
+        "O2"
+      ],
+      "fp": [],
+      "precision": 1.0,
+      "recall": 0.8,
+      "f05": 0.9524,
+      "f1": 0.8889,
+      "rmsd_a": 0.126,
+      "element_correct": "4/4",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O2",
+          "distance_a": 0.198,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0251,
+          "site_local_contrast": -0.05314550539225159
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.146,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0356,
+          "site_local_contrast": 0.09473134751679059
+        }
+      ]
+    },
+    {
+      "label": "t0.2sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.2,
+      "absolute_plimit": 0.11174880000000001,
+      "tp": 4,
+      "fn": [
+        "O2"
+      ],
+      "fp": [
+        "O3"
+      ],
+      "precision": 0.8,
+      "recall": 0.8,
+      "f05": 0.8,
+      "f1": 0.8,
+      "rmsd_a": 0.128,
+      "element_correct": "4/4",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O1",
+          "distance_a": 0.198,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0251,
+          "site_local_contrast": -0.05314550539225159
+        },
+        {
+          "ref": "O3",
+          "site": "O2",
+          "distance_a": 0.151,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0157,
+          "site_local_contrast": -0.03180618016605492
+        }
+      ]
+    },
+    {
+      "label": "t0.125sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.125,
+      "absolute_plimit": 0.069843,
+      "tp": 5,
+      "fn": [],
+      "fp": [
+        "O4",
+        "O5"
+      ],
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f05": 0.7576,
+      "f1": 0.8333,
+      "rmsd_a": 0.293,
+      "element_correct": "5/5",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O2",
+          "distance_a": 0.181,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0124,
+          "site_local_contrast": -0.04166386606187111
+        },
+        {
+          "ref": "O2",
+          "site": "O3",
+          "distance_a": 0.61,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.012,
+          "site_local_contrast": -0.04715932896006611
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.151,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0157,
+          "site_local_contrast": -0.03180618016605492
+        }
+      ]
+    },
+    {
+      "label": "t0.08sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.08,
+      "absolute_plimit": 0.04469952,
+      "tp": 5,
+      "fn": [],
+      "fp": [
+        "O3",
+        "O5"
+      ],
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f05": 0.7576,
+      "f1": 0.8333,
+      "rmsd_a": 0.321,
+      "element_correct": "5/5",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O2",
+          "distance_a": 0.134,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.009,
+          "site_local_contrast": -0.04146446470374174
+        },
+        {
+          "ref": "O2",
+          "site": "O4",
+          "distance_a": 0.687,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0079,
+          "site_local_contrast": -0.05261013074535714
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.151,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0157,
+          "site_local_contrast": -0.03180618016605492
+        }
+      ]
+    },
+    {
+      "label": "t0.05sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.05,
+      "absolute_plimit": 0.027937200000000002,
+      "tp": 5,
+      "fn": [],
+      "fp": [
+        "O3",
+        "O5"
+      ],
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f05": 0.7576,
+      "f1": 0.8333,
+      "rmsd_a": 0.321,
+      "element_correct": "5/5",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O2",
+          "distance_a": 0.134,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.009,
+          "site_local_contrast": -0.04146446470374174
+        },
+        {
+          "ref": "O2",
+          "site": "O4",
+          "distance_a": 0.687,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0079,
+          "site_local_contrast": -0.05261013074535714
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.151,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0157,
+          "site_local_contrast": -0.03180618016605492
+        }
+      ]
+    },
+    {
+      "label": "abs_pbso4_reproduction",
+      "kind": "absolute",
+      "threshold_sigma": 0.14317827126555274,
+      "absolute_plimit": 0.08,
+      "tp": 4,
+      "fn": [
+        "O2"
+      ],
+      "fp": [
+        "O3",
+        "O4"
+      ],
+      "precision": 0.6667,
+      "recall": 0.8,
+      "f05": 0.6897,
+      "f1": 0.7273,
+      "rmsd_a": 0.121,
+      "element_correct": "4/4",
+      "pairs": [
+        {
+          "ref": "Pb1",
+          "site": "Pb1",
+          "distance_a": 0.039,
+          "ref_element": "Pb",
+          "site_element": "Pb",
+          "site_charge": 2.0582,
+          "site_local_contrast": 89.83711183303437
+        },
+        {
+          "ref": "S1",
+          "site": "S1",
+          "distance_a": 0.043,
+          "ref_element": "S",
+          "site_element": "S",
+          "site_charge": 0.2118,
+          "site_local_contrast": 28.60124744232346
+        },
+        {
+          "ref": "O1",
+          "site": "O2",
+          "distance_a": 0.181,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0124,
+          "site_local_contrast": -0.04166386606187111
+        },
+        {
+          "ref": "O3",
+          "site": "O1",
+          "distance_a": 0.151,
+          "ref_element": "O",
+          "site_element": "O",
+          "site_charge": 0.0157,
+          "site_local_contrast": -0.03180618016605492
+        }
+      ]
+    }
+  ]
+}

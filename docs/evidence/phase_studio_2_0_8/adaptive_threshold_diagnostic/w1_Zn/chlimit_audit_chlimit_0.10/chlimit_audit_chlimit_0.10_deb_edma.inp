@@ -1,0 +1,27 @@
+inputfile cycle_001_deblurred.xplor
+outputbase chlimit_audit_chlimit_0.10_deb_edma
+cell 12.9154 19.257 6.1867 90.0 90.0 90.0
+centers
+  0.000000  0.000000  0.000000
+endcenters
+symmetry
+  x1 x2 x3
+  -x1+1/2 -x2 x3+1/2
+  x1+1/2 -x2+1/2 -x3+1/2
+  -x1 x2+1/2 -x3
+  -x1 -x2 -x3
+  x1+1/2 x2 -x3+1/2
+  -x1+1/2 x2+1/2 x3+1/2
+  x1 -x2+1/2 x3
+endsymmetry
+scale fractional
+maxima all
+fullcell no
+plimit 0.223307
+composition Zn4 Cl4 C4 N4 H4
+numberofatoms composition
+centerofcharge yes
+chlimit 0.1000
+chlimlist 0.0057 relative
+m40forjana yes
+writem40 chlimit_audit_chlimit_0.10_deb_edma.m40

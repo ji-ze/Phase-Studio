@@ -1,0 +1,2872 @@
+{
+  "map_path": "C:\\Users\\GolemDev\\Documents\\SharpED_SQUEEZE_Audit\\audit\\new_structures\\1549066\\branch_B\\map_B_deb.xplor",
+  "map_sha256": "b1f2ed71856a90dfb8e66373e6da867c9c149708269b3563fea452cb88dbf16e",
+  "grid": [
+    0.5,
+    0.32,
+    0.2,
+    0.125,
+    0.08,
+    0.05
+  ],
+  "absolute_points": {},
+  "records": [
+    {
+      "label": "t0.5sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.1493795,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 106,
+      "coo_unselected": 85,
+      "wall_seconds": 1.17960510001285,
+      "error": ""
+    },
+    {
+      "label": "t0.32sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.32,
+      "absolute_plimit": 0.09560288,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 143,
+      "coo_unselected": 120,
+      "wall_seconds": 1.2286385000043083,
+      "error": ""
+    },
+    {
+      "label": "t0.2sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.2,
+      "absolute_plimit": 0.0597518,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 318,
+      "coo_unselected": 289,
+      "wall_seconds": 1.6322549000033177,
+      "error": ""
+    },
+    {
+      "label": "t0.125sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.125,
+      "absolute_plimit": 0.037344875,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 426,
+      "coo_unselected": 397,
+      "wall_seconds": 1.953009499993641,
+      "error": ""
+    },
+    {
+      "label": "t0.08sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.08,
+      "absolute_plimit": 0.02390072,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 438,
+      "coo_unselected": 409,
+      "wall_seconds": 2.0123218999942765,
+      "error": ""
+    },
+    {
+      "label": "t0.05sigma",
+      "kind": "relative",
+      "threshold_sigma": 0.05,
+      "absolute_plimit": 0.01493795,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 437,
+      "coo_unselected": 408,
+      "wall_seconds": 2.063408000016352,
+      "error": ""
+    },
+    {
+      "label": "chlimit_audit_chlimit_0.10",
+      "kind": "chlimit_audit",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.1493795,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 106,
+      "coo_unselected": 85,
+      "wall_seconds": 1.181142000015825,
+      "error": ""
+    },
+    {
+      "label": "chlimit_audit_chlimlist_off",
+      "kind": "chlimit_audit",
+      "threshold_sigma": 0.5,
+      "absolute_plimit": 0.1493795,
+      "map_sigma": 0.298759,
+      "n_sites": 16,
+      "sites": [
+        {
+          "label": "I1",
+          "element": "I",
+          "frac": [
+            0.850711,
+            0.958368,
+            0.192177
+          ],
+          "sof": 1.0,
+          "density": 12.1143,
+          "charge": 1.6838,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0341148,
+          "local_background": 0.06174612840458488,
+          "local_contrast": -0.10148898999963141
+        },
+        {
+          "label": "Br1",
+          "element": "Br",
+          "frac": [
+            0.64979,
+            0.54055,
+            0.19385
+          ],
+          "sof": 1.0,
+          "density": 10.9617,
+          "charge": 1.6172,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.285016,
+          "local_background": 0.04986526880022747,
+          "local_contrast": 1.0009617258136034
+        },
+        {
+          "label": "Zn1",
+          "element": "Zn",
+          "frac": [
+            0.576033,
+            0.843267,
+            0.043109
+          ],
+          "sof": 1.0,
+          "density": 8.992,
+          "charge": 1.1565,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.222001,
+          "local_background": 0.05951638595142877,
+          "local_contrast": 0.7146095326167032
+        },
+        {
+          "label": "N1",
+          "element": "N",
+          "frac": [
+            0.923679,
+            0.656611,
+            0.042427
+          ],
+          "sof": 1.0,
+          "density": 9.3044,
+          "charge": 1.0818,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0855821,
+          "local_background": 0.05042025438001138,
+          "local_contrast": 0.17062033782629496
+        },
+        {
+          "label": "N2",
+          "element": "N",
+          "frac": [
+            0.019417,
+            0.949583,
+            0.199575
+          ],
+          "sof": 1.0,
+          "density": 9.981,
+          "charge": 1.0514,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0658705,
+          "local_background": 0.07385652624841484,
+          "local_contrast": -0.024601304266390785
+        },
+        {
+          "label": "N3",
+          "element": "N",
+          "frac": [
+            0.480504,
+            0.550515,
+            0.200161
+          ],
+          "sof": 1.0,
+          "density": 10.0881,
+          "charge": 1.0019,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.106411,
+          "local_background": 0.07952083339347454,
+          "local_contrast": 0.08321371541232471
+        },
+        {
+          "label": "N4",
+          "element": "N",
+          "frac": [
+            0.112227,
+            0.960915,
+            0.084509
+          ],
+          "sof": 1.0,
+          "density": 8.1466,
+          "charge": 0.9832,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0511536,
+          "local_background": 0.04759003187138257,
+          "local_contrast": 0.016069396783279132
+        },
+        {
+          "label": "C1",
+          "element": "C",
+          "frac": [
+            0.446279,
+            0.078153,
+            0.258236
+          ],
+          "sof": 1.0,
+          "density": 7.6419,
+          "charge": 0.9435,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0943232,
+          "local_background": 0.08853126807788597,
+          "local_contrast": 0.01294290379772988
+        },
+        {
+          "label": "C2",
+          "element": "C",
+          "frac": [
+            0.564845,
+            0.540491,
+            0.078537
+          ],
+          "sof": 1.0,
+          "density": 7.7996,
+          "charge": 0.9006,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0870768,
+          "local_background": 0.05871149470543788,
+          "local_contrast": 0.08626264431520751
+        },
+        {
+          "label": "C3",
+          "element": "C",
+          "frac": [
+            0.053933,
+            0.421603,
+            0.258123
+          ],
+          "sof": 1.0,
+          "density": 6.7423,
+          "charge": 0.8848,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0517442,
+          "local_background": 0.07978783299328973,
+          "local_contrast": -0.06529667031880364
+        },
+        {
+          "label": "C4",
+          "element": "C",
+          "frac": [
+            0.934877,
+            0.959684,
+            0.078697
+          ],
+          "sof": 1.0,
+          "density": 9.0543,
+          "charge": 0.8713,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0534158,
+          "local_background": 0.06402703168888257,
+          "local_contrast": -0.029172363088016632
+        },
+        {
+          "label": "C5",
+          "element": "C",
+          "frac": [
+            0.388165,
+            0.539173,
+            0.084759
+          ],
+          "sof": 1.0,
+          "density": 6.6256,
+          "charge": 0.8513,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.10423,
+          "local_background": 0.05846012626300824,
+          "local_contrast": 0.18527373654656965
+        },
+        {
+          "label": "C6",
+          "element": "C",
+          "frac": [
+            0.456637,
+            0.891122,
+            0.03328
+          ],
+          "sof": 1.0,
+          "density": 6.1032,
+          "charge": 0.8477,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.108755,
+          "local_background": 0.07561039691273103,
+          "local_contrast": 0.11201897257097479
+        },
+        {
+          "label": "C7",
+          "element": "C",
+          "frac": [
+            0.174179,
+            -0.005506,
+            0.298825
+          ],
+          "sof": 0.75,
+          "density": 6.5765,
+          "charge": 0.8222,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0864141,
+          "local_background": 0.06356663505675149,
+          "local_contrast": 0.09084634536491851
+        },
+        {
+          "label": "C8",
+          "element": "C",
+          "frac": [
+            0.79176,
+            0.358942,
+            0.039707
+          ],
+          "sof": 1.0,
+          "density": 4.667,
+          "charge": 0.7863,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0250042,
+          "local_background": 0.05074729999261445,
+          "local_contrast": -0.13755384325421685
+        },
+        {
+          "label": "C9",
+          "element": "C",
+          "frac": [
+            0.500905,
+            0.885645,
+            -0.01015
+          ],
+          "sof": 1.0,
+          "density": 5.726,
+          "charge": 0.7809,
+          "symmetric_equivalents": 4,
+          "local_peak": 0.0678285,
+          "local_background": 0.07531682431457207,
+          "local_contrast": -0.027040172242113476
+        }
+      ],
+      "coo_maxima": 106,
+      "coo_unselected": 85,
+      "wall_seconds": 1.1723353000124916,
+      "error": ""
+    }
+  ],
+  "tracks": [
+    {
+      "site_id": 1,
+      "element_votes": {
+        "I": 6
+      },
+      "first_label": "I1",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.850711,
+        0.958368,
+        0.192177
+      ],
+      "peak_density_range": [
+        12.1143,
+        12.1143
+      ],
+      "charge_range": [
+        1.6838,
+        1.6838
+      ],
+      "local_contrast_range": [
+        -0.10148898999963141,
+        -0.10148898999963141
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 2,
+      "element_votes": {
+        "Br": 6
+      },
+      "first_label": "Br1",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.64979,
+        0.54055,
+        0.19385
+      ],
+      "peak_density_range": [
+        10.9617,
+        10.9617
+      ],
+      "charge_range": [
+        1.6172,
+        1.6172
+      ],
+      "local_contrast_range": [
+        1.0009617258136034,
+        1.0009617258136034
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 3,
+      "element_votes": {
+        "Zn": 6
+      },
+      "first_label": "Zn1",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.576033,
+        0.843267,
+        0.043109
+      ],
+      "peak_density_range": [
+        8.992,
+        8.992
+      ],
+      "charge_range": [
+        1.1565,
+        1.1565
+      ],
+      "local_contrast_range": [
+        0.7146095326167032,
+        0.7146095326167032
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 4,
+      "element_votes": {
+        "N": 6
+      },
+      "first_label": "N1",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.923679,
+        0.656611,
+        0.042427
+      ],
+      "peak_density_range": [
+        9.3044,
+        9.3044
+      ],
+      "charge_range": [
+        1.0818,
+        1.0818
+      ],
+      "local_contrast_range": [
+        0.17062033782629496,
+        0.17062033782629496
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 5,
+      "element_votes": {
+        "N": 6
+      },
+      "first_label": "N2",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.019417,
+        0.949583,
+        0.199575
+      ],
+      "peak_density_range": [
+        9.981,
+        9.981
+      ],
+      "charge_range": [
+        1.0514,
+        1.0514
+      ],
+      "local_contrast_range": [
+        -0.024601304266390785,
+        -0.024601304266390785
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 6,
+      "element_votes": {
+        "N": 6
+      },
+      "first_label": "N3",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.480504,
+        0.550515,
+        0.200161
+      ],
+      "peak_density_range": [
+        10.0881,
+        10.0881
+      ],
+      "charge_range": [
+        1.0019,
+        1.0019
+      ],
+      "local_contrast_range": [
+        0.08321371541232471,
+        0.08321371541232471
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 7,
+      "element_votes": {
+        "N": 6
+      },
+      "first_label": "N4",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.112227,
+        0.960915,
+        0.084509
+      ],
+      "peak_density_range": [
+        8.1466,
+        8.1466
+      ],
+      "charge_range": [
+        0.9832,
+        0.9832
+      ],
+      "local_contrast_range": [
+        0.016069396783279132,
+        0.016069396783279132
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 8,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C1",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.446279,
+        0.078153,
+        0.258236
+      ],
+      "peak_density_range": [
+        7.6419,
+        7.6419
+      ],
+      "charge_range": [
+        0.9435,
+        0.9435
+      ],
+      "local_contrast_range": [
+        0.01294290379772988,
+        0.01294290379772988
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 9,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C2",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.564845,
+        0.540491,
+        0.078537
+      ],
+      "peak_density_range": [
+        7.7996,
+        7.7996
+      ],
+      "charge_range": [
+        0.9006,
+        0.9006
+      ],
+      "local_contrast_range": [
+        0.08626264431520751,
+        0.08626264431520751
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 10,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C3",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.053933,
+        0.421603,
+        0.258123
+      ],
+      "peak_density_range": [
+        6.7423,
+        6.7423
+      ],
+      "charge_range": [
+        0.8848,
+        0.8848
+      ],
+      "local_contrast_range": [
+        -0.06529667031880364,
+        -0.06529667031880364
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 11,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C4",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.934877,
+        0.959684,
+        0.078697
+      ],
+      "peak_density_range": [
+        9.0543,
+        9.0543
+      ],
+      "charge_range": [
+        0.8713,
+        0.8713
+      ],
+      "local_contrast_range": [
+        -0.029172363088016632,
+        -0.029172363088016632
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 12,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C5",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.388165,
+        0.539173,
+        0.084759
+      ],
+      "peak_density_range": [
+        6.6256,
+        6.6256
+      ],
+      "charge_range": [
+        0.8513,
+        0.8513
+      ],
+      "local_contrast_range": [
+        0.18527373654656965,
+        0.18527373654656965
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 13,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C6",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.456637,
+        0.891122,
+        0.03328
+      ],
+      "peak_density_range": [
+        6.1032,
+        6.1032
+      ],
+      "charge_range": [
+        0.8477,
+        0.8477
+      ],
+      "local_contrast_range": [
+        0.11201897257097479,
+        0.11201897257097479
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 14,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C7",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.174179,
+        -0.005506,
+        0.298825
+      ],
+      "peak_density_range": [
+        6.5765,
+        6.5765
+      ],
+      "charge_range": [
+        0.8222,
+        0.8222
+      ],
+      "local_contrast_range": [
+        0.09084634536491851,
+        0.09084634536491851
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 15,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C8",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.79176,
+        0.358942,
+        0.039707
+      ],
+      "peak_density_range": [
+        4.667,
+        4.667
+      ],
+      "charge_range": [
+        0.7863,
+        0.7863
+      ],
+      "local_contrast_range": [
+        -0.13755384325421685,
+        -0.13755384325421685
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    },
+    {
+      "site_id": 16,
+      "element_votes": {
+        "C": 6
+      },
+      "first_label": "C9",
+      "first_seen_index": 0,
+      "last_seen_index": 5,
+      "present_labels": [
+        "t0.5sigma",
+        "t0.32sigma",
+        "t0.2sigma",
+        "t0.125sigma",
+        "t0.08sigma",
+        "t0.05sigma"
+      ],
+      "max_drift_a": 0.0,
+      "representative_frac": [
+        0.500905,
+        0.885645,
+        -0.01015
+      ],
+      "peak_density_range": [
+        5.726,
+        5.726
+      ],
+      "charge_range": [
+        0.7809,
+        0.7809
+      ],
+      "local_contrast_range": [
+        -0.027040172242113476,
+        -0.027040172242113476
+      ],
+      "stable_interior": true,
+      "note": "| first seen at t0.5sigma"
+    }
+  ],
+  "stability_summary": {
+    "independent_sites": 16,
+    "stable_sites": 16,
+    "uncertain_sites": 0,
+    "stable_site_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "uncertain_site_ids": [],
+    "element_votes_stable": {
+      "1": {
+        "I": 6
+      },
+      "2": {
+        "Br": 6
+      },
+      "3": {
+        "Zn": 6
+      },
+      "4": {
+        "N": 6
+      },
+      "5": {
+        "N": 6
+      },
+      "6": {
+        "N": 6
+      },
+      "7": {
+        "N": 6
+      },
+      "8": {
+        "C": 6
+      },
+      "9": {
+        "C": 6
+      },
+      "10": {
+        "C": 6
+      },
+      "11": {
+        "C": 6
+      },
+      "12": {
+        "C": 6
+      },
+      "13": {
+        "C": 6
+      },
+      "14": {
+        "C": 6
+      },
+      "15": {
+        "C": 6
+      },
+      "16": {
+        "C": 6
+      }
+    },
+    "max_drift_a_by_site": {
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0,
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0,
+      "10": 0.0,
+      "11": 0.0,
+      "12": 0.0,
+      "13": 0.0,
+      "14": 0.0,
+      "15": 0.0,
+      "16": 0.0
+    },
+    "thresholds": [
+      "t0.5sigma",
+      "t0.32sigma",
+      "t0.2sigma",
+      "t0.125sigma",
+      "t0.08sigma",
+      "t0.05sigma"
+    ]
+  },
+  "edma_calls": 8,
+  "total_wall_seconds": 44.471293300011894,
+  "notes": []
+}

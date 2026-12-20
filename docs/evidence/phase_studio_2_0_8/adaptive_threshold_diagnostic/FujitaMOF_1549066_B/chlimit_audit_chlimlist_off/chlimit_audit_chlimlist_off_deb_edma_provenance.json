@@ -1,0 +1,1829 @@
+{
+  "schema": 1,
+  "adp": "unavailable: no atomic displacement parameter in EDMA maxima",
+  "jana_m40_protocol": "m40forjana yes: continuation = peak density, integrated charge",
+  "uiso_interval_for_physical_adp": [
+    0.01,
+    0.15
+  ],
+  "lower_clamped": 0,
+  "upper_clamped": 0,
+  "files": {
+    "coo": {
+      "name": "chlimit_audit_chlimlist_off_deb_edma.coo",
+      "sha256": "cd7dc39512dd8431bdb68bb27eb3c99ec3088eb8560fd3b541005bb105bad701"
+    },
+    "cif": {
+      "name": "chlimit_audit_chlimlist_off_deb_edma.cif",
+      "sha256": "966b5b0c5accc44f000d7095f1e7e1c47204f4f2d42b1187e34166c09c9603d9"
+    },
+    "jana_peak_m40": {
+      "name": "chlimit_audit_chlimlist_off_deb_edma.m40",
+      "sha256": "fe1b97313d9a66e2bb95c8fa3e285c250fce7c93b397e46ff10ed3168fdecf04"
+    }
+  },
+  "raw_peaks": [
+    {
+      "source_line": 14,
+      "fractional": [
+        0.734867,
+        0.17123,
+        -0.002207
+      ],
+      "center_of_charge": [
+        0.739915,
+        0.171988,
+        -0.006662
+      ],
+      "integrated_charge": 0.11256,
+      "peak_density": 0.1729,
+      "basin_volume": 3.4503,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 15,
+      "fractional": [
+        0.764622,
+        0.331568,
+        0.001606
+      ],
+      "center_of_charge": [
+        0.754336,
+        0.326544,
+        -0.030988
+      ],
+      "integrated_charge": 0.20128,
+      "peak_density": 0.1846,
+      "basin_volume": 5.7828,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 16,
+      "fractional": [
+        0.994793,
+        0.614275,
+        -0.011016
+      ],
+      "center_of_charge": [
+        0.998485,
+        0.613465,
+        -0.020272
+      ],
+      "integrated_charge": 0.66925,
+      "peak_density": 4.4675,
+      "basin_volume": 6.8705,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 17,
+      "fractional": [
+        0.500905,
+        0.885645,
+        -0.01015
+      ],
+      "center_of_charge": [
+        0.501448,
+        0.885595,
+        -0.018993
+      ],
+      "integrated_charge": 0.78089,
+      "peak_density": 5.726,
+      "basin_volume": 5.2752,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 18,
+      "fractional": [
+        0.955488,
+        0.968236,
+        -0.00077
+      ],
+      "center_of_charge": [
+        0.953958,
+        0.956834,
+        0.005921
+      ],
+      "integrated_charge": 0.09909,
+      "peak_density": 0.1941,
+      "basin_volume": 3.7464,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 19,
+      "fractional": [
+        0.727018,
+        0.01418,
+        0.025743
+      ],
+      "center_of_charge": [
+        0.730838,
+        0.00696,
+        0.022522
+      ],
+      "integrated_charge": 0.12396,
+      "peak_density": 0.1602,
+      "basin_volume": 3.6739,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 20,
+      "fractional": [
+        0.993772,
+        0.385838,
+        0.021489
+      ],
+      "center_of_charge": [
+        0.995498,
+        0.386136,
+        0.01814
+      ],
+      "integrated_charge": 0.39702,
+      "peak_density": 5.1811,
+      "basin_volume": 2.2962,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 21,
+      "fractional": [
+        0.04401,
+        0.608841,
+        0.032217
+      ],
+      "center_of_charge": [
+        0.044334,
+        0.610474,
+        0.038277
+      ],
+      "integrated_charge": 0.7374,
+      "peak_density": 6.0344,
+      "basin_volume": 7.5714,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 22,
+      "fractional": [
+        0.456637,
+        0.891122,
+        0.03328
+      ],
+      "center_of_charge": [
+        0.456476,
+        0.890636,
+        0.039613
+      ],
+      "integrated_charge": 0.84771,
+      "peak_density": 6.1032,
+      "basin_volume": 5.6619,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 23,
+      "fractional": [
+        0.892851,
+        -0.005121,
+        0.052198
+      ],
+      "center_of_charge": [
+        0.892108,
+        -0.009276,
+        0.054875
+      ],
+      "integrated_charge": 0.70804,
+      "peak_density": 7.5305,
+      "basin_volume": 4.0365,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 24,
+      "fractional": [
+        0.560489,
+        0.080195,
+        0.047233
+      ],
+      "center_of_charge": [
+        0.559649,
+        0.074983,
+        0.050981
+      ],
+      "integrated_charge": 0.0901,
+      "peak_density": 0.1731,
+      "basin_volume": 1.7765,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 25,
+      "fractional": [
+        0.525229,
+        0.111015,
+        0.047522
+      ],
+      "center_of_charge": [
+        0.52855,
+        0.115535,
+        0.059893
+      ],
+      "integrated_charge": 0.01719,
+      "peak_density": 0.1613,
+      "basin_volume": 0.3746,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 26,
+      "fractional": [
+        0.708738,
+        0.140406,
+        0.038428
+      ],
+      "center_of_charge": [
+        0.708633,
+        0.140621,
+        0.041501
+      ],
+      "integrated_charge": 0.75082,
+      "peak_density": 4.314,
+      "basin_volume": 7.7889,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 27,
+      "fractional": [
+        0.207106,
+        0.195226,
+        0.045569
+      ],
+      "center_of_charge": [
+        0.213754,
+        0.1829,
+        0.048652
+      ],
+      "integrated_charge": 0.14707,
+      "peak_density": 0.2844,
+      "basin_volume": 4.6709,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 28,
+      "fractional": [
+        0.294471,
+        0.303517,
+        0.047485
+      ],
+      "center_of_charge": [
+        0.2901,
+        0.309692,
+        0.046474
+      ],
+      "integrated_charge": 0.18469,
+      "peak_density": 0.378,
+      "basin_volume": 4.683,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 29,
+      "fractional": [
+        0.79176,
+        0.358942,
+        0.039707
+      ],
+      "center_of_charge": [
+        0.791288,
+        0.358814,
+        0.042068
+      ],
+      "integrated_charge": 0.78634,
+      "peak_density": 4.667,
+      "basin_volume": 7.9702,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 30,
+      "fractional": [
+        0.936625,
+        0.41291,
+        0.046629
+      ],
+      "center_of_charge": [
+        0.932667,
+        0.416182,
+        0.035414
+      ],
+      "integrated_charge": 0.10408,
+      "peak_density": 0.1799,
+      "basin_volume": 3.2086,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 31,
+      "fractional": [
+        0.389065,
+        0.487746,
+        0.047453
+      ],
+      "center_of_charge": [
+        0.389769,
+        0.481127,
+        0.06103
+      ],
+      "integrated_charge": 0.02171,
+      "peak_density": 0.1783,
+      "basin_volume": 0.5257,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 32,
+      "fractional": [
+        0.607236,
+        0.511965,
+        0.052523
+      ],
+      "center_of_charge": [
+        0.607069,
+        0.510095,
+        0.055819
+      ],
+      "integrated_charge": 0.52478,
+      "peak_density": 6.8059,
+      "basin_volume": 3.7041,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 33,
+      "fractional": [
+        0.923679,
+        0.656611,
+        0.042427
+      ],
+      "center_of_charge": [
+        0.923414,
+        0.655801,
+        0.044758
+      ],
+      "integrated_charge": 1.08177,
+      "peak_density": 9.3044,
+      "basin_volume": 7.0276,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 34,
+      "fractional": [
+        0.718239,
+        0.688751,
+        0.057582
+      ],
+      "center_of_charge": [
+        0.718056,
+        0.686972,
+        0.062742
+      ],
+      "integrated_charge": 0.113,
+      "peak_density": 0.2419,
+      "basin_volume": 5.8251,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 35,
+      "fractional": [
+        0.779657,
+        0.808317,
+        0.063888
+      ],
+      "center_of_charge": [
+        0.77876,
+        0.808587,
+        0.066065
+      ],
+      "integrated_charge": 0.12108,
+      "peak_density": 0.3569,
+      "basin_volume": 4.7978,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 36,
+      "fractional": [
+        0.576033,
+        0.843267,
+        0.043109
+      ],
+      "center_of_charge": [
+        0.577087,
+        0.843925,
+        0.044135
+      ],
+      "integrated_charge": 1.15648,
+      "peak_density": 8.992,
+      "basin_volume": 6.7073,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 37,
+      "fractional": [
+        0.274758,
+        0.168797,
+        0.074528
+      ],
+      "center_of_charge": [
+        0.275287,
+        0.167761,
+        0.070287
+      ],
+      "integrated_charge": 0.25626,
+      "peak_density": 0.9062,
+      "basin_volume": 4.4776,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 38,
+      "fractional": [
+        0.964675,
+        0.199407,
+        0.075043
+      ],
+      "center_of_charge": [
+        0.966963,
+        0.211222,
+        0.073045
+      ],
+      "integrated_charge": 0.15961,
+      "peak_density": 0.1735,
+      "basin_volume": 4.7314,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 39,
+      "fractional": [
+        0.534325,
+        0.292601,
+        0.078747
+      ],
+      "center_of_charge": [
+        0.537902,
+        0.297174,
+        0.058882
+      ],
+      "integrated_charge": 0.13906,
+      "peak_density": 0.1887,
+      "basin_volume": 3.3295,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 40,
+      "fractional": [
+        0.223617,
+        0.331978,
+        0.072778
+      ],
+      "center_of_charge": [
+        0.222987,
+        0.330494,
+        0.070348
+      ],
+      "integrated_charge": 0.19224,
+      "peak_density": 0.7505,
+      "basin_volume": 2.7494,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 41,
+      "fractional": [
+        0.388165,
+        0.539173,
+        0.084759
+      ],
+      "center_of_charge": [
+        0.388136,
+        0.539431,
+        0.088747
+      ],
+      "integrated_charge": 0.85129,
+      "peak_density": 6.6256,
+      "basin_volume": 6.659,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 42,
+      "fractional": [
+        0.564845,
+        0.540491,
+        0.078537
+      ],
+      "center_of_charge": [
+        0.56521,
+        0.541345,
+        0.080197
+      ],
+      "integrated_charge": 0.90061,
+      "peak_density": 7.7996,
+      "basin_volume": 8.647,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 43,
+      "fractional": [
+        0.325123,
+        0.576548,
+        0.06406
+      ],
+      "center_of_charge": [
+        0.320997,
+        0.574741,
+        0.057491
+      ],
+      "integrated_charge": 0.07362,
+      "peak_density": 0.1793,
+      "basin_volume": 1.5046,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 44,
+      "fractional": [
+        0.764122,
+        0.67168,
+        0.087175
+      ],
+      "center_of_charge": [
+        0.763749,
+        0.667343,
+        0.077905
+      ],
+      "integrated_charge": 0.07873,
+      "peak_density": 0.2599,
+      "basin_volume": 4.0909,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 45,
+      "fractional": [
+        0.734625,
+        0.829288,
+        0.080377
+      ],
+      "center_of_charge": [
+        0.733719,
+        0.832772,
+        0.071678
+      ],
+      "integrated_charge": 0.09105,
+      "peak_density": 0.2364,
+      "basin_volume": 5.4807,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 46,
+      "fractional": [
+        0.112227,
+        0.960915,
+        0.084509
+      ],
+      "center_of_charge": [
+        0.112005,
+        0.960348,
+        0.089803
+      ],
+      "integrated_charge": 0.98319,
+      "peak_density": 8.1466,
+      "basin_volume": 7.9521,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 47,
+      "fractional": [
+        0.934877,
+        0.959684,
+        0.078697
+      ],
+      "center_of_charge": [
+        0.935241,
+        0.95785,
+        0.079053
+      ],
+      "integrated_charge": 0.87134,
+      "peak_density": 9.0543,
+      "basin_volume": 4.7314,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 48,
+      "fractional": [
+        0.966894,
+        0.652749,
+        0.099127
+      ],
+      "center_of_charge": [
+        0.9671,
+        0.651415,
+        0.098787
+      ],
+      "integrated_charge": 0.64186,
+      "peak_density": 5.5121,
+      "basin_volume": 6.2541,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 49,
+      "fractional": [
+        0.533041,
+        0.847118,
+        0.099132
+      ],
+      "center_of_charge": [
+        0.532492,
+        0.847662,
+        0.099381
+      ],
+      "integrated_charge": 0.61225,
+      "peak_density": 5.5479,
+      "basin_volume": 3.2993,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 50,
+      "fractional": [
+        0.717529,
+        0.049559,
+        0.120616
+      ],
+      "center_of_charge": [
+        0.717589,
+        0.049694,
+        0.122314
+      ],
+      "integrated_charge": 0.7048,
+      "peak_density": 4.4965,
+      "basin_volume": 5.3719,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 51,
+      "fractional": [
+        0.819041,
+        0.246307,
+        0.116611
+      ],
+      "center_of_charge": [
+        0.819266,
+        0.231874,
+        0.11738
+      ],
+      "integrated_charge": 0.2189,
+      "peak_density": 0.2025,
+      "basin_volume": 5.0758,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 52,
+      "fractional": [
+        0.782724,
+        0.45049,
+        0.121253
+      ],
+      "center_of_charge": [
+        0.782279,
+        0.450621,
+        0.122977
+      ],
+      "integrated_charge": 0.6414,
+      "peak_density": 4.3053,
+      "basin_volume": 6.2722,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 53,
+      "fractional": [
+        0.279266,
+        0.175442,
+        0.161854
+      ],
+      "center_of_charge": [
+        0.28326,
+        0.181902,
+        0.161352
+      ],
+      "integrated_charge": 0.37085,
+      "peak_density": 0.7577,
+      "basin_volume": 9.3177,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 54,
+      "fractional": [
+        0.040826,
+        0.210674,
+        0.160937
+      ],
+      "center_of_charge": [
+        0.035868,
+        0.201283,
+        0.134928
+      ],
+      "integrated_charge": 0.05653,
+      "peak_density": 0.1646,
+      "basin_volume": 2.3204,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 55,
+      "fractional": [
+        0.460202,
+        0.287602,
+        0.15606
+      ],
+      "center_of_charge": [
+        0.461472,
+        0.281206,
+        0.153022
+      ],
+      "integrated_charge": 0.12762,
+      "peak_density": 0.1911,
+      "basin_volume": 3.6256,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 56,
+      "fractional": [
+        0.412456,
+        0.550395,
+        0.145683
+      ],
+      "center_of_charge": [
+        0.414937,
+        0.548845,
+        0.147906
+      ],
+      "integrated_charge": 0.02915,
+      "peak_density": 0.1566,
+      "basin_volume": 0.8037,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 57,
+      "fractional": [
+        0.346157,
+        0.574651,
+        0.158582
+      ],
+      "center_of_charge": [
+        0.346094,
+        0.574725,
+        0.158516
+      ],
+      "integrated_charge": 0.68723,
+      "peak_density": 5.1227,
+      "basin_volume": 4.2238,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 58,
+      "fractional": [
+        0.891085,
+        0.696012,
+        0.158307
+      ],
+      "center_of_charge": [
+        0.890276,
+        0.69388,
+        0.159784
+      ],
+      "integrated_charge": 0.66111,
+      "peak_density": 5.0178,
+      "basin_volume": 4.9368,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 59,
+      "fractional": [
+        0.365679,
+        0.710796,
+        0.147871
+      ],
+      "center_of_charge": [
+        0.375402,
+        0.72099,
+        0.146468
+      ],
+      "integrated_charge": 0.1808,
+      "peak_density": 0.1832,
+      "basin_volume": 4.7374,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 60,
+      "fractional": [
+        0.135449,
+        0.789572,
+        0.143864
+      ],
+      "center_of_charge": [
+        0.126442,
+        0.781762,
+        0.128587
+      ],
+      "integrated_charge": 0.23793,
+      "peak_density": 0.1659,
+      "basin_volume": 6.3387,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 61,
+      "fractional": [
+        0.608773,
+        0.804356,
+        0.158231
+      ],
+      "center_of_charge": [
+        0.609517,
+        0.806385,
+        0.160168
+      ],
+      "integrated_charge": 0.70372,
+      "peak_density": 4.5556,
+      "basin_volume": 5.1181,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 62,
+      "fractional": [
+        0.153854,
+        0.924967,
+        0.158083
+      ],
+      "center_of_charge": [
+        0.154077,
+        0.92455,
+        0.157861
+      ],
+      "integrated_charge": 0.64173,
+      "peak_density": 5.0693,
+      "basin_volume": 4.0365,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 63,
+      "fractional": [
+        0.688818,
+        0.202619,
+        0.179211
+      ],
+      "center_of_charge": [
+        0.688863,
+        0.202058,
+        0.178261
+      ],
+      "integrated_charge": 0.74414,
+      "peak_density": 5.2662,
+      "basin_volume": 6.52,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 64,
+      "fractional": [
+        0.208183,
+        0.303329,
+        0.163945
+      ],
+      "center_of_charge": [
+        0.213297,
+        0.31392,
+        0.161042
+      ],
+      "integrated_charge": 0.33761,
+      "peak_density": 0.7996,
+      "basin_volume": 7.7346,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 65,
+      "fractional": [
+        0.811724,
+        0.297853,
+        0.179427
+      ],
+      "center_of_charge": [
+        0.811153,
+        0.298206,
+        0.178264
+      ],
+      "integrated_charge": 0.77354,
+      "peak_density": 5.458,
+      "basin_volume": 4.9791,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 66,
+      "fractional": [
+        0.852383,
+        7.8e-05,
+        0.199135
+      ],
+      "center_of_charge": [
+        0.852567,
+        0.0,
+        0.199126
+      ],
+      "integrated_charge": 0.07169,
+      "peak_density": 1.3216,
+      "basin_volume": 1.2992,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 67,
+      "fractional": [
+        0.674236,
+        0.014544,
+        0.204604
+      ],
+      "center_of_charge": [
+        0.673969,
+        0.017152,
+        0.202855
+      ],
+      "integrated_charge": 0.59695,
+      "peak_density": 4.4533,
+      "basin_volume": 5.1725,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 68,
+      "fractional": [
+        0.488245,
+        0.078363,
+        0.201789
+      ],
+      "center_of_charge": [
+        0.488916,
+        0.07876,
+        0.202239
+      ],
+      "integrated_charge": 0.68296,
+      "peak_density": 5.7786,
+      "basin_volume": 5.7163,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 69,
+      "fractional": [
+        0.97374,
+        0.181996,
+        0.187911
+      ],
+      "center_of_charge": [
+        0.974118,
+        0.180437,
+        0.185428
+      ],
+      "integrated_charge": 0.6669,
+      "peak_density": 5.6718,
+      "basin_volume": 5.0154,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 70,
+      "fractional": [
+        0.52611,
+        0.318402,
+        0.187747
+      ],
+      "center_of_charge": [
+        0.525738,
+        0.319976,
+        0.185546
+      ],
+      "integrated_charge": 0.7776,
+      "peak_density": 5.6298,
+      "basin_volume": 5.952,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 71,
+      "fractional": [
+        0.012651,
+        0.421548,
+        0.201935
+      ],
+      "center_of_charge": [
+        0.011895,
+        0.41937,
+        0.200921
+      ],
+      "integrated_charge": 0.56847,
+      "peak_density": 5.2369,
+      "basin_volume": 4.8039,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 72,
+      "fractional": [
+        0.992619,
+        0.421484,
+        0.201611
+      ],
+      "center_of_charge": [
+        0.993333,
+        0.419384,
+        0.200645
+      ],
+      "integrated_charge": 0.06426,
+      "peak_density": 0.7256,
+      "basin_volume": 1.5771,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 73,
+      "fractional": [
+        0.825976,
+        0.487783,
+        0.204136
+      ],
+      "center_of_charge": [
+        0.825467,
+        0.488206,
+        0.202659
+      ],
+      "integrated_charge": 0.71786,
+      "peak_density": 6.1242,
+      "basin_volume": 6.7738,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 74,
+      "fractional": [
+        0.64979,
+        0.54055,
+        0.19385
+      ],
+      "center_of_charge": [
+        0.649794,
+        0.541224,
+        0.19179
+      ],
+      "integrated_charge": 1.61719,
+      "peak_density": 10.9617,
+      "basin_volume": 10.3389,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 75,
+      "fractional": [
+        0.480504,
+        0.550515,
+        0.200161
+      ],
+      "center_of_charge": [
+        0.481634,
+        0.550867,
+        0.199104
+      ],
+      "integrated_charge": 1.00194,
+      "peak_density": 10.0881,
+      "basin_volume": 8.1757,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 76,
+      "fractional": [
+        0.057597,
+        0.643165,
+        0.201421
+      ],
+      "center_of_charge": [
+        0.057491,
+        0.641906,
+        0.201288
+      ],
+      "integrated_charge": 0.63934,
+      "peak_density": 5.0448,
+      "basin_volume": 5.4263,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 77,
+      "fractional": [
+        0.442849,
+        0.857213,
+        0.202184
+      ],
+      "center_of_charge": [
+        0.442778,
+        0.858006,
+        0.200893
+      ],
+      "integrated_charge": 0.76767,
+      "peak_density": 4.9946,
+      "basin_volume": 5.3779,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 78,
+      "fractional": [
+        0.019417,
+        0.949583,
+        0.199575
+      ],
+      "center_of_charge": [
+        0.018176,
+        0.948709,
+        0.199742
+      ],
+      "integrated_charge": 1.05137,
+      "peak_density": 9.981,
+      "basin_volume": 8.5805,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 79,
+      "fractional": [
+        0.850711,
+        0.958368,
+        0.192177
+      ],
+      "center_of_charge": [
+        0.85031,
+        0.957998,
+        0.191004
+      ],
+      "integrated_charge": 1.68379,
+      "peak_density": 12.1143,
+      "basin_volume": 6.6348,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 80,
+      "fractional": [
+        0.675069,
+        0.986556,
+        0.204024
+      ],
+      "center_of_charge": [
+        0.675877,
+        0.9875,
+        0.203581
+      ],
+      "integrated_charge": 0.19646,
+      "peak_density": 0.8451,
+      "basin_volume": 3.1724,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 81,
+      "fractional": [
+        0.288873,
+        0.71236,
+        0.229297
+      ],
+      "center_of_charge": [
+        0.271329,
+        0.714358,
+        0.222618
+      ],
+      "integrated_charge": 0.26216,
+      "peak_density": 0.1806,
+      "basin_volume": 6.7436,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 82,
+      "fractional": [
+        0.412204,
+        0.858578,
+        0.232254
+      ],
+      "center_of_charge": [
+        0.404419,
+        0.85547,
+        0.251031
+      ],
+      "integrated_charge": 0.24545,
+      "peak_density": 0.2032,
+      "basin_volume": 5.3719,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 83,
+      "fractional": [
+        0.446279,
+        0.078153,
+        0.258236
+      ],
+      "center_of_charge": [
+        0.446091,
+        0.079612,
+        0.256506
+      ],
+      "integrated_charge": 0.94345,
+      "peak_density": 7.6419,
+      "basin_volume": 9.493,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 84,
+      "fractional": [
+        0.019553,
+        0.18651,
+        0.239661
+      ],
+      "center_of_charge": [
+        0.019226,
+        0.185536,
+        0.236102
+      ],
+      "integrated_charge": 0.69892,
+      "peak_density": 5.7103,
+      "basin_volume": 8.508,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 85,
+      "fractional": [
+        0.480335,
+        0.313643,
+        0.24021
+      ],
+      "center_of_charge": [
+        0.481006,
+        0.314138,
+        0.235791
+      ],
+      "integrated_charge": 0.65952,
+      "peak_density": 6.0987,
+      "basin_volume": 4.9127,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 86,
+      "fractional": [
+        0.053933,
+        0.421603,
+        0.258123
+      ],
+      "center_of_charge": [
+        0.054374,
+        0.419809,
+        0.255959
+      ],
+      "integrated_charge": 0.88479,
+      "peak_density": 6.7423,
+      "basin_volume": 9.3963,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 87,
+      "fractional": [
+        0.322662,
+        0.460485,
+        0.239368
+      ],
+      "center_of_charge": [
+        0.318872,
+        0.453355,
+        0.223943
+      ],
+      "integrated_charge": 0.1414,
+      "peak_density": 0.1722,
+      "basin_volume": 4.2419,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 88,
+      "fractional": [
+        0.353605,
+        0.666659,
+        0.242419
+      ],
+      "center_of_charge": [
+        0.353364,
+        0.665224,
+        0.238733
+      ],
+      "integrated_charge": 0.70652,
+      "peak_density": 5.9081,
+      "basin_volume": 4.1996,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 89,
+      "fractional": [
+        0.146369,
+        0.834019,
+        0.242045
+      ],
+      "center_of_charge": [
+        0.146466,
+        0.83531,
+        0.238248
+      ],
+      "integrated_charge": 0.7563,
+      "peak_density": 5.3833,
+      "basin_volume": 5.1362,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 90,
+      "fractional": [
+        0.789206,
+        0.28531,
+        0.275592
+      ],
+      "center_of_charge": [
+        0.777089,
+        0.279837,
+        0.282488
+      ],
+      "integrated_charge": 0.21066,
+      "peak_density": 0.1754,
+      "basin_volume": 7.1847,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 91,
+      "fractional": [
+        0.000393,
+        0.686469,
+        0.267041
+      ],
+      "center_of_charge": [
+        0.0,
+        0.684731,
+        0.263581
+      ],
+      "integrated_charge": 0.05249,
+      "peak_density": 0.6589,
+      "basin_volume": 0.7855,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 92,
+      "fractional": [
+        0.174179,
+        -0.005506,
+        0.298825
+      ],
+      "center_of_charge": [
+        0.174044,
+        -0.009356,
+        0.297959
+      ],
+      "integrated_charge": 0.82223,
+      "peak_density": 6.5765,
+      "basin_volume": 5.9641,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 93,
+      "fractional": [
+        0.000566,
+        0.447884,
+        0.301638
+      ],
+      "center_of_charge": [
+        0.0,
+        0.445681,
+        0.301904
+      ],
+      "integrated_charge": 0.07393,
+      "peak_density": 1.0128,
+      "basin_volume": 2.0787,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 94,
+      "fractional": [
+        0.452933,
+        0.038826,
+        0.328582
+      ],
+      "center_of_charge": [
+        0.447809,
+        0.024783,
+        0.318639
+      ],
+      "integrated_charge": 0.01161,
+      "peak_density": 0.1705,
+      "basin_volume": 0.2659,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 95,
+      "fractional": [
+        0.395583,
+        0.249964,
+        0.323447
+      ],
+      "center_of_charge": [
+        0.393062,
+        0.236869,
+        0.316527
+      ],
+      "integrated_charge": 0.15325,
+      "peak_density": 0.1573,
+      "basin_volume": 6.0789,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 96,
+      "fractional": [
+        0.756487,
+        0.673116,
+        0.322494
+      ],
+      "center_of_charge": [
+        0.755615,
+        0.664547,
+        0.33018
+      ],
+      "integrated_charge": 0.04897,
+      "peak_density": 0.1722,
+      "basin_volume": 2.556,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 97,
+      "fractional": [
+        0.454699,
+        0.059865,
+        0.349963
+      ],
+      "center_of_charge": [
+        0.456236,
+        0.055484,
+        0.354624
+      ],
+      "integrated_charge": 0.01407,
+      "peak_density": 0.1953,
+      "basin_volume": 0.3505,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 98,
+      "fractional": [
+        0.477157,
+        0.299809,
+        0.348448
+      ],
+      "center_of_charge": [
+        0.482709,
+        0.298105,
+        0.366641
+      ],
+      "integrated_charge": 0.06387,
+      "peak_density": 0.158,
+      "basin_volume": 2.0122,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 99,
+      "fractional": [
+        0.912969,
+        0.447873,
+        0.353376
+      ],
+      "center_of_charge": [
+        0.909675,
+        0.447443,
+        0.344675
+      ],
+      "integrated_charge": 0.05375,
+      "peak_density": 0.2059,
+      "basin_volume": 2.9307,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 100,
+      "fractional": [
+        0.779075,
+        0.824918,
+        0.336757
+      ],
+      "center_of_charge": [
+        0.777935,
+        0.825811,
+        0.342005
+      ],
+      "integrated_charge": 0.18955,
+      "peak_density": 0.8256,
+      "basin_volume": 3.2268,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 101,
+      "fractional": [
+        0.239134,
+        0.290568,
+        0.368714
+      ],
+      "center_of_charge": [
+        0.240052,
+        0.290263,
+        0.369546
+      ],
+      "integrated_charge": 0.06902,
+      "peak_density": 0.2434,
+      "basin_volume": 3.3174,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 102,
+      "fractional": [
+        0.343134,
+        0.495913,
+        0.392524
+      ],
+      "center_of_charge": [
+        0.343499,
+        0.482742,
+        0.441687
+      ],
+      "integrated_charge": 0.23712,
+      "peak_density": 0.1718,
+      "basin_volume": 6.1333,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 103,
+      "fractional": [
+        0.155014,
+        0.990084,
+        0.395696
+      ],
+      "center_of_charge": [
+        0.154601,
+        0.995198,
+        0.4158
+      ],
+      "integrated_charge": 0.14159,
+      "peak_density": 0.1622,
+      "basin_volume": 3.0394,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 104,
+      "fractional": [
+        0.393272,
+        0.986435,
+        0.447845
+      ],
+      "center_of_charge": [
+        0.393349,
+        0.9875,
+        0.449059
+      ],
+      "integrated_charge": 0.10762,
+      "peak_density": 1.0015,
+      "basin_volume": 2.4835,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 105,
+      "fractional": [
+        0.506356,
+        0.389743,
+        0.628737
+      ],
+      "center_of_charge": [
+        0.506639,
+        0.382434,
+        0.637835
+      ],
+      "integrated_charge": 0.0253,
+      "peak_density": 0.1551,
+      "basin_volume": 0.574,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 106,
+      "fractional": [
+        0.682039,
+        0.24189,
+        0.643792
+      ],
+      "center_of_charge": [
+        0.680295,
+        0.241572,
+        0.636809
+      ],
+      "integrated_charge": 0.17654,
+      "peak_density": 0.2816,
+      "basin_volume": 4.8099,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 107,
+      "fractional": [
+        0.073854,
+        0.093449,
+        0.677021
+      ],
+      "center_of_charge": [
+        0.070356,
+        0.087727,
+        0.668556
+      ],
+      "integrated_charge": 0.04449,
+      "peak_density": 0.1545,
+      "basin_volume": 2.0545,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 108,
+      "fractional": [
+        0.874379,
+        0.161865,
+        0.673538
+      ],
+      "center_of_charge": [
+        0.872236,
+        0.165868,
+        0.668726
+      ],
+      "integrated_charge": 0.07197,
+      "peak_density": 0.1618,
+      "basin_volume": 2.689,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 109,
+      "fractional": [
+        0.257757,
+        0.172045,
+        0.672951
+      ],
+      "center_of_charge": [
+        0.25947,
+        0.167538,
+        0.66635
+      ],
+      "integrated_charge": 0.03818,
+      "peak_density": 0.1577,
+      "basin_volume": 1.698,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 110,
+      "fractional": [
+        0.291427,
+        0.301937,
+        0.669045
+      ],
+      "center_of_charge": [
+        0.291271,
+        0.303131,
+        0.663589
+      ],
+      "integrated_charge": 0.1811,
+      "peak_density": 1.0286,
+      "basin_volume": 3.0636,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 111,
+      "fractional": [
+        0.623079,
+        0.336091,
+        0.676109
+      ],
+      "center_of_charge": [
+        0.618957,
+        0.321996,
+        0.658261
+      ],
+      "integrated_charge": 0.15949,
+      "peak_density": 0.1945,
+      "basin_volume": 4.399,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 112,
+      "fractional": [
+        0.825312,
+        0.986524,
+        0.70097
+      ],
+      "center_of_charge": [
+        0.825042,
+        0.9875,
+        0.700743
+      ],
+      "integrated_charge": 0.21579,
+      "peak_density": 1.2014,
+      "basin_volume": 3.3416,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 113,
+      "fractional": [
+        0.389917,
+        0.164878,
+        0.729812
+      ],
+      "center_of_charge": [
+        0.384733,
+        0.165531,
+        0.698377
+      ],
+      "integrated_charge": 0.1098,
+      "peak_density": 0.1599,
+      "basin_volume": 3.2207,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 114,
+      "fractional": [
+        0.087771,
+        0.860271,
+        0.726431
+      ],
+      "center_of_charge": [
+        0.092798,
+        0.862029,
+        0.747582
+      ],
+      "integrated_charge": 0.13237,
+      "peak_density": 0.1745,
+      "basin_volume": 3.6377,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 115,
+      "fractional": [
+        0.179987,
+        0.460679,
+        0.742498
+      ],
+      "center_of_charge": [
+        0.179631,
+        0.457317,
+        0.73654
+      ],
+      "integrated_charge": 0.13308,
+      "peak_density": 0.2004,
+      "basin_volume": 5.6015,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 116,
+      "fractional": [
+        0.262075,
+        0.290507,
+        0.865779
+      ],
+      "center_of_charge": [
+        0.263927,
+        0.294659,
+        0.86712
+      ],
+      "integrated_charge": 0.10895,
+      "peak_density": 0.2935,
+      "basin_volume": 3.9458,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 117,
+      "fractional": [
+        0.106567,
+        0.986483,
+        0.947714
+      ],
+      "center_of_charge": [
+        0.106555,
+        0.9875,
+        0.948554
+      ],
+      "integrated_charge": 0.08916,
+      "peak_density": 0.9094,
+      "basin_volume": 1.9699,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 118,
+      "fractional": [
+        0.226204,
+        0.510592,
+        0.970767
+      ],
+      "center_of_charge": [
+        0.222475,
+        0.515247,
+        1.011193
+      ],
+      "integrated_charge": 0.10995,
+      "peak_density": 0.1545,
+      "basin_volume": 3.4443,
+      "edma_error_marker": false
+    },
+    {
+      "source_line": 119,
+      "fractional": [
+        0.892748,
+        0.993877,
+        0.974252
+      ],
+      "center_of_charge": [
+        0.891957,
+        0.986394,
+        0.972298
+      ],
+      "integrated_charge": 0.06538,
+      "peak_density": 0.3607,
+      "basin_volume": 1.7705,
+      "edma_error_marker": false
+    }
+  ]
+}

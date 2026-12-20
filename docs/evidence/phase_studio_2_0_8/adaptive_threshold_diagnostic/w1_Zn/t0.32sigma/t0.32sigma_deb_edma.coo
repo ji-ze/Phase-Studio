@@ -1,0 +1,28 @@
+# Analysis of the density map cycle_001_deblurred.xplor
+# Dimension of the map  :   3
+# Division of the map   :    72  100   32
+# Order of the axes     : 123
+# Range for spline interpolation:   9
+# The center of charge and total charge of atomic basins will be computed using an on-grid algorithm (fast, but possibly inaccurate)
+# The density in the incommensurate directions is calculated from -0.500 to  1.500
+# The density limit for the pixel to be accepted in the com calculation is   0.250*Rho(max)
+# The scale of the output coordinates will be fractional
+# All maxima with density above     0.143 will be printed for each t.
+
+#  maxima:
+#     x           y           z              x_coc       y_coc       z_coc        charge     density        vol.
+    0.988345    0.139693    0.139455       0.986111    0.139666    0.140423       0.16966      5.1382      4.5079
+    0.707272    0.750521    0.121669       0.707052    0.750570    0.119599       1.82974     18.1541      4.3877
+    0.791960    0.755682    0.113699       0.791667    0.754280    0.126534       0.01506      0.1931      3.0454
+    0.013047    0.139540    0.143266       0.010028    0.139513    0.141099       0.41111      7.0785      4.8018
+    0.572320    0.139443    0.168269       0.573566    0.139435    0.171039       0.37320      5.6909      4.0070
+    0.880759    0.750224    0.168253       0.880494    0.750171    0.169207       1.16221     15.5394      6.1375
+    0.901325   -0.001910    0.209125       0.901555   -0.009128    0.208383       1.76606     18.1015     11.6538
+    0.655728    0.029941    0.206359       0.656451    0.029969    0.205789       0.59445      8.8611     11.1262
+    0.669349    0.099106    0.203965       0.670755    0.099112    0.203343       0.39299      6.4270      5.3294
+    0.644360    0.646804    0.221058       0.643700    0.646471    0.220911       1.16508     15.3873     11.8341
+    0.321723    0.250156    0.254995       0.322409    0.250102    0.257078       1.21315     17.6358      7.1459
+    0.598837    0.989088    0.710606       0.598364    0.990000    0.708649       0.11260      3.1790      3.4795
+    0.683166    0.740479    0.937346       0.687384    0.741269    0.937500       0.01315      0.2517      4.6148
+
+
