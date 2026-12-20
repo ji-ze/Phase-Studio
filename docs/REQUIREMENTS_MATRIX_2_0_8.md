@@ -1,14 +1,56 @@
-# Phase Studio 2.0.8 — matice splnění požadavků (Addendum 3.15.7 / 3.15.8)
+# Phase Studio 2.0.8 — acceptance matrix a fix ledger (Addenda 3.15.7–3.16.19)
 
-Datum: 2026-12-16 · Větev: `development/2.0.8-jana-wizard` (lokální, nezveřejněná) ·
-Stav: development review — NENÍ release
+Aktualizace: 2026-12-20 · Větev: `development/2.0.8-jana-wizard` · HEAD: `b0fd7fa`
+Stav: development review — NENÍ release.
 
 Legenda stavů: **IMPLEMENTED** kód přítomen; **VERIFIED** doloženo testem nebo
 reprodukovatelným důkazem; **PARTIAL** částečně; **NOT_IMPLEMENTED** chybí;
 **BLOCKED** blokováno externí podmínkou.
 
-Screenshots: `build/acceptance-208-development/*.png` (offline, fixtury,
-žádná placená inference; generováno `packaging/tools/capture_208.py`).
+## Addendum 3.16.19 §5 — aktuální acceptance a build identity
+
+Následující tabulky jsou aktuální persistentní stav. Starší níže uvedené matice a
+ledger záznamy zůstávají historickými důkazy; nepřebíjejí tyto aktuální identity.
+
+| Build / artefakt | Cesta | SHA-256 | Velikost | Acceptance |
+|---|---|---|---:|---|
+| NEW standard Jana ONEFILE | `dist/Phase_studio.exe` | `9c5c835237ee8d6b2737b4aca6dfbf831ccb34f9fe39aa0094742fcae93bd990` | 91,062,454 B | **PARTIAL:** nativně v Jana spuštěn wizard, SharpED přihlášení a Round 1/5; plná vědecká acceptance PENDING |
+| QtGL ONEFILE | `dist_qtgl/Phase_studio.exe` | `73d49ea67f1b940db02b4405c91d92088a5a0481b1177a3018c597cb8bfed055` | 77,347,439 B | **PENDING:** functional acceptance nebyla provedena |
+| ORIGINAL production ONEDIR launcher | `C:/Jana2020/SharpED/Phase_studio.exe` + `_internal` | `a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac` | 12,200,101 B | **VERIFIED:** restored 2026-12-20, manifest 1006/1006 souborů OK |
+
+Standardní ONEFILE používá entry point `jana_superflip.py` a spec
+`packaging/pyinstaller/PhaseStudioJanaOnefile.spec`; build 2026-12-20 09:47.
+Hash `a09728…` patří výhradně původnímu 12,200,101 B ONEDIR launcheru, nikoli
+91,062,454 B standardnímu ONEFILE.
+
+### Regrese 2026-12-20
+
+| Běh | Stav | Výsledek / log |
+|---|---|---|
+| Dokončená plná sada | **VERIFIED** | 1211 passed / 0 failed / 23 skipped / 55 subtests passed, `EXIT=0`; `build/addendum_3_16_18_full_regression.log` |
+| Nový běh na commitech `0dd3b94`, `3e5533d`, `b0fd7fa` | **IN PROGRESS** | `build/addendum_3_16_19_full_regression.log`; výsledek zatím netvrdit |
+
+### Fix ledger — Addendum 3.16.19
+
+- **P0-2 / `3e5533d` — IMPLEMENTED + VERIFIED:** informative-reflections preflight
+  odmítá zero-amplitude/placeholder sady se skutečnou příčinou; selhání subprocessu
+  Superflip je připsáno Superflipu, nikoli SharpED serveru.
+- **P0-1 / `b0fd7fa` — IMPLEMENTED + VERIFIED:** hardened swap guard; izolovaná
+  fault-injection sada **10 passed**; doctor mode ověřen jako clean no-op na
+  produkční evidenci.
+- **Předchozí commit `0dd3b94`:** Addendum 3.16.18 UI.
+
+### Otevřená acceptance / blokace
+
+1. **PENDING:** QtGL ONEFILE functional acceptance.
+2. **PENDING:** nativní vědecká acceptance `w1_Zn` monocrystal a `w7_PbSO4` powder,
+   včetně Pass to Jana2020, EDMA threshold a stop/cancel.
+3. **BLOCKED:** FujitaMOF single-atom výsledek — chybí původní data.
+4. **OPEN:** otevření Jana projektu přes CLI funguje pouze interaktivně.
+5. **IN PROGRESS:** nový plný regresní běh; dokončených 1211 PASS nepřenášet na nové commity.
+
+Screenshots pro historickou matici: `build/acceptance-208-development/*.png` (offline,
+fixtury, žádná placená inference; generováno `packaging/tools/capture_208.py`).
 
 | # | Požadavek (3.15.7/3.15.8) | Stav | Důkaz |
 |---|---|---|---|
@@ -47,9 +89,9 @@ Screenshots: `build/acceptance-208-development/*.png` (offline, fixtury,
 
 ## Zachování vědeckých oprav 2.0.7 (Addendum 3.15.9 §4)
 
-Zdrojová verze: konsolidovaný stav potvrzený commitem `5bda1dc` (HEAD větvе
-`development/2.0.8-jana-wizard`, „2.0.7 consolidated + PS-IMP-01/02 verified
-state“). 2.0.8 změny jsou čistě aditivní na tomto základu (19+ upravených
+Historický zdrojový základ: konsolidovaný stav potvrzený commitem `5bda1dc`
+(tehdejší HEAD větve `development/2.0.8-jana-wizard`, „2.0.7 consolidated +
+PS-IMP-01/02 verified state“). Aktuální HEAD je `b0fd7fa`. 2.0.8 změny jsou čistě aditivní na tomto základu (19+ upravených
 souborů, `git status`). Přítomnost oprav doložena:
 
 - env-deadlock fix, timeout guard, PS-BUG-01 (timeout i při tichém výstupu),
