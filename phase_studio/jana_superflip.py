@@ -4212,6 +4212,14 @@ class _JanaWorkflowWizard:
         for _spin in (self.powder_start_cycle_spin, self.powder_wavelength_spin):
             _spin.valueChanged.connect(lambda _value=0: self._refresh_run_validation_message())
         self.powder_enabled_checkbox.toggled.connect(lambda _checked=False: self._refresh_run_validation_message())
+        # (Addendum 3.16.25 P0, user testing 2026-12-21) Map contribution
+        # drives the run gate (0 % is a scientific no-op that blocks it), so
+        # every edit must refresh the footer banner and the primary button
+        # directly. The slider sync sets the spin with blocked signals, so
+        # wiring the spin alone would leave slider drags stale.
+        for _mix_control in (self.powder_mix_spin, self.powder_mix_slider):
+            _mix_control.valueChanged.connect(
+                lambda _value=0: self._refresh_run_validation_message())
         self._constrain_numeric_editors(
             self.powder_start_cycle_spin,
             self.powder_wavelength_spin,
