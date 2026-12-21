@@ -1145,8 +1145,10 @@ class AutosolveWindow(QMainWindow):
         # Review the four panel actions.
         root.addWidget(self._build_review_area())
         self.validation_note = QLabel(
-            "SharpED predictions require validation against the original measured diffraction data "
-            "and independent crystallographic refinement."
+            # (Addendum 3.16.25 §9) the single approved scientific-validation
+            # sentence, consistent with the wizard and Result Selection.
+            "Validate the predicted structure against the original diffraction "
+            "data and confirm it by crystallographic refinement."
         )
         self.validation_note.setWordWrap(True)
         self.validation_note.setStyleSheet("color: #52658b; padding: 3px 12px;")
@@ -2711,13 +2713,16 @@ class AutosolveWindow(QMainWindow):
                     # Heal any stale preparing text the wrapper painted
                     # before the terminal status arrived (§7, Astra top
                     # finding): a completed run always owns the detail row.
-                    # (Addendum 3.16.25 §7) completion is stated once, with
-                    # the round total: "Phasing complete · 2 rounds".
+                    # (Addendum 3.16.25 §7) completion is stated ONCE, in
+                    # the banner above ("Phasing complete · N rounds"); the
+                    # detail row must not repeat it -- the progress label
+                    # already carries the quantitative "N of N rounds
+                    # completed".
                     cycle_stage_text = (
                         f'Phasing complete · {progress_state.cycle_total} rounds'
                         if progress_state is not None else 'Phasing complete'
                     )
-                    backend._set_cycle_detail(cycle_stage_text)
+                    backend._set_cycle_detail('')
                     backend.current_cycle_stage_counter.setText('')
         self.status_headline.setText(f"{self.workflow_name} · {cycle_stage_text}")
         if not self._ordinary_dual_workflow:
