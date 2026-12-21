@@ -2144,10 +2144,12 @@ class _JanaWorkflowWizard:
             self.powder_wavelength_status.setVisible(False)
         # --- Map contribution 0 %: no-op, stated at the field ---
         if active and self.powder_mix_spin.value() <= 0.0:
+            # (Addendum 3.16.25 §4, Astra consultation) the approved short
+            # form; the actionable guidance stays with the run-validation
+            # banner which owns the decision context.
             self.powder_mix_status.setText(
-                "0 % keeps the measured intensity ratios \u2014 repartitioning would not "
-                "change any intensity. Raise the map contribution or disable powder "
-                "intensity repartitioning.")
+                "0 % keeps the input intensity ratios \u2014 no redistribution "
+                "is applied.")
             self.powder_mix_status.setVisible(True)
         else:
             self.powder_mix_status.setVisible(False)
@@ -2248,7 +2250,7 @@ class _JanaWorkflowWizard:
         # with an actionable message; the user can raise the mixing ratio or
         # explicitly disable the mechanism.
         if self.powder_mix_spin.value() <= 0.0:
-            return ("Map contribution is 0 % (original measured intensities only): powder "
+            return ("Map contribution is 0 % (input intensity ratios only): powder "
                     "intensity repartitioning would be a no-op. Enter a positive map "
                     "contribution (0 % < contribution ≤ 100 %), or explicitly disable "
                     "powder intensity repartitioning.")
@@ -4164,10 +4166,19 @@ class _JanaWorkflowWizard:
         self.powder_mix_spin.setSingleStep(5.0)
         self.powder_mix_spin.setValue(0.0)
         self.powder_mix_spin.setSuffix(" %")
+        # (Addendum 3.16.25 §4, Astra consultation) reviewed wording: the
+        # linear blend semantics, the split-vs-total distinction, and the
+        # no-usable-map fallback are all stated; "input" (not "original
+        # measured") because these are the intensities currently supplied to
+        # the operation.
         self.powder_mix_spin.setToolTip(
-            "Map contribution to the repartitioned intensities: 0 % keeps the "
-            "original measured intensity ratios, 100 % uses the map-predicted "
-            "ratios for each overlap group."
+            "Linearly blends input and map-derived intensity ratios within each "
+            "overlap group.\n"
+            "0 % keeps the input ratios; 100 % uses the map-derived ratios.\n"
+            "Only the split changes; the sum of input intensities in each group "
+            "is preserved.\n"
+            "If the map provides no usable intensity for a group, its input "
+            "ratios are retained."
         )
         self.powder_mix_slider = QSlider(qt["Qt"].Horizontal)
         self.powder_mix_slider.setRange(0, 100)
@@ -4190,6 +4201,16 @@ class _JanaWorkflowWizard:
         powder_mix_row_layout.addWidget(self.powder_mix_slider)
         powder_mix_row_layout.addWidget(self.powder_mix_spin)
         self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
+        # (Addendum 3.16.25 §4, Astra consultation) one short helper line at
+        # the same level as the Overlap grouping threshold helper; the
+        # endpoints stay in the tooltip only.
+        self.powder_mix_helper = QLabel(
+            "Controls how the current map redistributes intensity within "
+            "overlap groups."
+        )
+        self.powder_mix_helper.setStyleSheet("color:#5c6f8f;")
+        self.powder_mix_helper.setWordWrap(True)
+        self.powder_parameters_layout.addRow("", self.powder_mix_helper)
         # (Addendum 3.16.17 §8) map-contribution no-op warning directly at
         # the Map contribution field (formerly only the run-validation
         # banner stated it, far away from the control).
