@@ -454,7 +454,7 @@ class FeedbackTests(unittest.TestCase):
     def test_invalid_wavelength_blocks_active_powder_only(self):
         w = self.wizard()
         w.powder_enabled_checkbox.setChecked(True)
-        self.assertIn('positive wavelength',w._check_run_validity())
+        self.assertIn('No wavelength found in the project', w._check_run_validity())
         w.powder_wavelength_spin.setValue(1.5406)
         # 2.0.8 (Addendum 3.15.12 P0.3): a valid wavelength alone is not
         # enough -- a zero map contribution is a scientific no-op and blocks
@@ -475,7 +475,38 @@ class FeedbackTests(unittest.TestCase):
             with self.subTest(invalid=invalid), \
                  patch.object(w, '_map_feedback_wavelength', return_value=(invalid, 'manual entry')), \
                  patch.object(w.powder_wavelength_spin, 'value', return_value=1.0):
-                self.assertIn('positive wavelength', w._check_run_validity())
+                self.assertIn('No wavelength found in the project', w._check_run_validity())
+
+    def test_wavelength_input_hidden_automatic_provenance_line(self):
+        # (User directive 2026-12-21) the wavelength INPUT is hidden from the
+        # wizard: .m90/.inflip auto-detection is sufficient. The provenance
+        # line stays, and the hidden spin keeps feeding 0.0 = Automatic.
+        w = self.wizard()
+        w.powder_enabled_checkbox.setChecked(True)
+        with patch.object(w, '_map_feedback_wavelength',
+                          return_value=(1.5418, 'm90 (Block 1)')):
+            w._refresh_powder_field_warnings()
+        self.assertFalse(w.powder_wavelength_spin.isVisibleTo(w.dialog))
+        label = w.powder_parameters_layout.labelForField(w.powder_wavelength_spin)
+        self.assertIsNotNone(label)
+        self.assertFalse(label.isVisibleTo(w.dialog))
+        self.assertEqual(w.powder_wavelength_spin.value(), 0.0)
+        self.assertIn('Automatic wavelength: \u03bb = 1.5418', w.powder_wavelength_status.text())
+        self.assertIn('m90 (Block 1)', w.powder_wavelength_status.text())
+        self.assertIn('#5c6f8f', w.powder_wavelength_status.styleSheet())
+        self.assertTrue(w.powder_separation_spin.isVisibleTo(w.dialog))
+
+    def test_wavelength_hidden_missing_source_warns_at_project_level(self):
+        # With the input gone, the missing-wavelength fix must point at the
+        # project files, not at a wizard field.
+        w = self.wizard()
+        w.powder_enabled_checkbox.setChecked(True)
+        with patch.object(w, '_map_feedback_wavelength',
+                          return_value=(0.0, 'none')):
+            w._refresh_powder_field_warnings()
+        self.assertIn('No wavelength found in the project', w.powder_wavelength_status.text())
+        self.assertIn('.m90', w.powder_wavelength_status.text())
+        self.assertIn('#9c5d10', w.powder_wavelength_status.styleSheet())
 
     def test_expanded_form_geometry_and_fixed_footer(self):
         from PySide6.QtWidgets import QLabel

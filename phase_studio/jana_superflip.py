@@ -2123,13 +2123,14 @@ class _JanaWorkflowWizard:
             wavelength, source = self._map_feedback_wavelength()
             if wavelength > 0:
                 self.powder_wavelength_status.setText(
-                    f"Automatic λ: {wavelength:.10g} \u00c5 \u00b7 {source}")
+                    f"Automatic wavelength: \u03bb = {wavelength:.10g} \u00c5 \u00b7 {source}")
                 self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")
                 self.powder_wavelength_status.setToolTip(source)
             else:
                 self.powder_wavelength_status.setText(
-                    "No automatic wavelength found \u2014 enter a positive measured "
-                    "wavelength (\u00c5) to enable repartitioning.")
+                    "No wavelength found in the project (.m90 / .inflip / reference) \u2014 "
+                    "repartitioning cannot run. Add the wavelength to the project "
+                    "file or disable repartitioning.")
                 self.powder_wavelength_status.setStyleSheet("color:#9c5d10;")
                 self.powder_wavelength_status.setToolTip("No wavelength source verified")
             self.powder_wavelength_status.setVisible(True)
@@ -2228,7 +2229,12 @@ class _JanaWorkflowWizard:
         wavelength, _source = self._map_feedback_wavelength()
         import math
         if wavelength <= 0 or not math.isfinite(wavelength):
-            return "Enter a positive wavelength (Å) for powder repartitioning; automatic detection found none."
+            # (User directive 2026-12-21) the wavelength input is hidden from
+            # the wizard; when nothing can be resolved the fix lives in the
+            # project files, not in this dialog.
+            return ("No wavelength found in the project (.m90 / .inflip / reference) for "
+                    "powder repartitioning. Add the wavelength to the project file or "
+                    "disable repartitioning.")
         # 2.0.8 (Addendum 3.15.12 P0.3): zero map-ratio mixing means measured
         # intensities only -- repartitioning would be a scientific no-op and
         # must never run (nor be reported) as applied repartitioning. Block
@@ -4041,9 +4047,22 @@ class _JanaWorkflowWizard:
         self.powder_wavelength_spin.setSpecialValueText("Automatic")
         self.powder_wavelength_spin.setMinimumWidth(110)
         self.powder_parameters_layout.addRow("Wavelength, \u03bb (\u00c5)", self.powder_wavelength_spin)
+        # (User directive 2026-12-21) the wavelength INPUT is hidden entirely:
+        # the automatic project resolution (.m90 / .inflip / reference) is
+        # sufficient and the value is not meant to be edited in the wizard.
+        # The spin object stays at its 0.0 = Automatic state and remains the
+        # single value source for build_options / _map_feedback_wavelength;
+        # the provenance line below still shows what was resolved and the
+        # run gate still blocks repartitioning when nothing is found.
+        _wavelength_input_label = self.powder_parameters_layout.labelForField(self.powder_wavelength_spin)
+        if _wavelength_input_label is not None:
+            _wavelength_input_label.hide()
+        self.powder_wavelength_spin.hide()
         # (Addendum 3.16.17 §8) THE single wavelength message: one inline
-        # status line directly under the Wavelength field. The former
-        # group-level availability note and the run-validation banner no
+        # status line directly under the (now hidden) Wavelength field,
+        # reporting the automatically resolved value and its source. The
+        # former group-level availability note and the run-validation
+        # banner no
         # longer repeat it -- run gating still enforces it (see
         # _powder_field_issue / _refresh_run_validation_message).
         self.powder_wavelength_status = QLabel("")
