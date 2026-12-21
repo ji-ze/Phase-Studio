@@ -79,21 +79,25 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         # automatic model fetch is already in flight from construction.
         pump();stable()
         assert state['calls']==1 and w.model.currentText()==seed and not w.model_user_picked['value']
-        assert w.context_subtitle_label.text()=='Configure charge flipping and SharpED processing'
+        # (Addendum 3.16.25 §2) the redundant subtitle is removed; an
+        # empty subtitle must not reserve any vertical space.
+        assert w.context_subtitle_label.text()=='' and not w.context_subtitle_label.isVisibleTo(w.dialog)
         # (Astra batch 1, Addendum 3.16.23 §2) in the not-signed-in capture
         # state the primary action names its actual next step; it becomes
         # 'Run phasing' again once a SharpED access key is present.
         assert w.primary_button.text()=='Sign in to run…'
-        assert w.connection_status.text()=='Not signed in · model discovery is public'
+        assert w.connection_status.text()=='Not signed in'
         assert w.sharped_body.isHidden()
         if factor==1:snap('02-automatic-model',w)
         w.cycles.setValue(1);stable()
-        assert w.model.currentText()==peak and w.model_recommendation.text()=='Automatically selected for 1 round'
+        assert w.model.currentText()==peak and w.model_recommendation.text()=='Automatically selected'
         assert w.restore_automatic_model_button.isHidden() or w.manual_model_row.isHidden()
         if factor==1:snap('03-one-cycle-peak-a',w)
         w.cycles.setValue(3);stable()
-        assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected for 3 rounds'
-        assert w.cycles_recommendation.text() == 'One Superflip → SharpED sequence per round.'
+        assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected'
+        # (Addendum 3.16.25 §2) the inline round-explanation row is removed;
+        # its wording lives in the Number of rounds tooltip.
+        assert 'one round = one superflip' in w.cycles.toolTip().lower()
         assert 'validate the selected' in w.warning_text.text() and 'measured diffraction data' in w.warning_text.text()
         if factor==1:snap('04-three-cycle-seed',w)
         if factor==1.25:snap('09-configuration-dpi-125',w)
@@ -115,7 +119,7 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         assert w.sharped_toggle.arrowType()==Qt.RightArrow
         # Public discovery and the presence of an unverified key cannot imply Connected.
         w.api_token.setText('mock-key-not-a-real-credential')
-        assert w.connection_status.text()=='Credentials available — not yet verified'
+        assert w.connection_status.text()=='Not verified'
         w.api_token.clear()
         # Removing the manual ID must not substitute an inference model.
         state['models'].remove(seed);w.refresh_models_button.click();pump();stable()

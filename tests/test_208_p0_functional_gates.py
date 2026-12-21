@@ -118,10 +118,11 @@ class WizardGateTests(unittest.TestCase):
 
     def test_connection_link_follows_account_state(self):
         button = self.wizard.sharped_account_button
-        # (Addendum 3.16.20 §4) 'Fix account…' only after a REAL account
-        # error; the fresh wizard offers sign-in first.
-        self.assertEqual(button.text(), 'Sign in…')
-        self.assertTrue(button.isFlat())
+        # (Addendum 3.16.25 §6) the signed-out state shows no inline
+        # 'Sign in…' link: the primary button ('Sign in to run…') and the
+        # header overflow menu already provide it. The link is
+        # error/attention-only.
+        self.assertFalse(button.isVisibleTo(self.wizard.dialog))
         cases = (
             ('Stored credentials', 'OK', 'Connected', False),
             ('No credentials', 'Server unreachable', 'Offline', True),
@@ -134,6 +135,23 @@ class WizardGateTests(unittest.TestCase):
                                  return_value=(credentials, connection, status)):
                 self.wizard._update_account_presentation()
                 self.assertEqual(button.isVisibleTo(self.wizard.dialog), expected_visible)
+
+    def test_signed_out_status_is_one_short_word(self):
+        # (Addendum 3.16.25 §6) 'Not signed in' without the discovery note;
+        # 'Connected' without the authorization suffix. The detail stays in
+        # the tooltip. The status must not wrap to three lines at normal
+        # width.
+        from phase_studio import sharped_access
+        for status, expected in (
+                ('Not connected', 'Not signed in'),
+                ('Connected', 'Connected'),
+                ('Credentials available — not yet verified', 'Not verified')):
+            with self.subTest(status=status), \
+                    patch.object(sharped_access, 'account_state',
+                                 return_value=('Securely stored', 'Connected · Authorization verified', status)):
+                self.wizard._update_account_presentation()
+                self.assertEqual(self.wizard.connection_status.text(), expected)
+                self.assertIn('discovery', self.wizard.connection_status.toolTip())
 
 
 class JanaSelectorGateTests(unittest.TestCase):

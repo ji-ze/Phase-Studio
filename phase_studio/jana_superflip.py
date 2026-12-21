@@ -2173,8 +2173,9 @@ class _JanaWorkflowWizard:
             return ("Not available: repartitioning applies to verified powder "
                     "diffraction input only.")
         if max(1, self.cycles.value()) <= 1:
-            return ("Disabled: one round leaves no subsequent round for repartitioning "
-                    "(it only applies after a completed round).")
+            # (Addendum 3.16.25 §3) one short sentence, high contrast; the
+            # mechanism explanation lives in the section tooltip.
+            return "Requires at least two rounds."
         if self.powder_enabled_checkbox.isChecked():
             import math
             wavelength, _source = self._map_feedback_wavelength()
@@ -2359,7 +2360,9 @@ class _JanaWorkflowWizard:
         ):
             # Sign-in stays actionable: Run remains enabled and opens the
             # preflight remediation (sign-in dialog) on click.
-            return ('signin', 'Sign-in required — enter your SharpED access key before running.', True)
+            # (Addendum 3.16.25 §6) the key/server detail is gone from the
+            # banner; the primary button names the action.
+            return ('signin', 'Sign in to continue.', True)
         return ('ready', 'Ready for phasing.', True)
 
     def _refresh_run_validation_message(self) -> None:
@@ -3553,33 +3556,33 @@ class _JanaWorkflowWizard:
             credentials, connection, status = account_state(
                 credential_store, DEFAULT_SERVER_URL, entered_token=self.api_token.text())
             self.account_state = {'credentials': credentials, 'connection': connection}
-            # (Addendum 3.16.17-B) 'Not connected' read as if the server were
-            # unreachable while the public model catalogue loads fine. State
-            # the actual distinction: signing in is optional for discovery,
-            # verified authentication is checked by the workflow preflight.
-            if status == 'Connected':
-                shown = connection
-            elif status == 'Not connected':
-                shown = 'Not signed in · model discovery is public'
-            else:
-                shown = status
+            # (Addendum 3.16.25 §6) one short status word per state; the
+            # mechanism (discovery is public, preflight verifies auth) and
+            # the credentials/connection detail live in the tooltip only.
+            shown = {
+                'Connected': 'Connected',
+                'Not connected': 'Not signed in',
+                'Credentials available — not yet verified': 'Not verified',
+                'Authentication expired': 'Expired — sign in again',
+                'Authentication rejected': 'Rejected',
+                'Connection unavailable': 'Unavailable',
+                'Checking': 'Checking…',
+            }.get(status, status)
             self.connection_status.setText(shown)
             self.connection_status.setToolTip(
                 'Signing in is optional for model discovery; account access is verified by '
                 f'the workflow preflight.\nCredentials: {credentials}\nServer connection: {connection}'
                 '\nA live model catalogue does not verify inference authentication.')
-            # (Addendum 3.16.20 §4) the connection action matches the actual
-            # account state: "Fix account…" only for a real failure
-            # (expired / rejected / unavailable). Discovery-only or
-            # unverified states get Sign in / Verify account.
-            if status == 'Connected':
-                self.sharped_account_button.setVisible(False)
-            elif status == 'Checking':
+            # (Addendum 3.16.25 §6) the inline link is error/attention-only.
+            # The plain signed-out state shows no 'Sign in…' link: the primary
+            # button already reads 'Sign in to run…' and the header overflow
+            # menu keeps full account management. Stored-but-unverified
+            # credentials and real failures (expired / rejected /
+            # unavailable) still get their inline action.
+            if status in ('Connected', 'Checking', 'Not connected'):
                 self.sharped_account_button.setVisible(False)
             else:
-                if status == 'Not connected':
-                    label = 'Sign in…'
-                elif status == 'Credentials available — not yet verified':
+                if status == 'Credentials available — not yet verified':
                     label = 'Verify account…'
                 else:
                     label = 'Fix account…'
@@ -3971,21 +3974,85 @@ class _JanaWorkflowWizard:
         self.powder_heading = powder_heading
         powder_header_layout.addWidget(powder_heading)
         powder_header_layout.addStretch(1)
-        self.powder_enabled_checkbox = QCheckBox("Enabled")
-        # (Addendum 3.16.20 §3) no white plate behind the toggle: the
-        # checkbox renders transparent on the light-blue panel like the
-        # rest of the row (user testing 2026-12-20). A widget stylesheet
-        # switches Qt away from the native indicator drawing, so the
-        # indicator itself must be styled EXPLICITLY -- without these
-        # rules the box vanished entirely in the unchecked state and only
-        # a bare check glyph showed when checked (Astra review 2026-12-20):
-        # empty bordered box = off, solid navy box = on.
-        self.powder_enabled_checkbox.setStyleSheet(
-            "QCheckBox { font-weight:700; color:#173c6d; background:transparent; spacing:7px; }"
-            "QCheckBox::indicator { width:14px; height:14px;"
-            " border:1.5px solid #5b7fb5; border-radius:3px; background:#f4f7fc; }"
-            "QCheckBox::indicator:checked { background:#005a9e; border-color:#005a9e; }"
-            "QCheckBox::indicator:disabled { border-color:#b9c4d6; }")
+        # (Addendum 3.16.25 §3) a guaranteed visible checkmark. The previous
+        # widget-QSS styling painted a solid navy square for the checked
+        # state with no check glyph (QSS cannot draw one), which read as a
+        # plain colored block instead of a checkbox. Painting here controls
+        # every state -- checked, unchecked, disabled, hover, focus -- at
+        # any DPI; the widget carries NO stylesheet, so QStyleSheetStyle
+        # never interferes.
+        class _CheckGlyphBox(QCheckBox):
+            INDICATOR = 14.0
+            BORDER = 1.5
+            RADIUS = 3.0
+            SPACING = 7.0
+
+            def sizeHint(self):  # noqa: N802 - Qt override
+                from PySide6.QtCore import QSize
+                text_width = self.fontMetrics().horizontalAdvance(self.text())
+                height = max(int(self.INDICATOR + 4), self.fontMetrics().height())
+                return QSize(int(self.INDICATOR + self.SPACING + text_width + 4), height)
+
+            def minimumSizeHint(self):  # noqa: N802 - Qt override
+                return self.sizeHint()
+
+            def paintEvent(self, _event) -> None:  # noqa: N802 - Qt override
+                from PySide6.QtCore import QPointF, QRectF, Qt
+                from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+                painter = QPainter(self)
+                painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+                box_y = (self.height() - self.INDICATOR) / 2.0
+                rect = QRectF(0.0, box_y, self.INDICATOR, self.INDICATOR)
+                enabled = self.isEnabled()
+                checked = self.isChecked()
+                hovered = enabled and self.underMouse()
+                if not enabled:
+                    border, fill = QColor('#b9c4d6'), QColor('#eef1f6')
+                elif hovered:
+                    border, fill = QColor('#2264b8'), QColor('#f4f7fc')
+                else:
+                    border, fill = QColor('#5b7fb5'), QColor('#f4f7fc')
+                if checked:
+                    border = QColor('#8fa6c4') if not enabled else QColor('#005a9e')
+                    fill = QColor('#8fa6c4') if not enabled else QColor('#005a9e')
+                painter.setPen(QPen(border, self.BORDER))
+                painter.setBrush(fill)
+                painter.drawRoundedRect(rect, self.RADIUS, self.RADIUS)
+                if checked:
+                    # The contrasting white check glyph -- the whole point
+                    # (3.16.25 §3): visible in the blue square at any DPI.
+                    path = QPainterPath()
+                    path.moveTo(QPointF(rect.left() + 3.4, rect.center().y() + 0.7))
+                    path.lineTo(QPointF(rect.center().x() - 0.7, rect.bottom() - 3.2))
+                    path.lineTo(QPointF(rect.right() - 3.0, rect.top() + 3.6))
+                    glyph_pen = QPen(
+                        QColor('#ffffff'), 2.2,
+                        Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap,
+                        Qt.PenJoinStyle.RoundJoin,
+                    )
+                    painter.setPen(glyph_pen)
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawPath(path)
+                text_rect = QRectF(
+                    self.INDICATOR + self.SPACING, 0.0,
+                    max(self.width() - self.INDICATOR - self.SPACING - 2.0, 0.0),
+                    float(self.height()))
+                font = QFont(self.font())
+                font.setBold(True)
+                painter.setFont(font)
+                painter.setPen(QColor('#173c6d') if enabled else QColor('#8a94a8'))
+                painter.drawText(text_rect, int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                                 self.text())
+                if self.hasFocus():
+                    painter.setPen(QPen(QColor('#5b7fb5'), 1, Qt.PenStyle.DotLine))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRect(text_rect.adjusted(-4.0, -1.0, 1.0, 1.0))
+
+        self.powder_enabled_checkbox = _CheckGlyphBox("Enabled")
+        from PySide6.QtGui import QCursor
+        from PySide6.QtCore import Qt as _Qt
+        self.powder_enabled_checkbox.setCursor(QCursor(_Qt.CursorShape.PointingHandCursor))
         powder_header_layout.addWidget(self.powder_enabled_checkbox)
         self.powder_body.addWidget(powder_header)
         # (Addendum 3.16.17 §8) round-applicability warning lives in the
@@ -3995,7 +4062,9 @@ class _JanaWorkflowWizard:
         # section shows just the header row.
         self.powder_availability_note = QLabel("")
         self.powder_availability_note.setWordWrap(True)
-        self.powder_availability_note.setStyleSheet("color:#c9a95c;")
+        # (Addendum 3.16.25 §3) dark amber on the light panel: the previous
+        # pale gold #c9a95c had poor contrast at small sizes.
+        self.powder_availability_note.setStyleSheet("color:#9c5d10; font-weight:600;")
         self.powder_availability_note.setVisible(False)
         self.powder_body.addWidget(self.powder_availability_note)
         self.powder_parameters = QWidget()
