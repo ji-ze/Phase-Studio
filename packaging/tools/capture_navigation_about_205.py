@@ -99,8 +99,12 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         w.cycles.setValue(1);settle()
         assert w.primary_button.text() == 'Run phasing'
         # (3.16.17-B) the old processing_progress strip was removed in the
-        # wizard compaction; the context subtitle carries the same fact.
-        assert 'SharpED' in w.context_subtitle_label.text()
+        # wizard compaction. (Addendum 3.16.25 §2) the redundant subtitle
+        # "Configure charge flipping and SharpED processing." is gone for
+        # the Superflip + SharpED workflow: the heading alone carries the
+        # section and must not keep reserved vertical space.
+        assert w.context_subtitle_label.text() == ''
+        assert not w.context_subtitle_label.isVisible()
         assert w.model.currentText() == js.SHARPED_ONE_CYCLE_MODEL
         capture('02-one-cycle-peak', w.dialog)
         for count in (2, 3):
@@ -127,8 +131,11 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert 'Controlled offline catalogue' in w.model_status.text()
         capture('05-offline-catalogue-fixture', w.dialog)
         response['provenance'] = 'live';w.refresh_models_button.click();pump(w)
-        assert 'Live server catalogue' in w.model_status.text()
-        assert w.connection_status.text() == 'Not signed in · model discovery is public'
+        # (Addendum 3.16.25 §2) a clean live catalogue line is permanently
+        # hidden after a successful load -- no 'N models · Live server
+        # catalogue' text, no reserved row.
+        assert w.model_status.text() == '' and not w.model_status.isVisible()
+        assert w.connection_status.text() == 'Not signed in'
         capture('13-live-catalogue-fixture', w.dialog)
         response['fail'] = True;w.refresh_models_button.click();pump(w)
         # (Addendum 3.16.14) failed refresh with previously loaded entries is
@@ -162,7 +169,9 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
             return QDialog.Rejected
         with patch('phase_studio.sharped_access.credential_store', store), patch.object(QDialog, 'exec', inspect_account):
             w._manage_sharped_access()
-        assert w.connection_status.text() == 'Connected · Authorization verified'
+        # (Addendum 3.16.25 §6) the connected state shows the short
+        # 'Connected'; the verification detail lives in the tooltip.
+        assert w.connection_status.text() == 'Connected'
         # 2.0.8: the primary button drives the run preflight from the single
         # processing page; with the requirement probe refusing, the click is
         # inert and there is no page3 or back navigation any more.

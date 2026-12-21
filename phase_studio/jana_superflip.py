@@ -1569,7 +1569,20 @@ class _JanaWorkflowWizard:
         if int(target) < int(self.dialog.height()) and self._dialog_height_mode() == 'user':
             return
         if abs(int(target) - int(self.dialog.height())) >= 4:
+            # (Addendum 3.16.25 §2/§6 follow-up) auto re-fits change the
+            # height AFTER the initial parent-centred placement -- e.g. the
+            # catalogue status row and the signed-out banner hide once a
+            # clean live catalogue load lands. Qt keeps the top-left fixed,
+            # so a shrink pulls the window in from the bottom and its
+            # centre drifts up (measured 10 px on the parent-centred
+            # acceptance fixture). Keep the centre where it was: shift by
+            # half the signed height delta, then clamp as usual.
+            from PySide6.QtCore import QPoint
+            centre_before = self.dialog.frameGeometry().center()
             self.dialog.resize(width, int(target))
+            shift = centre_before - self.dialog.frameGeometry().center()
+            if shift.y() != 0:
+                self.dialog.move(self.dialog.pos() + QPoint(0, shift.y()))
         # Record the height this content state actually settled at.
         memory[signature] = int(self.dialog.height())
         # (Addendum 3.16.20 §2, Astra review 2026-12-20) the measurement
@@ -1600,7 +1613,15 @@ class _JanaWorkflowWizard:
                 if available > 0:
                     fresh = min(fresh, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
                 if fresh < int(self.dialog.height()) - 4:
+                    # (Addendum 3.16.25 §2/§6 follow-up) same centre
+                    # preservation as the main re-fit: a settle-shrink
+                    # must not drift the window up off its placement.
+                    from PySide6.QtCore import QPoint
+                    centre_before = self.dialog.frameGeometry().center()
                     self.dialog.resize(vw, int(fresh))
+                    shift = centre_before - self.dialog.frameGeometry().center()
+                    if shift.y() != 0:
+                        self.dialog.move(self.dialog.pos() + QPoint(0, shift.y()))
                     memory[signature] = int(self.dialog.height())
                     from phase_studio.ui_branding import clamp_window_to_available_screen
                     clamp_window_to_available_screen(self.dialog)

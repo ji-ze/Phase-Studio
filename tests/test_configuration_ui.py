@@ -55,7 +55,12 @@ def probe(scale):
         assert w.model.count() == 3
         assert not w.model_user_picked["value"]
         assert w.inflip_path == source and str(source) in w.inflip_info.toolTip(), repr(w.inflip_info.toolTip())
-        assert w.inflip_info.accessibleName().endswith(source.name)
+        # (Addendum 3.16.25 §2) compact input display: the accessible name
+        # leads with the file name and carries the honest data family plus
+        # the verified column layout instead of only the path.
+        accessible = w.inflip_info.accessibleName()
+        assert accessible.startswith(source.name), repr(accessible)
+        assert ' · Single crystal · ' in accessible and 'I' in accessible, repr(accessible)
         w._adjust_dialog_size = lambda: None
 
         def settle(height):
@@ -103,9 +108,9 @@ def probe(scale):
             (4, "Extended iterative processing · Longer runtime", "SEED (cyclic CF)"),
         ):
             w.cycles.setValue(value)
-            # (Addendum 3.16.17 §6) companion text is one short line; the
-            # longer guidance lives in the field tooltip.
-            assert w.cycles_recommendation.text() == 'One Superflip → SharpED sequence per round.'
+            # (Addendum 3.16.25 §2) the round meaning moved from the inline
+            # companion line into the control's tooltip.
+            assert 'One round = one Superflip charge-flipping run' in w.cycles.toolTip()
             assert w.model.currentText() == model
         w.cycles.setValue(3)
         w.model.activated.emit(w.model.currentIndex())

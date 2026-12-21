@@ -153,10 +153,15 @@ with tempfile.TemporaryDirectory() as tmp:
         w.refresh_timer.timeout.emit()
         measure(w, 'model-refresh', rect)
         status = w.model_status.text()
-        w.model_status.setText('Temporary model-catalogue warning. ' * 120)
+        # (Addendum 3.16.25 §2) route the pathological catalogue warning
+        # through the single writer: a clean live catalogue HIDES the status
+        # row, so a bare setText on the hidden label would change nothing and
+        # the wrap protection would not be exercised. The writer re-shows the
+        # row exactly as a real catalogue error does.
+        w._set_model_status('Temporary model-catalogue warning. ' * 120)
         measure(w, 'long-model-status', rect)
         assert w.scroll_area.verticalScrollBar().maximum() > 0
-        w.model_status.setText(status)
+        w._set_model_status(status)
         measure(w, 'restored-model-status', rect)
         assert w.scroll_area.verticalScrollBar().maximum() == 0
         w.model.setCurrentText('Manual model')
@@ -263,7 +268,14 @@ with tempfile.TemporaryDirectory() as tmp:
             assert narrow.result['action'] == 'recycle'
             narrow.dialog.close()
         assert inflip.read_bytes() == before
-        assert len({(r['header'], r['banner'], r['footer']) for r in records}) == 1
+        # (Addendum 3.16.25 §6) two footer heights are legitimate: with the
+        # validation banner visible (a catalogue/account check in flight,
+        # e.g. 'Checking model availability…' on a fresh wizard) and with
+        # the banner hidden in the settled signed-out state. The brand
+        # header and the context banner must stay identical in every state
+        # and the footer must never vary beyond these two heights.
+        assert len({(r['header'], r['banner']) for r in records}) == 1, records
+        assert len({r['footer'] for r in records}) <= 2, records
         (out / ('geometry-' + str(scale) + '.json')).write_text(json.dumps(records, indent=2), encoding='utf8')
         (out / ('independent-' + str(scale) + '.json')).write_text(json.dumps(independent, indent=2), encoding='utf8')
 print('PASS real navigation, disclosure, model completion, feedback, resize, persistence and constrained screen', scale)

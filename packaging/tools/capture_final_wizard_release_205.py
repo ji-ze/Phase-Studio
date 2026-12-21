@@ -147,7 +147,7 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w.model.currentText() == seed and not w.model_user_picked['value']
         capture('06-restored-automatic', w.dialog, w)
         w.api_token.setText('mock-access-key-for-offline-UI-test')
-        assert w.connection_status.text() == 'Credentials available — not yet verified'
+        assert w.connection_status.text() == 'Not verified'
         capture('07-credentials-unverified', w.dialog, w)
         catalogue['offline'] = True
         w.refresh_models_button.click()
