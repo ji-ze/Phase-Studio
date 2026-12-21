@@ -98,7 +98,10 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         # (Addendum 3.16.25 §2) the inline round-explanation row is removed;
         # its wording lives in the Number of rounds tooltip.
         assert 'one round = one superflip' in w.cycles.toolTip().lower()
-        assert 'validate the selected' in w.warning_text.text() and 'measured diffraction data' in w.warning_text.text()
+        # (Addendum 3.16.25 §9) the approved single validation sentence; the
+        # old artifacts wording was removed with the redundant variants.
+        assert 'validate the predicted structure' in w.warning_text.text().lower() \
+            and 'crystallographic refinement' in w.warning_text.text().lower()
         if factor==1:snap('04-three-cycle-seed',w)
         if factor==1.25:snap('09-configuration-dpi-125',w)
         if factor==1.5:snap('10-configuration-dpi-150',w)
