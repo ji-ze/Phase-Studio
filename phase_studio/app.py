@@ -11092,7 +11092,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # compare), so the heading must not promise a comparison.
         title = getattr(self, "structure_section_title", None)
         if title is not None:
-            title.setText("RUN OVERVIEW" if visible else "STRUCTURE COMPARISON")
+            title.setText("RUN OVERVIEW" if visible else self._structure_section_title_text())
         for widget in (
             getattr(self, "_structure_controls_row", None),
             getattr(self, "_structure_review_row", None),
@@ -11102,6 +11102,14 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         ):
             if widget is not None:
                 widget.setVisible(not visible)
+
+    def _structure_section_title_text(self) -> str:
+        """(Addendum 3.16.25 §7) Wizard-launched runs show ONE viewer with
+        the SharpED-predicted structure: the heading names what is shown,
+        and promises no comparison that the layout does not deliver.
+        Standalone launches keep the full three-viewer comparison and its
+        original title."""
+        return "PREDICTED STRUCTURE" if self._jana_single_viewer_mode() else "STRUCTURE COMPARISON"
 
     def _jana_single_viewer_mode(self) -> bool:
         """2.0.8 (Addendum 3.15.10 §3): True for any Wizard-launched window.
@@ -11230,13 +11238,18 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             detected = len(parse_cif_atoms(path))
         except Exception:
             detected = 0
-        model = f"<br>{html.escape(candidate.sharped_model)}" if candidate.sharped_model else ""
         threshold = (
             f"EDMA {guided.format_sigma(candidate.edma_sigma)} · "
             if candidate.edma_sigma is not None else ""
         )
+        # (Addendum 3.16.25 §7) the viewer identity line names the round and
+        # the model only: the column heading above already names the source
+        # (SharpED), so repeating it here added no information.
+        identity = f"Round {candidate.cycle}"
+        if candidate.sharped_model:
+            identity += f" · {html.escape(candidate.sharped_model)}"
         controls["metadata"].setText(
-            f"<b>{'Superflip' if panel == 'superflip' else 'SharpED'} · Round {candidate.cycle}</b>{model}<br>"
+            f"<b>{identity}</b><br>"
             f"{html.escape(composition_label)}: {html.escape(composition or 'Unavailable')}<br>"
             f"{threshold}{detected:,} EDMA sites"
         )
@@ -13760,8 +13773,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             stop_detail = "Stopping immediately…" if self.stop_now.is_set() else f"Stopping after round {int(state.cycle_index)}"
             display_text = f"{display_text} · {stop_detail}"
         self._set_cycle_detail(display_text)
+        # (Addendum 3.16.25 §7) at completion the counter is empty: the
+        # "Completed" value repeated the completion already stated once in
+        # the overall progress text and by the status badge.
         self.current_cycle_stage_counter.setText(
-            "Completed" if state.complete else f"Stage {state.stage_index} of {stage_total}"
+            "" if state.complete else f"Stage {state.stage_index} of {stage_total}"
         )
         # (Addendum 3.16.20 §5) the Run Overview steps panel shares this
         # exact state -- one authoritative source for the status line, the
@@ -14713,10 +14729,21 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     self._append_execution_log("Workflow complete", level="SUCCESS")
                     if payload is not None:
                         self.progress_bar.setValue(int(payload))
-                    self._set_overall_progress_text("Complete")
+                    # (Addendum 3.16.25 §7) completion is stated ONCE in the
+                    # Run Status panel, as the informative sentence; the
+                    # colored status badge carries the state. The former
+                    # "Complete" value repeated the badge, and the
+                    # "Current operation | Completed" row and "Workflow
+                    # complete" detail row repeated it again.
+                    total_rounds = (
+                        self._cycle_progress_state.cycle_total
+                        if getattr(self, "_cycle_progress_state", None) is not None
+                        else max(1, self.progress_bar.maximum())
+                    )
+                    self._set_overall_progress_text(f"Phasing complete · {max(1, total_rounds)} rounds")
                     if self._cycle_progress_state is None:
-                        self._set_cycle_detail("Workflow complete")
-                        self.current_cycle_stage_counter.setText("Completed")
+                        self._set_cycle_detail("")
+                        self.current_cycle_stage_counter.setText("")
                     self.run_btn.setEnabled(True)
                     self.run_btn.setText("Run phasing")
                     self._sync_jana_action_button()
@@ -16948,6 +16975,15 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
         self.structure_canvas.setToolTip("")
         self.structure_rotation_hint.setVisible(has_interactive_structure)
+        title = getattr(self, "structure_section_title", None)
+        if title is not None and getattr(self, "run_steps_overview", None) is not None \
+                and self.run_steps_overview.isHidden():
+            # (Addendum 3.16.25 §7) mode-aware section heading, kept in sync
+            # on every refresh because the Wizard sets single-viewer mode
+            # after this window is constructed.
+            desired_title = self._structure_section_title_text()
+            if title.text() != desired_title:
+                title.setText(desired_title)
         panel_metadata = []
         for idx, (panel, _title, atoms, empty_text) in enumerate(panels, start=1):
             ax = self.structure_figure.add_subplot(1, len(panels), idx, projection="3d")
@@ -18029,7 +18065,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._queue_run_event("progress", state.completed_cycles, state.run_id)
         self._emit_cycle_progress(
             cycle, state.cfg.cycles, progress_stages, "Finalizing cycle",
-            detail="completed", complete=True,
+            # (Addendum 3.16.25 §7) no "completed" detail word: the run
+            # status panel states completion once ("Phasing complete · N
+            # rounds"); this line keeps only the round/stage identity.
+            detail="", complete=True,
         )
         self.log(f"Cycle {cycle} complete.", level="SUCCESS", event_type="CURRENT_CYCLE_COMPLETED", cycle=cycle)
         return self._emit_requested_workflow_stop(state.completed_cycles)

@@ -3849,8 +3849,10 @@ class _JanaWorkflowWizard:
         self.validation_heading.setObjectName("configurationValidationHeading")
         validation_body.addWidget(self.validation_heading)
         self.warning_text = QLabel(
-            "SharpED predictions may contain artifacts — validate the selected "
-            "result against the measured diffraction data."
+            # (Addendum 3.16.25 §9) the single approved scientific-validation
+            # sentence, consistent with the Result Selection wording.
+            "Validate the predicted structure against the original "
+            "diffraction data and confirm it by crystallographic refinement."
         )
         self.warning_text.setWordWrap(True)
         validation_body.addWidget(self.warning_text)
@@ -3954,6 +3956,27 @@ class _JanaWorkflowWizard:
             " border:1px solid #c9dcf2; border-radius:6px; }"
             " QFrame#powderPanel QLabel, QFrame#powderPanel .QWidget {"
             " background:transparent; }"
+            # (Addendum 3.16.25 §4) the class selector .QWidget above does
+            # NOT match QSlider (a QWidget subclass), so the global sheet's
+            # white QWidget background showed as a white rectangle behind
+            # the Map contribution slider. Type selectors match subclasses.
+            " QFrame#powderPanel QSlider, QFrame#powderPanel QAbstractSlider {"
+            " background:transparent; }"
+            # (Addendum 3.16.25 §4) a clearly visible track and handle in
+            # the panel's visual identity: thin blue-grey groove, navy
+            # filled sub-page, crisp white circular handle with a navy
+            # border (the native offscreen handle blended into the fill).
+            " QFrame#powderPanel QSlider::groove:horizontal {"
+            " height:4px; background:#c9dcf2; border-radius:2px; }"
+            " QFrame#powderPanel QSlider::sub-page:horizontal {"
+            " background:#2264b8; border-radius:2px; }"
+            " QFrame#powderPanel QSlider::handle:horizontal {"
+            " background:#ffffff; border:2px solid #2264b8;"
+            " width:12px; height:12px; margin:-6px 0; border-radius:7px; }"
+            " QFrame#powderPanel QSlider::handle:horizontal:hover {"
+            " background:#eaf3ff; border-color:#173c6d; }"
+            " QFrame#powderPanel QSlider::handle:horizontal:disabled {"
+            " background:#f4f7fc; border-color:#b9c4d6; }"
         )
         self.powder_group.setToolTip(
             "Redistributes intensity within overlapping powder reflection groups "
@@ -4150,26 +4173,22 @@ class _JanaWorkflowWizard:
         self.powder_mix_slider.setRange(0, 100)
         self.powder_mix_slider.setValue(0)
         self.powder_mix_slider.setToolTip(self.powder_mix_spin.toolTip())
+        # (Addendum 3.16.25 §4) the slider fills the field column like the
+        # other parameter editors (start at the column's left edge, run to
+        # its right edge); the numeric % field sits directly at its end.
+        # No fixed maximum: the row uses the available panel width.
         self.powder_mix_slider.setSizePolicy(qt["QSizePolicy"].Expanding, qt["QSizePolicy"].Fixed)
-        # (Addendum 3.16.20 §3) the slider again uses the available field
-        # width (user spec: "Prodluž Map contribution slider přiměřeně
-        # dostupnému prostoru"): bounded wider than the 3.16.17 §8 cap so
-        # the row fills the field column proportionally, while the numeric
-        # % field stays directly beside it.
         self.powder_mix_slider.setMinimumWidth(240)
-        self.powder_mix_slider.setMaximumWidth(360)
+        self.powder_mix_slider.setFocusPolicy(qt["Qt"].StrongFocus)
         powder_mix_row = QWidget()
         powder_mix_row_layout = QHBoxLayout(powder_mix_row)
         powder_mix_row_layout.setContentsMargins(0, 0, 0, 0)
-        # (Addendum 3.16.18 §4) the slider keeps its fixed width and the
-        # numeric field sits directly beside it -- no expanding stretch in
-        # between, so the row reads as one compact control cluster aligned
-        # with the other parameter editors instead of a stretched-out row
-        # with the number pushed to the far edge.
+        # (Addendum 3.16.18 §4) the numeric field sits directly beside the
+        # slider -- one compact control cluster aligned with the other
+        # parameter editors.
         powder_mix_row_layout.setSpacing(8)
         powder_mix_row_layout.addWidget(self.powder_mix_slider)
         powder_mix_row_layout.addWidget(self.powder_mix_spin)
-        powder_mix_row_layout.addStretch(1)
         self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
         # (Addendum 3.16.17 §8) map-contribution no-op warning directly at
         # the Map contribution field (formerly only the run-validation

@@ -182,7 +182,10 @@ class ResultSelectionRedesignTests(unittest.TestCase):
             candidate=dialog.selected_candidate
             self.assertEqual(candidate,dialog.active_recommendation.recommended_candidate)
             self.assertEqual(dialog.preview_candidate_id,candidate.candidate_id)
-            self.assertIn('Structure prediction',dialog._selected_output_summary.text())
+            # (Addendum 3.16.25 §8) the handoff panel is now the compact
+            # identity line: "Selected for Jana2020 / Round N · model ·
+            # sites · provenance". The family wording lives in the tooltip.
+            self.assertIn('Selected for Jana2020',dialog._selected_output_summary.text())
             self.assertIn(f'Round {candidate.cycle}',dialog._selected_output_summary.text())
             selected.append(candidate)
             return QDialog.Accepted
@@ -299,7 +302,10 @@ class ResultSelectionRedesignTests(unittest.TestCase):
             self.assertTrue(np.all(pixels.min(axis=0)>[viewport.x0,viewport.y0]))
             self.assertTrue(np.all(pixels.max(axis=0)<[viewport.x1,viewport.y1]))
             view.table.selectRow(2);self.events()
-            self.assertIn('Round 3',d._metadata_label.text())
+            # (Addendum 3.16.25 §8) the round identity under the preview
+            # moved to the compact handoff line (stated once per window);
+            # the detached viewer keeps its own title.
+            self.assertIn('Round 3',d._selected_output_summary.text())
             self.assertIn('Round 3',d._detached_viewer.title_label.text())
         finally:
             d._detached_viewer.close()

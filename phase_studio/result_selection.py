@@ -251,26 +251,15 @@ def selected_result_summary_text(
     candidate: ResultCandidate,
     metric_columns: tuple[tuple[str, str, str], ...],
 ) -> str:
-    """(Addendum 3.16.20 §7) one compact, verified parameter line for the
-    selected result. Full metric names (the table shows only compact
-    headings), the EDMA threshold, the SharpED model and the Superflip
-    initialization. Site counts deliberately stay in the viewer caption
-    (right panel) so no fact is stated twice."""
-    parts: list[str] = []
-    for compact, _full_name, key in metric_columns:
-        value = format_result_metric(candidate.metrics.value(key))
-        if value != "n/a":
-            # Compact heading without the sort arrow (the tooltip/full
-            # definition stays on the table header and the Details dialog).
-            short_name = compact.replace(" ↑", "").replace(" ↓", "")
-            parts.append(f"{short_name}: {value}")
-    if candidate.edma_enabled and candidate.edma_sigma is not None:
-        parts.append(f"EDMA threshold {candidate.edma_sigma:.2f} σ")
-    if candidate.sharped_model:
-        parts.append(f"SharpED model {candidate.sharped_model}")
+    """(Addendum 3.16.25 §8) the line under the table repeats nothing the
+    table, the preview toolbar or the handoff identity already state: the
+    numeric metrics, the EDMA threshold and the SharpED model are all shown
+    exactly once elsewhere in this dialog. Only the Superflip
+    initialization -- present for charge-flipping candidates only, and not
+    stated anywhere else in this dialog -- keeps a line here."""
     if candidate.source == "superflip" and candidate.superflip_initialization:
-        parts.append(candidate.superflip_initialization)
-    return " · ".join(parts)
+        return str(candidate.superflip_initialization)
+    return ""
 
 
 def recorded_edma_site_lineage(candidate: ResultCandidate) -> dict:
@@ -315,20 +304,24 @@ def result_warning_callout_text(source: str, map_feedback_intensity_enabled: boo
     """Compact validation-warning text for the active source table, or None
     when no warning applies (plain Superflip with Map Feedback off)."""
     sharped = source == "deblurred"
+    # (Addendum 3.16.25 §9) one concise scientific validation sentence in the
+    # user's approved wording; the materially stronger Map Feedback variants
+    # keep their distinct warning about modified inputs.
     if sharped and map_feedback_intensity_enabled:
         return (
-            "Map Feedback modified reflection inputs. Validate SharpED neural-network predictions against "
-            "original measured diffraction data and independent crystallographic refinement."
+            "Map Feedback modified reflection inputs. Validate the predicted structure "
+            "against the original diffraction data and confirm it by crystallographic refinement."
         )
     if sharped:
         return (
-            "SharpED predictions must be validated against original measured diffraction data "
-            "and independent crystallographic refinement."
+            "Validate the predicted structure against the original diffraction data "
+            "and confirm it by crystallographic refinement."
         )
     if map_feedback_intensity_enabled:
         return (
-            "Map Feedback modified the reflection data supplied to subsequent cycles. The selected "
-            "result should therefore be validated against the original measured diffraction data."
+            "Map Feedback modified the reflection data supplied to subsequent cycles. "
+            "Validate the predicted structure against the original diffraction data "
+            "and confirm it by crystallographic refinement."
         )
     return None
 
@@ -469,7 +462,14 @@ def _build_candidate_table(
             )
             item.setData(Qt.UserRole, row)
             if column == 1:
-                item.setToolTip(f"Round {cycle_text}")
+                # (Addendum 3.16.25 §8) the Map Feedback diagnostic moved
+                # out of the table columns: it stays one hover away here and
+                # in the Details dialog.
+                feedback = getattr(candidate, "map_feedback_change_percent", None)
+                item.setToolTip(f"Round {cycle_text}" + (
+                    f"\nMap Feedback change: {format_map_feedback_change_column(feedback)}"
+                    if feedback is not None else ""
+                ))
             elif 2 <= column < 2 + len(metric_columns):
                 _heading, definition, key = metric_columns[column - 2]
                 raw = candidate.metrics.value(key)
@@ -537,7 +537,10 @@ class _SourceView:
         self.selection_summary.setStyleSheet("color:#52658b;")
         self.selection_summary.setVisible(False)
         container_layout.addWidget(self.selection_summary)
-        container_layout.addStretch(1)
+        # (Addendum 3.16.25 §8) no trailing stretch: the rationale label and
+        # the round-action row added by the dialog sit directly under this
+        # table; leftover height stays as one blank band at the panel
+        # bottom instead of splitting the table from its explanation.
 
     def current_row_candidate(self) -> Optional[ResultCandidate]:
         row = self.table.currentRow()
@@ -669,12 +672,11 @@ class ResultSelectionDialog(QDialog):
         outer_layout.addWidget(self._content_scroll, 1)
 
         metric_columns = result_selection_metric_columns(definition)
-        # 2.0.8 (Addendum 3.15.10 §5): no generic Map Feedback column in the
-        # Jana Result Selection -- Map Feedback is permanently disabled for
-        # Wizard runs, so the column would only show placeholder dashes.
-        show_feedback_column = (not self._jana_context) and (
-            self._feedback_configured or bool(self._feedback_history.reports())
-        )
+        # (Addendum 3.16.25 §8) the Map Feedback diagnostic no longer has a
+        # table column: it is a round-level diagnostic, not a comparison
+        # metric, and at real window widths the column clipped. The value
+        # stays in the Details dialog and the round tooltip.
+        show_feedback_column = False
 
         # --- Primary handoff decision, shown only when there is a
         # genuine choice to make; a single-source workflow opens directly on
@@ -780,13 +782,16 @@ class ResultSelectionDialog(QDialog):
         reason_label.setStyleSheet("color: #52658b;")
         reason_label.setVisible(False)
         self._reason_label = reason_label
-        # (Addendum 3.16.17-B §2.2) the recommendation rationale lives right
-        # above the candidate table instead of being a hidden dead label.
-        content_layout.addWidget(reason_label)
+        # (Addendum 3.16.25 §8) the recommendation rationale moved below the
+        # candidate table (see the splitter construction): the user reads the
+        # table first, then the explanation of the highlighted row.
 
         self._stack = QStackedWidget()
         self._stack.setMinimumWidth(300)
-        self._stack.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Expanding)
+        # (Addendum 3.16.25 §8) Preferred height: the table's natural height
+        # governs the left panel so the rationale and round actions sit right
+        # under it (see the splitter construction).
+        self._stack.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self._views: dict[str, _SourceView] = {}
         if superflip_tab_available:
             view = _SourceView(
@@ -1037,7 +1042,25 @@ class ResultSelectionDialog(QDialog):
 
         splitter = QSplitter(Qt.Horizontal)
         splitter.setChildrenCollapsible(False)
-        splitter.addWidget(self._stack)
+        # (Addendum 3.16.25 §8) the splitter's left side is a wrapper: the
+        # candidate table (stack), then the recommendation rationale, then
+        # the round-action row. The explanation of the selected round sits
+        # directly under the table, using the panel space the old layout left
+        # blank; leftover height stays as one band at the very bottom.
+        left_panel = QWidget()
+        left_layout = QVBoxLayout(left_panel)
+        left_layout.setContentsMargins(0, 0, 0, 0)
+        left_layout.setSpacing(6)
+        left_layout.addWidget(self._stack)
+        left_layout.addWidget(reason_label)
+        left_action_row = QHBoxLayout()
+        left_action_row.setSpacing(6)
+        left_action_row.addWidget(self._why_cycle_button)
+        left_action_row.addWidget(self._execution_log_button)
+        left_action_row.addStretch(1)
+        left_layout.addLayout(left_action_row)
+        left_layout.addStretch(1)
+        splitter.addWidget(left_panel)
         splitter.addWidget(preview_section)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
@@ -1081,8 +1104,10 @@ class ResultSelectionDialog(QDialog):
         # wide as its text so narrow footers cannot squeeze the glyphs.
         close_button.setMinimumWidth(close_button.sizeHint().width())
         button_row.addWidget(close_button)
-        button_row.addWidget(self._why_cycle_button)
-        button_row.addWidget(self._execution_log_button)
+        # (Addendum 3.16.25 §8) "Why this round?" and "View execution log"
+        # moved to the left panel under the candidate table; the footer keeps
+        # only the dialog-level return action, the handoff identity and the
+        # primary action.
         button_row.addStretch(1)
         button_row.addWidget(self._selected_output_summary, 1)
         button_row.addWidget(action_button)
@@ -1776,19 +1801,30 @@ class ResultSelectionDialog(QDialog):
             detected = candidate.detected_atom_count if candidate.detected_atom_count is not None else "n/a"
             model_count = candidate.jana_model_site_count if candidate.jana_model_site_count is not None else "n/a"
             # (Addendum 3.16.17-B §2.6) ONE compact line beside the primary
-            # action: method, round, EDMA threshold, the preview-vs-export
-            # site distinction, and whether original or modified reflections
-            # feed the transfer. Long explanations stay in the tooltip.
+            # (Addendum 3.16.25 §8) compact handoff identity: what will be
+            # transferred, in one line -- round, model, native site count and
+            # reflection provenance. The EDMA threshold stays with the
+            # threshold control in the preview toolbar; the full scientific
+            # detail (site-count distinctions, native selection) stays in
+            # the tooltip and the Details dialog. The preview-vs-model
+            # mismatch keeps its explicit warning line below.
+            identity_parts = [f"Round {candidate.cycle}"]
+            if candidate.sharped_model:
+                identity_parts.append(html.escape(candidate.sharped_model))
+            elif candidate.source == "superflip":
+                identity_parts.append("Superflip")
+            if isinstance(model_count, int):
+                identity_parts.append(
+                    f"{model_count} atomic {'site' if model_count == 1 else 'sites'}"
+                )
             provenance_short = (
                 html.escape(candidate.reflection_input_provenance)
                 if candidate.reflection_input_provenance else "original reflections"
             )
+            identity_parts.append(provenance_short)
             self._selected_output_summary.setText(
-                f"<b>{'Jana2020 handoff' if self._jana_context else 'Export'}</b> · {family}"
-                f" · Round {candidate.cycle}{threshold} · {detected} CIF preview"
-                f" {'site' if detected == 1 else 'sites'}"
-                f" → native Jana model {model_count}"
-                f" {'site' if model_count == 1 else 'sites'} · {provenance_short}"
+                f"<b>{'Selected for Jana2020' if self._jana_context else 'Selected for export'}</b>"
+                f"<br>{' · '.join(identity_parts)}"
             )
             transfer = (
                 "Scientific map + corresponding Jana model will be passed to Jana2020."
@@ -2135,15 +2171,14 @@ class ResultSelectionDialog(QDialog):
             axis.set_axis_off()
         source = self._source_title(candidate.source)
         lineage = recorded_edma_site_lineage(candidate)
-        model = f" · {candidate.sharped_model}" if candidate.sharped_model else ""
-        initialization = (
-            f" · {candidate.superflip_initialization}"
-            if candidate.source == "superflip" and candidate.superflip_initialization else ""
-        )
         self._candidate_detail_rows=(
             ('Source',source),('Round',candidate.cycle),
             ('Superflip initialization',candidate.superflip_initialization or 'Not available'),
             ('SharpED model',candidate.sharped_model or 'Not applicable'),
+            ('Map Feedback change',
+             format_map_feedback_change_column(candidate.map_feedback_change_percent)
+             if getattr(candidate, 'map_feedback_change_percent', None) is not None
+             else 'Not available'),
             ('EDMA threshold',f'{candidate.edma_sigma} σ' if candidate.edma_sigma is not None else 'Not available'),
             ('EDMA candidate',f'{candidate.detected_atom_count if candidate.detected_atom_count is not None else detected_count} sites'),
             ('Raw EDMA peaks',lineage['raw_edma_sites'] if lineage else 'Not available'),
@@ -2185,9 +2220,11 @@ class ResultSelectionDialog(QDialog):
             warning_label.setText(count_warning)
             warning_label.setVisible(bool(count_warning))
         self._metadata_label.setText(
-            f"<b>Preview:</b> {detected_count:,} detected {'maximum' if detected_count == 1 else 'maxima'} (visualization)"
-            f"{model_line}<br>"
-            f"{html.escape(source)} · Round {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
+            # (Addendum 3.16.25 §8) one caption under the preview: the
+            # preview-vs-model site counts. The round/model identity moved
+            # to the handoff panel so it is stated exactly once per window.
+            f"<b>Preview:</b> {detected_count:,} detected "
+            f"{'maximum' if detected_count == 1 else 'maxima'} (visualization){model_line}"
         )
         self._metadata_label.setToolTip(
             "EDMA ASU composition\n\nComposition is determined from EDMA sites in the "

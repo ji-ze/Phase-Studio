@@ -2581,7 +2581,9 @@ class AutosolveWindow(QMainWindow):
             "stopping", "selecting", "handing_off",
         }
         self.pass_now_button.setText(
-            ("Select result for Jana2020" if self._ordinary_dual_workflow else "Pass to Jana2020")
+            # (Addendum 3.16.25 §7) short action label; the Jana2020 target
+            # is stated by the handoff panel and the button tooltip.
+            ("Select result…" if self._ordinary_dual_workflow else "Pass to Jana2020")
             if backend.autosolve_is_jana() else "Save map and model"
         )
         active_handoff_blocked = self._ordinary_dual_workflow and str(getattr(backend, '_run_status', '')).upper() == 'RUNNING'
@@ -2709,12 +2711,14 @@ class AutosolveWindow(QMainWindow):
                     # Heal any stale preparing text the wrapper painted
                     # before the terminal status arrived (§7, Astra top
                     # finding): a completed run always owns the detail row.
+                    # (Addendum 3.16.25 §7) completion is stated once, with
+                    # the round total: "Phasing complete · 2 rounds".
                     cycle_stage_text = (
-                        f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} rounds'
-                        if progress_state is not None else 'Workflow complete'
+                        f'Phasing complete · {progress_state.cycle_total} rounds'
+                        if progress_state is not None else 'Phasing complete'
                     )
                     backend._set_cycle_detail(cycle_stage_text)
-                    backend.current_cycle_stage_counter.setText('Completed')
+                    backend.current_cycle_stage_counter.setText('')
         self.status_headline.setText(f"{self.workflow_name} · {cycle_stage_text}")
         if not self._ordinary_dual_workflow:
             stage_label = {
@@ -3101,18 +3105,24 @@ class AutosolveWindow(QMainWindow):
                     next_cycle = max(int(update.cycle) for update in pending)
                     lineage = (f" · {panel.superflip_initialization}" if role == guided.ROLE_OBSERVED
                                and getattr(panel, 'superflip_initialization', '') else model)
-                    return f"{source} · Round {panel.cycle}{lineage}\nCompleted result · Round {next_cycle} EDMA updating…"
+                    # (Addendum 3.16.25 §7) "Completed result" removed: the
+                    # panel already states which round is displayed; the
+                    # second line states only what is happening next.
+                    return f"{source} · Round {panel.cycle}{lineage}\nRound {next_cycle} EDMA updating…"
                 state = getattr(self.backend, '_cycle_progress_state', None)
-                completed_note = (
-                    f'\nCompleted result · Workflow currently running Round {state.cycle_index}'
-                    if state is not None and self.backend._run_status == 'RUNNING' else '\nCompleted result'
+                # (Addendum 3.16.25 §7) while a round is being computed, the
+                # displayed (completed) round and the round in progress stay
+                # clearly distinct -- without repeating "Completed result".
+                computing_note = (
+                    f'\nComputing Round {state.cycle_index}…'
+                    if state is not None and self.backend._run_status == 'RUNNING' else ''
                 )
                 if role == guided.ROLE_OBSERVED:
                     initialization = getattr(panel, "superflip_initialization", "")
                     return f"{source} · Round {panel.cycle}" + (
                         f" · {initialization}" if initialization else ""
-                    ) + completed_note
-                return f"{source} · Round {panel.cycle}{model}" + completed_note
+                    ) + computing_note
+                return f"{source} · Round {panel.cycle}{model}" + computing_note
             prefix = "Seed" if self.backend.autosolve_panel_shows_refinement_seed(role) else "Best"
             return f"{prefix} · Round {panel.cycle}"
 
