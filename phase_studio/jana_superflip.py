@@ -2373,8 +2373,16 @@ class _JanaWorkflowWizard:
         # (_check_run_validity in attempt_run) walks the same conditions.
         state, message, run_enabled = self._run_readiness()
         primary = getattr(self, 'primary_button', None)
-        self.run_validation_label.setText(message)
-        self.run_validation_label.setVisible(True)
+        # (Addendum 3.16.25 §6) the signed-out state needs no banner text:
+        # the account row already states it ("Not signed in") and the
+        # primary button names the action ("Sign in to run…"). Errors,
+        # checks and the ready confirmation keep the banner slot.
+        if state == 'signin':
+            self.run_validation_label.setText('')
+            self.run_validation_label.setVisible(False)
+        else:
+            self.run_validation_label.setText(message)
+            self.run_validation_label.setVisible(True)
         if state == 'ready':
             self.run_validation_label.setStyleSheet('color:#2e7d32;')
         elif state == 'checking':
