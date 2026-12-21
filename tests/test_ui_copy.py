@@ -111,7 +111,7 @@ def main():
           not wizard.page1.isVisibleTo(wizard.dialog))
     all_texts = " ".join(visible_texts(wizard.dialog))
     check("full configuration entry survives as a compact footer button",
-          wizard.edit_button.text() == "Open full configuration…")
+          wizard.edit_button.text() == "Advanced settings…")
     check("full configuration tooltip names the manual run",
           "press Run manually" in wizard.edit_button.toolTip())
 

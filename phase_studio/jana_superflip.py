@@ -2247,17 +2247,41 @@ class _JanaWorkflowWizard:
                     "powder intensity repartitioning.")
         return None
 
-    def _refresh_input_metadata_line(self) -> None:
-        """(Addendum 3.16.13) compact line: project + verified data type.
+    def _set_model_status(self, text: str, tooltip: str | None = None) -> None:
+        """(Addendum 3.16.25 §2) the single writer for the catalogue line.
 
-        (Addendum 3.16.17-B) the project filename is THE project line
-        (inflip_info, shown once with the full path in its tooltip); this
-        secondary line states only the verified input type and reflection
-        column format, so the project name never appears twice."""
-        if not hasattr(self, "input_metadata_line"):
+        A clean live catalogue is not decision-relevant, so after a
+        successful load the permanent 'N models · Live server catalogue'
+        line is hidden together with its reserved row. Loading, refresh and
+        error states stay visible, and every message routed through here
+        re-shows the line.
+        """
+        model_status = getattr(self, "model_status", None)
+        refresh_row = getattr(self, "refresh_row", None)
+        if model_status is None or refresh_row is None:
             return
+        model_status.setText(text)
+        if tooltip is not None:
+            model_status.setToolTip(tooltip)
+        elif not text:
+            model_status.setToolTip('')
+        model_status.setVisible(bool(text))
+        refresh_row.setVisible(bool(text))
+
+    def _refresh_input_metadata_line(self) -> None:
+        """(Addendum 3.16.25 §2) ONE compact input line: file + verified format.
+
+        The project filename and its verified diffraction format share the
+        single inflip_info line ("Zn.inflip · Powder diffraction · h k l ·
+        I · FWHM"); the separate metadata row is gone. The format is stated
+        only when verified -- an unverified format is never presented as
+        verified. The full path and the full metadata stay in the tooltip.
+        """
+        if not hasattr(self, "inflip_info"):
+            return
+        from PySide6.QtCore import Qt
         inflip = getattr(self, "inflip_path", None)
-        project = inflip.stem if isinstance(inflip, Path) else ""
+        file_name = inflip.name if isinstance(inflip, Path) else ""
         result = getattr(self, "hkl_load_result", None)
         if result is not None and getattr(result, "format_verified", False):
             try:
@@ -2265,20 +2289,24 @@ class _JanaWorkflowWizard:
                 data_type = format_reflection_data_mode(getattr(result, "data_mode", "") or "")
             except Exception:
                 data_type = "verified diffraction data"
-            parts = [data_type or "verified diffraction data"]
+            # (Addendum 3.16.25 §2) the honest data-family qualifier; the
+            # column layout alone does not say whether the job is a powder
+            # or a single-crystal measurement.
+            family = ("Powder diffraction" if getattr(self, "feedback_is_powder", False)
+                      else "Single crystal")
+            parts = [file_name, family, data_type or "verified diffraction data"]
         elif result is not None:
-            parts = ["Input format not verified"]
-        elif project:
-            parts = ["Verifying diffraction data…"]
+            parts = [file_name, "Input format not verified"]
+        elif file_name:
+            parts = [file_name, "Verifying diffraction data…"]
         else:
-            parts = []
+            parts = ["No .inflip argument was detected."]
         text = " · ".join(part for part in parts if part)
-        self.input_metadata_line.setText(text)
-        self.input_metadata_line.setVisible(bool(text))
-        # The project line above already elides and holds the full path;
-        # this secondary line keeps the full metadata text on hover
-        # (Addendum 3.16.15 §4A).
-        self.input_metadata_line.setToolTip(str(inflip) if inflip else text)
+        self.inflip_info.full_text = text
+        self.inflip_info.setText(self.inflip_info.fontMetrics().elidedText(
+            text, Qt.ElideMiddle, max(self.inflip_info.width(), 1)))
+        self.inflip_info.setAccessibleName(text)
+        self.inflip_info.setToolTip((str(inflip) + "\n\n" if inflip else "") + text)
 
     def _run_readiness(self):
         """(Addendum 3.16.20 §4) THE single authoritative readiness state.
@@ -2574,8 +2602,11 @@ class _JanaWorkflowWizard:
                 self.setText(self.fontMetrics().elidedText(self.full_text, Qt.ElideMiddle, self.width()))
                 super().resizeEvent(event)
 
+        # (Addendum 3.16.25 §2) ONE compact input line: the file name alone;
+        # _refresh_input_metadata_line appends the verified format parts
+        # ("Zn.inflip · Powder diffraction · h k l · I · FWHM").
         self.inflip_info = _InputIdentification(
-            f"Jana2020 input: {inflip_path.name}" if inflip_path else "No .inflip argument was detected."
+            inflip_path.name if inflip_path else "No .inflip argument was detected."
         )
         self.inflip_info.setToolTip(str(inflip_path) if inflip_path else "")
         self.root.addWidget(self.inflip_info)
@@ -3240,30 +3271,14 @@ class _JanaWorkflowWizard:
         # minimum and forces a horizontal scrollbar on the wizard page.
         # This label elides middle instead; _refresh_input_metadata_line
         # keeps the full text in the tooltip and accessibleName.
-        class _ElidedMetadataLine(QLabel):
-            def __init__(self, text: str) -> None:
-                super().__init__(text)
-                self.full_text = text
-                self.setAccessibleName(text)
-                self.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        # (Addendum 3.16.25 §2) the former separate _ElidedMetadataLine row
+        # is gone; the single input line (inflip_info) carries the compact
+        # "file · data family · verified columns" text with middle eliding.
 
-            def setText(self, text: str) -> None:  # noqa: N802 - Qt override
-                self.full_text = text
-                super().setText(text)
-
-            def minimumSizeHint(self):  # noqa: N802 - Qt override
-                # An unbreakable filename token otherwise pins the wizard's
-                # minimum width above the dialog width (Addendum 3.16.15 §4A).
-                from PySide6.QtCore import QSize
-                return QSize(0, 0)
-
-            def resizeEvent(self, event) -> None:
-                super().setText(self.fontMetrics().elidedText(self.full_text, Qt.ElideMiddle, max(self.width(), 1)))
-                super().resizeEvent(event)
-
-        self.input_metadata_line = _ElidedMetadataLine("")
-        self.input_metadata_line.setObjectName("inputMetadataLine")
-        self.input_metadata_line.setStyleSheet("color:#52658b;")
+        # (Addendum 3.16.25 §2) the separate metadata row is gone: the
+        # verified format now shares the single input line (see
+        # _refresh_input_metadata_line), which also removes its reserved
+        # vertical space.
         # 2.0.8 Addendum 3.16.13 visual hierarchy: the processing
         # configuration is the dominant section -- a restrained light-blue
         # panel with a stronger heading, so the number of Superflip + SharpED
@@ -3328,32 +3343,23 @@ class _JanaWorkflowWizard:
         guard_numeric_wheel(self.cycles)
         self.cycles.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         self.cycles.setValue(int(self.settings.value("cycles", 5)) or 5)
-        self.cycles.setToolTip("Number of ordinary Superflip + SharpED workflow cycles.")
+        self.cycles.setToolTip(
+            "Number of processing rounds. One round = one Superflip charge-flipping "
+            "run followed by its SharpED map deblurring, each with its applicable "
+            "EDMA steps. The internal Superflip iteration parameters (maxcycles, "
+            "repeatmode) are configured by Jana2020 and keep their established "
+            "meaning and values.")
         self.cycles_row = QWidget()
         cycles_layout = QHBoxLayout(self.cycles_row)
         cycles_layout.setContentsMargins(0, 0, 0, 0)
         cycles_layout.setSpacing(12)
-        self.cycles_recommendation = QLabel()
-        self.cycles_recommendation.setObjectName("recommendationReason")
-        self.cycles_recommendation.setStyleSheet("color: #52658b;")
-        self.cycles_recommendation.setWordWrap(True)
         cycles_layout.addWidget(self.cycles)
-        cycles_layout.addWidget(self.cycles_recommendation, 1)
-        self.processing_form.addRow("Superflip + SharpED rounds", self.cycles_row)
-        self.cycles.setToolTip(
-            "Number of outer Superflip → SharpED processing rounds, each with its applicable EDMA steps. "
-            "The internal Superflip iteration parameters (maxcycles, repeatmode) are configured by "
-            "Jana2020 and keep their established meaning and values.")
+        # (Addendum 3.16.25 §2) the inline companion text ("One Superflip →
+        # SharpED sequence per round.") is redundant next to the control; its
+        # meaning lives in the tooltip above.
+        cycles_layout.addStretch(1)
+        self.processing_form.addRow("Number of rounds", self.cycles_row)
         self.cycles_label = self.processing_form.labelForField(self.cycles_row)
-
-        def update_cycle_guidance(value: int) -> None:
-            # (Addendum 3.16.17 §6) companion text kept to one short line.
-            self.cycles_recommendation.setText(
-                "One Superflip → SharpED sequence per round."
-            )
-
-        self.cycles.valueChanged.connect(update_cycle_guidance)
-        update_cycle_guidance(self.cycles.value())
 
         self.cycles_user_edited = {"value": False}
 
@@ -3388,7 +3394,7 @@ class _JanaWorkflowWizard:
         self.model_row_layout.setContentsMargins(0, 0, 0, 0)
         self.model_row_layout.setSpacing(8)
         self.model_row_layout.addWidget(self.model)
-        self.processing_form.addRow("SharpED model", self.model_row)
+        self.processing_form.addRow("Model", self.model_row)
         self.manual_model_row = QWidget()
         manual_model_layout = QHBoxLayout(self.manual_model_row)
         manual_model_layout.setContentsMargins(0, 0, 0, 0)
@@ -3409,7 +3415,8 @@ class _JanaWorkflowWizard:
         self.model_recommendation.setObjectName("modelRecommendation")
         self.model_recommendation.setStyleSheet("color: #52658b;")
         self.model_recommendation.setWordWrap(True)
-        self.page2_layout.addWidget(self.input_metadata_line)
+        # (Addendum 3.16.25 §2) the metadata row was merged into the single
+        # input line (inflip_info); nothing else is added here.
         self.processing_panel_layout.addLayout(self.processing_form)
         self.page2_layout.addWidget(self.processing_panel)
         # (Addendum 3.16.13) secondary: the Jana2020 handoff-map choice
@@ -3642,7 +3649,7 @@ class _JanaWorkflowWizard:
                 if manual and self.model.currentText() == recommended else "Manually selected · Different from recommendation"
             )
             self.model_recommendation.setText(
-                "Automatically selected for " + cycle_count_text(self.cycles.value())
+                "Automatically selected"
                 if self.model_catalog['provenance'] != 'pending' else
                 # (Addendum 3.16.23 §2, Astra batch 1) during a catalogue
                 # refresh the displayed model is only retained, not yet
@@ -3652,8 +3659,7 @@ class _JanaWorkflowWizard:
             self.model_policy_error = ""
             if manual and self.model.currentIndex()<0 and self.model_cache['loaded']:
                 self.model_policy_error = 'The selected model is no longer available. Select another model or Restore automatic.'
-                self.model_status.setText(self.model_policy_error)
-                self.model_status.setToolTip(self.missing_manual_model)
+                self._set_model_status(self.model_policy_error, self.missing_manual_model)
             if not self.model_user_picked["value"]:
                 index = self.model.findText(recommended)
                 if index >= 0:
@@ -3661,12 +3667,18 @@ class _JanaWorkflowWizard:
                 elif self.model_cache["loaded"]:
                     self.model.setCurrentIndex(-1)
                     self.model_policy_error = f"Required automatic model is unavailable: {recommended}."
-                    self.model_status.setText(self.model_policy_error)
+                    self._set_model_status(self.model_policy_error)
             if (self.model_cache.get('last_error') or self.model_catalog['provenance'] == 'unavailable') and not self.model_cache.get('loaded'):
                 self.model_policy_error = 'The SharpED model catalogue is unavailable. Use Refresh models to retry.'
             elif self.model_cache['loaded'] and not self.model_policy_error:
-                self.model_status.setText(catalogue_status())
-                self.model_status.setToolTip('Public model catalogue; account authentication is checked separately.')
+                # (Addendum 3.16.25 §2) a clean live catalogue is not
+                # decision-relevant: hide the line. Degraded states (cached,
+                # offline) keep their notice.
+                if self.model_catalog['provenance'] == 'live':
+                    self._set_model_status('')
+                else:
+                    self._set_model_status(catalogue_status(),
+                                     'Public model catalogue; account authentication is checked separately.')
 
         def restore_automatic_model() -> None:
             self.model_user_picked["value"] = False
@@ -3691,7 +3703,7 @@ class _JanaWorkflowWizard:
             self.model_cache["inflight"] = True
             self.model_cache["key"] = model_request_key()
             self.refresh_models_button.setEnabled(False)
-            self.model_status.setText("Refreshing models…")
+            self._set_model_status("Refreshing models…")
 
             def worker() -> None:
                 try:
@@ -3732,8 +3744,7 @@ class _JanaWorkflowWizard:
                 # (Addendum 3.16.13) unified catalogue status: one formatter
                 # for every state (count + provenance); the retry hint lives
                 # in the tooltip instead of ad-hoc status suffixes.
-                self.model_status.setText(catalogue_status())
-                self.model_status.setToolTip(
+                self._set_model_status(catalogue_status(),
                     ('Previously loaded entries have not been reverified; the live '
                      'catalogue is unavailable. Use Refresh models to retry.\n\n' if self.model_cache['loaded'] else
                      'The model list is unavailable. Use Refresh models to retry.\n\n') +
@@ -3774,10 +3785,14 @@ class _JanaWorkflowWizard:
             update_model_recommendation()
             self._fit_model_popup_width()
             if self.model_policy_error:
-                self.model_status.setText(self.model_policy_error)
+                self._set_model_status(self.model_policy_error)
+            elif self.model_catalog['provenance'] == 'live':
+                # (Addendum 3.16.25 §2) a clean live catalogue line is
+                # permanently hidden after a successful load.
+                self._set_model_status('')
             else:
-                self.model_status.setText(catalogue_status())
-                self.model_status.setToolTip('Public model catalogue; account authentication is checked separately.')
+                self._set_model_status(catalogue_status(),
+                                 'Public model catalogue; account authentication is checked separately.')
             # (Addendum 3.16.14) the run-validation label previously kept the
             # text from the pre-fetch state (e.g. "catalogue is unavailable"
             # set while the first fetch was still pending), so a successful
@@ -4286,7 +4301,10 @@ class _JanaWorkflowWizard:
         # the workflow selection page; the full Phase Studio configuration
         # entry survives as this compact, low-emphasis footer link so the
         # established Jana2020 integration path is not lost.
-        self.edit_button = QPushButton("Open full configuration…")
+        # (Addendum 3.16.25 §2) "Open full configuration…" renamed to the
+        # shorter "Advanced settings…" -- same routing (the full Phase
+        # Studio window in Professional mode), less technical phrasing.
+        self.edit_button = QPushButton("Advanced settings…")
         self.edit_button.setObjectName("secondaryButton")
         self.edit_button.setToolTip(
             "Open the complete Phase Studio application with parameters imported from the "
@@ -4351,9 +4369,12 @@ class _JanaWorkflowWizard:
         self._workflow_changed()
 
         self.PAGE2_BANNER_TEXT = {
+            # (Addendum 3.16.25 §2) the redundant subtitle is gone: the
+            # heading alone carries the section, and the workflow name
+            # already says what is being configured.
             WORKFLOW_SUPERFLIP_SHARPED: (
                 "SUPERFLIP + SHARPED",
-                "Configure charge flipping and SharpED processing",
+                "",
             ),
             WORKFLOW_PHASE_RECYCLING: ("PHASE RECYCLING", "Configure phase recycling and validation"),
         }
@@ -4394,6 +4415,9 @@ class _JanaWorkflowWizard:
             )
             self.context_title_label.setText(banner_title)
             self.context_subtitle_label.setText(banner_subtitle)
+            # (Addendum 3.16.25 §2) an empty subtitle must not keep its
+            # reserved vertical space.
+            self.context_subtitle_label.setVisible(bool(banner_subtitle))
             scroll_to_page_top()
             self._adjust_dialog_size()
 
@@ -4537,7 +4561,7 @@ class _JanaWorkflowWizard:
             validation_message = self._check_run_validity()
             if validation_message:
                 self._refresh_run_validation_message()
-                self.model_status.setText(validation_message)
+                self._set_model_status(validation_message)
                 return
             if not self._ensure_workflow_requirements(needs_sharped=True):
                 return

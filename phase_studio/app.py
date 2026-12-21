@@ -10984,8 +10984,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # (Addendum 3.16.23 §2, Astra batch 2) the explanatory footnote sits
         # directly under the step rows; the stretch (if any space remains)
         # comes after it, never between them.
+        # (Addendum 3.16.25 §1) 'pipeline' is developer jargon in a
+        # user-facing string; each stage reports its own state.
         self.run_steps_footnote = QLabel(
-            "Step states come from the pipeline's own stage reports; "
+            "Step states come from each stage's own reports; "
             "nothing is marked complete before it finishes.")
         self.run_steps_footnote.setStyleSheet("color:#7c8aa5; font-size:11px;")
         steps_layout.addWidget(self.run_steps_footnote)

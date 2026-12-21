@@ -91,7 +91,7 @@ def main() -> int:
           "powder repartitioning disabled for non-powder input")
 
     # 6. Rounds terminology.
-    check(wizard.cycles_label.text() == "Superflip + SharpED rounds",
+    check(wizard.cycles_label.text() == "Number of rounds",
           "rounds label")
 
     # 7. Hidden input context preserved internally.

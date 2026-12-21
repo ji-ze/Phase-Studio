@@ -133,8 +133,8 @@ def main():
         "not loaded" not in status,
     )
     check(
-        "Superflip + SharpED: the count is reported",
-        "4 models · Live server catalogue" in status,
+        "Superflip + SharpED: a clean live catalogue line is hidden (3.16.25 §2)",
+        status == "" and not wizard.refresh_row.isVisibleTo(wizard.dialog),
     )
     check(
         "Superflip + SharpED: server-default presentation is hidden",
@@ -150,13 +150,13 @@ def main():
           wizard.model.currentText() == "PEAK A (model prediction)")
     check("one-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected for 1 round")
+          "Automatically selected")
     wizard.cycles.setValue(5)
     check("returning to multiple cycles restores its recommendation while unlocked",
           wizard.model.currentText() == "SEED (cyclic CF)")
     check("multi-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected for 5 rounds")
+          "Automatically selected")
     check(
         "Refresh models stays available as an explicit manual control",
         wizard.refresh_models_button.isEnabled(),
