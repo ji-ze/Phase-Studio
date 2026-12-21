@@ -2116,16 +2116,22 @@ class _JanaWorkflowWizard:
             return
         active = (self.powder_enabled_checkbox.isChecked()
                   and self.powder_enabled_checkbox.isEnabled())
-        # --- Wavelength: THE single message, directly at the field ---
+        # --- Wavelength: shown only when the user must act (3.16.25 §5) ---
+        # The auto-resolved value and its source are NOT displayed in the
+        # regular UI anymore; they stay available for diagnostics via
+        # self._auto_wavelength_diagnostic. Only a genuinely missing
+        # wavelength (a run blocker) is surfaced at the field.
+        self._auto_wavelength_diagnostic = None
         if not active:
             self.powder_wavelength_status.setVisible(False)
         elif self.powder_wavelength_spin.value() == 0:
             wavelength, source = self._map_feedback_wavelength()
             if wavelength > 0:
-                self.powder_wavelength_status.setText(
-                    f"Automatic wavelength: \u03bb = {wavelength:.10g} \u00c5 \u00b7 {source}")
-                self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")
-                self.powder_wavelength_status.setToolTip(source)
+                # Resolved automatically: keep the value and source for
+                # diagnostics only; the row (and its reserved space) stays
+                # hidden.
+                self._auto_wavelength_diagnostic = (wavelength, source)
+                self.powder_wavelength_status.setVisible(False)
             else:
                 self.powder_wavelength_status.setText(
                     "No wavelength found in the project (.m90 / .inflip / reference) \u2014 "
@@ -2133,7 +2139,7 @@ class _JanaWorkflowWizard:
                     "file or disable repartitioning.")
                 self.powder_wavelength_status.setStyleSheet("color:#9c5d10;")
                 self.powder_wavelength_status.setToolTip("No wavelength source verified")
-            self.powder_wavelength_status.setVisible(True)
+                self.powder_wavelength_status.setVisible(True)
         else:
             self.powder_wavelength_status.setVisible(False)
         # --- Map contribution 0 %: no-op, stated at the field ---

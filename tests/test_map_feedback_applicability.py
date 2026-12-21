@@ -479,8 +479,10 @@ class FeedbackTests(unittest.TestCase):
 
     def test_wavelength_input_hidden_automatic_provenance_line(self):
         # (User directive 2026-12-21) the wavelength INPUT is hidden from the
-        # wizard: .m90/.inflip auto-detection is sufficient. The provenance
-        # line stays, and the hidden spin keeps feeding 0.0 = Automatic.
+        # wizard: .m90/.inflip auto-detection is sufficient.
+        # (Addendum 3.16.25 §5) the auto-resolved value and its source are
+        # no longer DISPLAYED either: the line (and its reserved space) is
+        # gone; the resolved pair is kept for diagnostics only.
         w = self.wizard()
         w.powder_enabled_checkbox.setChecked(True)
         with patch.object(w, '_map_feedback_wavelength',
@@ -491,9 +493,9 @@ class FeedbackTests(unittest.TestCase):
         self.assertIsNotNone(label)
         self.assertFalse(label.isVisibleTo(w.dialog))
         self.assertEqual(w.powder_wavelength_spin.value(), 0.0)
-        self.assertIn('Automatic wavelength: \u03bb = 1.5418', w.powder_wavelength_status.text())
-        self.assertIn('m90 (Block 1)', w.powder_wavelength_status.text())
-        self.assertIn('#5c6f8f', w.powder_wavelength_status.styleSheet())
+        # Auto-resolved: no visible line, but the diagnostic pair is kept.
+        self.assertFalse(w.powder_wavelength_status.isVisibleTo(w.dialog))
+        self.assertEqual(w._auto_wavelength_diagnostic, (1.5418, 'm90 (Block 1)'))
         self.assertTrue(w.powder_separation_spin.isVisibleTo(w.dialog))
 
     def test_wavelength_hidden_missing_source_warns_at_project_level(self):
