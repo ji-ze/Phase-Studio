@@ -285,8 +285,10 @@ class FeedbackTests(unittest.TestCase):
         w = self.wizard()
         before = w.inflip_path.read_bytes()
         # Powder repartitioning requires more than one round.
+        # (Addendum 3.16.25 §3) the long explanation was replaced by the
+        # short approved text.
         w.cycles.setValue(1)
-        self.assertIn('no subsequent round', w._powder_unavailable_reason() or '')
+        self.assertIn('Requires at least two rounds', w._powder_unavailable_reason() or '')
         self.assertFalse(w.powder_enabled_checkbox.isEnabled())
         self.assertFalse(w.powder_start_cycle_spin.isEnabled())
         self.assertTrue(w.powder_availability_note.isVisibleTo(w.dialog))
