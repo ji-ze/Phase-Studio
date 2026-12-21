@@ -1,0 +1,63 @@
+{
+  "schema": "project-b-addendum-3.16.22-checkpoint-v1",
+  "stage": "development-ui-and-diagnostic-evidence",
+  "release_ready": false,
+  "production_changed_in_this_continuation": false,
+  "production_current_state": {
+    "path": "C:/Jana2020/SharpED/Phase_studio.exe",
+    "sha256": "8b8f9c17633fd304e1454538cea63e7828463ce40281b1d39b68cad291010642",
+    "bytes": 64694352,
+    "distribution": "ONEFILE, _internal absent",
+    "installation_provenance_verified": false,
+    "prior_checkpoint_onedir_sha256": "a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac"
+  },
+  "merge_or_deployment": false,
+  "source_commit_for_onefile": "30b12eb",
+  "documentation_commit_pre_checkpoint": "6d0113f",
+  "branch": "development/2.0.8-jana-wizard",
+  "onefile": {
+    "path": "dist_qtgl_final/Phase_studio.exe",
+    "sha256": "3c6600fe60361ce4a4cdd11842d17f23fe023f849b4df28498e2f2c70d539fd8",
+    "bytes": 64712028,
+    "build_dirty": false,
+    "updater_bundled": false,
+    "native_physical_monitor_verified": false,
+    "offscreen_acceptance_verified": true
+  },
+  "screenshots": {
+    "manifest": "build/addendum_3_16_22/SCREENSHOT_MANIFEST.json",
+    "sha256_verified_count": 331,
+    "dpi_percentages": [100, 125, 150],
+    "available_viewports": [[1920, 1040], [1366, 728]],
+    "physical_monitor_verified": false
+  },
+  "regression": {
+    "first_run": "1266 passed, 23 skipped, 55 subtests passed, EXIT=0; collection predates final code commit",
+    "final_commit_run": "1266 passed, 23 skipped, 55 subtests passed, EXIT=0 in 2161.93s",
+    "final_commit_log": "build/addendum_3_16_22_full_regression_final_commit.log",
+    "targeted_previous_failures": "30 passed, EXIT=0",
+    "diagnostic_targeted": "22 passed",
+    "about_ui_offscreen": "PASS",
+    "gui_polish_offscreen": "PASS",
+    "interactive_gui_legacy_harness": "BLOCKED: old card/page3 expectations; no full interactive acceptance claim"
+  },
+  "scientific_scope": {
+    "adaptive_threshold_production_default": false,
+    "diagnostic_only": true,
+    "preview_in_production_ui": false,
+    "pbso4_ground_truth_verified": false,
+    "pbso4_tolerance_sensitivity": "28 rows, 0.75 A published counts reproduced; 0.125/0.08/0.05 sigma 5/5 archived matches drop to 4/5 at 0.5 or 0.25 A",
+    "koala2_validation": "BLOCKED: dataset unavailable",
+    "astra_half_range_sigma_claim": "REJECTED: XPLOR footer sigma matches measured grid population std on PbSO4, Zn and MOF"
+  },
+  "acceptance_matrix": "docs/evidence/phase_studio_2_0_8/ADDENDUM_3_16_22_ACCEPTANCE_MATRIX.md",
+  "not_claimed": [
+    "release readiness",
+    "production deployment or merger",
+    "native physical-monitor DPI acceptance",
+    "interactive GUI legacy harness PASS",
+    "universal adaptive EDMA threshold",
+    "AVIF support in frozen executable",
+    "scientific completeness of candidate sites"
+  ]
+}
