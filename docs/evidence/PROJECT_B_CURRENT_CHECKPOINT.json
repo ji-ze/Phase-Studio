@@ -14,7 +14,7 @@
   "new_since_previous_morning_report": [
     "Addendum 3.16.22: UI 2.0.8 commit separate from scientific diagnostic; frozen final ONEFILE 3c6600fe... (not deployed), offscreen DPI 100/125/150 at two viewports 331 hash-verified screenshots.",
     "PbSO4 tolerance sensitivity: 5/5 archived matches at 0.75 A fall to 4/5 at 0.5 or 0.25 A; archive is comparison only. Astra half-range sigma claim disproved by map data.",
-    "Production discrepancy observed: C:/Jana2020/SharpED/Phase_studio.exe is currently ONEFILE 8b8f9c..., not prior ONEDIR a09728a...; installation provenance unknown; no restoration/deployment performed in this continuation."
+    "Production identity confirmed (3.16.23 re-verification): C:/Jana2020/SharpED/Phase_studio.exe is ONEFILE 8b8f9c... which equals the 3.16.21 dirty development build (build-id 507160f, re-checked via --build-id); prior ONEDIR a09728a... is no longer the installation. No installation-method record exists (updates.log holds only a 2026-12-18 SSLError). No restoration/deployment performed; do not modify without user consent."
   ],
   "verified_evidence": [
     "docs/evidence/phase_studio_2_0_8/FUJITA_MOF_COMPOSITION_3_16_19.md",
@@ -82,10 +82,14 @@
       "distribution": "ONEFILE; _internal absent",
       "sha256": "8b8f9c17633fd304e1454538cea63e7828463ce40281b1d39b68cad291010642",
       "bytes": 64694352,
+      "build_id_recheck_2026_12_21": "Build 507160f · 2026-12-20 17:33 UTC · without-qt-gl-experimental-onefile · dirty · sha256-8b8f9c17633f",
+      "identity_conclusion_3_16_23": "Production hash equals the dirty experimental development build from Addendum 3.16.21 (build 507160f), as stated by the 3.16.22 acceptance matrix; re-verified 2026-12-21 (sha256 and --build-id both match).",
       "prior_verified_onedir_sha256": "a09728a37690c11573b6f37394fb549c312c4f663f1d65f49d38601b032722ac",
       "prior_verified_onedir_bytes": 12200101,
       "prior_verified_at": "2026-12-20",
       "unchanged": false,
+      "installation_record_exists": false,
+      "installation_record_note": "Only available log (AppData/Local/PhaseStudio/updates.log) contains a single network SSLError entry from 2026-12-18 23:41 UTC; no successful update/install record. The current EXE was placed 2026-12-20 18:33-18:34 by an undocumented method (likely a manual copy outside the updater); provenance NOT verified.",
       "installation_provenance_verified": false
     },
     "delivery": {
@@ -116,7 +120,7 @@
   ],
   "explicitly_not_claimed": [
     "Final QtGL ONEFILE has not been installed or released; no production swap/restore was made in this continuation.",
-    "Current production installation matches prior verified ONEDIR; it does not, and provenance is unknown.",
+    "Current production installation is the 3.16.21 dirty development ONEFILE (build 507160f), not the prior verified ONEDIR a09728a...; installation method has no record (provenance unknown). Do not modify without user consent.",
     "Native physical-monitor DPI or full interactive acceptance of the final ONEFILE.",
     "Scientific completeness of EDMA candidate sites or a validated automatic threshold.",
     "AVIF export in the frozen ONEFILE."

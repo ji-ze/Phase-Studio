@@ -1,7 +1,31 @@
 # ADDENDUM 3.16.7–3.16.19 — persistentní P0/P1 fronta
 
-Aktualizace: 2026-12-20 (final) · branch `development/2.0.8-jana-wizard` · HEAD `5fa3b48`.
+Aktualizace: 2026-12-21 (3.16.23) · branch `development/2.0.8-jana-wizard`.
 Addendum 3.16.19 uzavřeno uživatelem; žádný merge/push/release.
+
+## Addendum 3.16.23 — identita instalací (sjednoceno 2026-12-21)
+
+- **Produkce `C:/Jana2020/SharpED/Phase_studio.exe`** (znovu ověřeno
+  2026-12-21): ONEFILE, 64 694 352 B, SHA-256
+  `8b8f9c17633fd304e1454538cea63e7828463ce40281b1d39b68cad291010642`,
+  mtime 2026-12-20 18:34, bez `_internal` sibling. `--build-id` znovu
+  potvrzen: `Build 507160f · 2026-12-20 17:33 UTC ·
+  without-qt-gl-experimental-onefile · dirty · sha256-8b8f9c17633f`.
+- **Shoda potvrzena:** produkční hash = dirty vývojový build z Addenda
+  3.16.21 (build 507160f), jak uvádí matice 3.16.22. Dřívější ONEDIR
+  `a09728a3…` (12,2 MB, restored 2026-12-20 ráno) **není** aktuální
+  instalace; `jana_test_install/Jana2020/SharpED/Phase_studio.exe`
+  (12,2 MB, `b148ef0a…`) je nezávislá testovací kopie.
+- **Záznam o způsobu instalace: NEEXISTUJE.** Jediný dostupný log
+  (`AppData/Local/PhaseStudio/updates.log`) obsahuje pouze jednu položku —
+  network SSLError z 2026-12-18 23:41 UTC; žádný úspěšný update/install
+  záznam. Současný EXE byl do produkce umístěn 2026-12-20 18:33–18:34
+  způsobem bez dokumentace (pravděpodobně ruční kopie mimo updater);
+  provenance NE OVĚŘENO.
+- **Rozhodnutí:** bez výslovného pokynu produkci neměnit, nenahrazovat,
+  neobnovovat (platí i po vydání nového 2.0.8 buildu; nový ONEFILE jde
+  pouze do izolované test instalace).
+
 
 ## Addendum 3.16.19 — aktuální fronta (final)
 
