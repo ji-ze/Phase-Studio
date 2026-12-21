@@ -67,7 +67,10 @@ def _git_dirty() -> bool:
     try:
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         result = subprocess.run(
-            ["git", "status", "--porcelain"],
+            # (Addendum 3.16.24) ignore untracked artefacts: dirty means the
+            # tracked content diverges from HEAD, matching the packaging
+            # step that writes _build_meta.py.
+            ["git", "status", "--porcelain", "--untracked-files=no"],
             capture_output=True, text=True, timeout=10, cwd=project_root,
         )
         return result.returncode == 0 and bool(result.stdout.strip())

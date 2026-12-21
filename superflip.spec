@@ -30,7 +30,10 @@ def _write_build_meta() -> None:
             return ""
 
     commit = _git(["rev-parse", "--short", "HEAD"]) or "unknown"
-    dirty = bool(_git(["status", "--porcelain"]))
+    # (Addendum 3.16.24) untracked files are evidence/build artefacts that
+    # deliberately stay uncommitted; dirty must describe divergence of the
+    # TRACKED content that actually becomes the executable.
+    dirty = bool(_git(["status", "--porcelain", "--untracked-files=no"]))
     variant = os.environ.get("PHASE_STUDIO_PACKAGING_VARIANT", "combined-safe")
     if bool(globals().get("onefile_build", False)):
         variant += "-onefile"
