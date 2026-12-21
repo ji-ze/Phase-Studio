@@ -97,7 +97,13 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         after=d._preview_canvas.geometry()
         self.assertEqual(before,after)
         self.assertEqual(selected,d.selected_candidate)
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
+        # (Addendum 3.16.25 §8, Astra final review) the persistent site-count
+        # caption under the preview is gone; the count identity lives in the
+        # handoff panel and in Details, and the explicit warning appears only
+        # when the preview and the Jana model genuinely differ.
+        self.assertEqual(d._metadata_label.text().strip(),'')
+        self.assertIn('atomic sites',d._selected_output_summary.text().replace(chr(10),' '))
+        self.assertFalse(d._count_warning_label.isVisibleTo(d))
         from test_result_selection_viewer import large_cif
         path=Path(selected.structure_path).parent/'nine-edma-sites.cif'
         path.write_text(large_cif(9),encoding='utf8')
@@ -107,9 +113,9 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         self.assertEqual(engine._m40_model_count(path.with_suffix('.m40')),2)
         d._render_preview(updated)
         self.assertEqual(dict(d._candidate_detail_rows)['EDMA candidate'],'9 sites')
-        self.assertIn('EDMA ASU composition',d._metadata_label.toolTip())
-        self.assertNotIn('&lt;b&gt;',d._metadata_label.toolTip())
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
+        self.assertTrue(d._count_warning_label.isVisibleTo(d))
+        self.assertIn('Site-count difference',d._count_warning_label.text())
+        self.assertEqual(d._metadata_label.text().strip(),'')
         captured=[]
         def inspect_details(widget):
             from PySide6.QtWidgets import QLabel
@@ -139,7 +145,9 @@ class ResultSelectionRedesignTests(unittest.TestCase):
         self.assertTrue(d._action_button.isEnabled())
         self.assertEqual(d.selected_candidate,updated)
         self.assertEqual(Path(updated.jana_model_path).read_bytes(),model)
-        self.assertIn('Jana model: 2 atomic sites',d._metadata_label.text().replace(chr(10),' '))
+        # (Addendum 3.16.25 §8, Astra final review) the site count lives in
+        # the handoff panel and Details, not in a preview caption.
+        self.assertIn('atomic sites',d._selected_output_summary.text().replace(chr(10),' '))
         callback(original,None,req)
         self.assertEqual(d.selected_candidate,updated)
         d._change_threshold(False)

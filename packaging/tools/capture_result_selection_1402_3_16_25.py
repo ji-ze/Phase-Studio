@@ -25,6 +25,49 @@ def _stage(name):
 _stage('imports')
 from test_result_selection_redesign import ResultSelectionRedesignTests
 
+# (Addendum 3.16.25 §8, Astra final review) the reference screenshot must
+# show the intended final assessment mode of the native workflow: the
+# reference-free profile (R factor / Amplitude CC / C3, no reference or
+# holdout metrics). The fixture builds reference-based candidates; wrap
+# build_window so the dialog receives the REAL w7_PbSO4 run's reference-
+# free metrics for its two cycles (values from run_0001/cycle_metrics.csv).
+import test_jana_completion as _tjc
+import test_result_selection_redesign as _tsr
+from dataclasses import replace as _dc_replace
+from phase_studio.map_quality import MapQualityMetrics, ValidationProfile
+
+_orig_build_window = _tjc.build_window
+
+
+def _reference_free_build(appmod):
+    win, results = _orig_build_window(appmod, cycles=2, sharped_maps=True)
+
+    def _q(rf, cc, c3, omit):
+        return MapQualityMetrics(
+            reference_f05=None, reference_rmsd=None,
+            reference_phase_agreement=None, amplitude_rf=rf,
+            amplitude_cc=cc, r_free=None, cc_free=None,
+            omit_map_correlation=omit, triplet_c3=c3,
+            n_measured_reflections=384, n_work_reflections=384,
+            n_free_reflections=0)
+
+    results = [
+        _dc_replace(
+            results[0], cycle=1, sharped_model="",
+            validation_profile=ValidationProfile.REFERENCE_FREE.value,
+            superflip_quality=_q(0.0, 0.9999999999905521, 0.9367731861660962, 0.8277565934491533),
+            deblur_quality=_q(0.24618810562335058, 0.887551310814419, 0.8195924683860791, 0.8409866105193153)),
+        _dc_replace(
+            results[1], cycle=2, sharped_model="SEED",
+            validation_profile=ValidationProfile.REFERENCE_FREE.value,
+            superflip_quality=_q(0.07331676876621354, 0.98521895144679, 0.9330297870391336, 0.820343889117168),
+            deblur_quality=_q(0.2623574471525461, 0.8771901046417221, 0.8152111727117821, 0.8411737951117132)),
+    ]
+    return win, results
+
+
+_tsr.fixture.build_window = _reference_free_build
+
 _stage('fixture')
 ResultSelectionRedesignTests.setUpClass()
 fixture = ResultSelectionRedesignTests('test_family_selection_warning_and_authoritative_model_count')

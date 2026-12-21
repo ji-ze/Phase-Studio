@@ -39,7 +39,6 @@ from phase_studio.map_quality import (
     ValidationProfileDefinition,
     recommend_best_result,
 )
-from phase_studio.scientific_typography import chemical_formula
 from phase_studio.ui_branding import (
     apply_safe_dialog_geometry, clamp_window_to_available_screen, create_callout_label,
     create_phase_studio_brand_header, create_phase_studio_context_banner,
@@ -2194,20 +2193,16 @@ class ResultSelectionDialog(QDialog):
             ('Jana model SHA-256',candidate.jana_model_sha256),
         )
         self._candidate_info.setEnabled(True)
-        subscripts = chemical_formula(composition or 'Unavailable')
         jana_count = candidate.jana_model_site_count if candidate.jana_model_site_count is not None else None
-        # (Addendum 3.16.17-B §2.4) the preview-vs-export distinction gets
-        # its own line: detected maxima visualized in the preview are a
-        # different quantity from the sites of the native EDMA Jana model
-        # that the handoff exports. It must not be buried in a tooltip.
-        model_line = (
-            f" · Jana model: {jana_count} atomic {'site' if jana_count == 1 else 'sites'}"
-            if jana_count is not None else ""
-        )
-        # (Addendum 3.16.18 §4) the metadata under the viewer is SHORT: the
-        # preview count vs. the exported Jana model count is the decision-
-        # relevant line; composition detail and provenance remain available
-        # in the Details dialog and the label tooltip.
+        # (Addendum 3.16.25 §8, Astra final review) the persistent site-count
+        # caption under the preview is REMOVED: the preview count repeated
+        # the handoff panel, the viewer controls and the Details dialog. The
+        # preview-versus-Jana distinction stays available in Details
+        # ('EDMA candidate', 'Jana model', 'Jana model selection',
+        # 'EDMA ASU composition') and the explicit warning below still fires
+        # when the two counts actually differ -- which is the decision-
+        # relevant case the user must see. The label itself stays reserved
+        # for the no-candidate reason text (refresh failure states).
         count_warning = ""
         if jana_count is not None and detected_count is not None and jana_count != detected_count:
             count_warning = (
@@ -2219,19 +2214,7 @@ class ResultSelectionDialog(QDialog):
         if warning_label is not None:
             warning_label.setText(count_warning)
             warning_label.setVisible(bool(count_warning))
-        self._metadata_label.setText(
-            # (Addendum 3.16.25 §8) one caption under the preview: the
-            # preview-vs-model site counts. The round/model identity moved
-            # to the handoff panel so it is stated exactly once per window.
-            f"<b>Preview:</b> {detected_count:,} detected "
-            f"{'maximum' if detected_count == 1 else 'maxima'} (visualization){model_line}"
-        )
-        self._metadata_label.setToolTip(
-            "EDMA ASU composition\n\nComposition is determined from EDMA sites in the "
-            "crystallographic asymmetric unit. It may differ from the "
-            "composition-constrained Jana model. Without an authoritative run "
-            "composition, EDMA element labels are density-ranked placeholders; "
-            "independent sites are reported instead of confirmed chemistry.")
+        self._metadata_label.setText("")
         self._threshold_status.setText(
             f"EDMA {candidate.edma_sigma:.2f} σ · {detected_count:,} EDMA {'site' if detected_count == 1 else 'sites'}"
             if candidate.edma_enabled and candidate.edma_sigma is not None else "EDMA disabled"
@@ -2251,7 +2234,7 @@ class ResultSelectionDialog(QDialog):
                 self._candidate_detail_rows += (
                     ('Independent ASU sites',independent),
                     ('Matched reference sites',candidate.metrics.reference_tp if candidate.metrics.reference_tp is not None else 'Unavailable'),
-                    ('Count definitions','Raw EDMA maxima are detected peaks. CIF sites are exported sites; independent ASU sites are symmetry-reduced crystallographic sites. Displayed positions may include symmetry/connectivity expansion. Jana m40 sites are the model sites imported by Jana. Matched reference sites are the reference-dependent TP metric, not a new atom count.'),
+                    ('Count definitions','Raw EDMA maxima are detected peaks. CIF sites are exported sites; independent ASU sites are symmetry-reduced crystallographic sites. Displayed positions may include symmetry/connectivity expansion. Jana m40 sites are the model sites imported by Jana. Matched reference sites are the reference-dependent TP metric, not a new atom count. Without an authoritative run composition, EDMA element labels are density-ranked placeholders; independent sites are reported instead of confirmed chemistry.'),
                 )
                 model_count = candidate.jana_model_site_count
                 self._threshold_status.setToolTip(
