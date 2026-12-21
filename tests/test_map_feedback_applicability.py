@@ -508,6 +508,43 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn('.m90', w.powder_wavelength_status.text())
         self.assertIn('#9c5d10', w.powder_wavelength_status.styleSheet())
 
+    def test_overlap_grouping_threshold_presentation(self):
+        # (Astra consultation 2026-12-21) the renamed control states its
+        # scale, direction and typical band at the point of decision; the
+        # formula and Superflip equivalence stay in the tooltip.
+        w = self.wizard()
+        w.powder_enabled_checkbox.setChecked(True)
+        row_label = w.powder_parameters_layout.labelForField(
+            w.powder_separation_spin.parentWidget())
+        self.assertIsNotNone(row_label)
+        self.assertEqual(row_label.text(), "Overlap grouping threshold")
+        self.assertEqual(w.powder_separation_suffix.text(), "\u00d7 average FWHM")
+        self.assertTrue(w.powder_separation_suffix.isVisibleTo(w.dialog))
+        helper = w.powder_separation_helper.text()
+        self.assertIn("Higher = group more reflections", helper)
+        self.assertIn("0.5\u20133.0", helper)
+        self.assertIn("default 1.0", helper)
+        # (Astra verification 2026-12-21) balanced two-line helper: no orphan
+        # word on the second line
+        self.assertEqual(helper.count("\n"), 1)
+        self.assertTrue(helper.splitlines()[1].strip().startswith("default 1.0"))
+        self.assertIn("#5c6f8f", w.powder_separation_helper.styleSheet())
+        self.assertTrue(w.powder_separation_helper.isVisibleTo(w.dialog))
+        self.assertEqual(w.powder_separation_spin.singleStep(), 0.1)
+        self.assertEqual(w.powder_separation_spin.value(), 1.0)
+        self.assertEqual(w.powder_separation_spin.decimals(), 3)
+        self.assertAlmostEqual(w.powder_separation_spin.minimum(), 0.001, places=6)
+        self.assertAlmostEqual(w.powder_separation_spin.maximum(), 89.999, places=6)
+        tooltip = w.powder_separation_spin.toolTip()
+        self.assertIn("group fewer reflections and higher values group more", tooltip)
+        self.assertIn("fwhmseparation", tooltip)
+        # the value handed to the backend is unchanged
+        self.assertAlmostEqual(w._build_options('recycle').powder_separation_factor,
+                               1.0, places=6)
+        w.powder_separation_spin.setValue(2.5)
+        self.assertAlmostEqual(w._build_options('recycle').powder_separation_factor,
+                               2.5, places=6)
+
     def test_expanded_form_geometry_and_fixed_footer(self):
         from PySide6.QtWidgets import QLabel
         from PySide6.QtCore import QPoint

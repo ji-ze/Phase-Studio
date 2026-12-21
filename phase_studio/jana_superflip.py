@@ -3979,16 +3979,45 @@ class _JanaWorkflowWizard:
         self.powder_separation_spin.setDecimals(3)
         self.powder_separation_spin.setRange(0.001, 89.999)
         self.powder_separation_spin.setValue(1.0)
+        # (Astra consultation 2026-12-21) 0.1 matches common changes around
+        # the typical 0.5-3.0 band; typed three-decimal values and expert
+        # extremes remain fully available.
+        self.powder_separation_spin.setSingleStep(0.1)
         self.powder_separation_spin.setMinimumWidth(110)
-        # (Addendum 3.16.13) the factor is dimensionless: the tooltip now
-        # states its actual FWHM-based definition instead of "degrees 2theta".
+        # (Astra consultation 2026-12-21) lead with the plain-language rule,
+        # keep the formula and Superflip equivalence for expert verification.
         self.powder_separation_spin.setToolTip(
-            "Dimensionless multiplier on the average measured peak width: two "
-            "reflections join an overlap group while \u0394(2\u03b8) \u2264 factor \u00d7 (FWHM\u2081 + FWHM\u2082) / 2, "
-            "matching Superflip's own fwhmseparation convention. FWHM is each "
-            "reflection's declared full width at half maximum."
+            "Groups two reflections when \u0394(2\u03b8) \u2264 factor \u00d7 (FWHM\u2081 + FWHM\u2082) / 2. "
+            "At 1.0, reflections within one average FWHM join a group; lower "
+            "values group fewer reflections and higher values group more. "
+            "Typical values are 0.5\u20133.0. Equivalent to Superflip's own "
+            "fwhmseparation keyword; FWHM is each reflection's declared full "
+            "width at half maximum."
         )
-        self.powder_parameters_layout.addRow("Overlap separation factor", self.powder_separation_spin)
+        # (Astra consultation 2026-12-21) visible scale right at the editor:
+        # the value is a dimensionless multiplier of the average peak width,
+        # so the unit label sits beside the spin instead of a bare number.
+        powder_separation_row = QWidget()
+        powder_separation_row_layout = QHBoxLayout(powder_separation_row)
+        powder_separation_row_layout.setContentsMargins(0, 0, 0, 0)
+        powder_separation_row_layout.setSpacing(8)
+        powder_separation_row_layout.addWidget(self.powder_separation_spin)
+        self.powder_separation_suffix = QLabel("\u00d7 average FWHM")
+        self.powder_separation_suffix.setStyleSheet("color:#5c6f8f;")
+        powder_separation_row_layout.addWidget(self.powder_separation_suffix)
+        powder_separation_row_layout.addStretch(1)
+        self.powder_parameters_layout.addRow("Overlap grouping threshold", powder_separation_row)
+        # (Astra consultation 2026-12-21) direction, typical band and the
+        # meaning of the default stay visible in the row itself (tooltip
+        # alone is not enough for the essential interpretation).
+        self.powder_separation_helper = QLabel(
+            # (Astra verification 2026-12-21) explicit two-line break keeps the
+            # wording balanced and avoids a lone orphan word on line two.
+            "Higher = group more reflections \u00b7 typical 0.5\u20133.0\n"
+            "default 1.0 = one average peak width")
+        self.powder_separation_helper.setStyleSheet("color:#5c6f8f;")
+        self.powder_separation_helper.setWordWrap(True)
+        self.powder_parameters_layout.addRow("", self.powder_separation_helper)
         # (Addendum 3.16.13) map contribution is presented as 0-100% with a
         # slider and an editable numeric value; build_options converts back
         # to the preserved backend range 0-1 (see build_options).
