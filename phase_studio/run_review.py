@@ -109,7 +109,7 @@ def recommendation_details(recommendation):
     for index, metric in enumerate(definition.primary_metrics, 1):
         value = candidate.metrics.value(metric.key) if candidate else None
         lines.append(f'{index}. {metric.label}: {value if value is not None else "Unavailable"} ({"higher" if metric.higher_is_better else "lower"} is better).')
-    lines.append('Later metrics break ties only (tolerance 1e-12); unavailable tie-breakers are skipped. Remaining ties prefer complete artifacts, then the earliest cycle. This view does not rerank candidates.')
+    lines.append('Later metrics break ties only (tolerance 1 × 10⁻¹²); unavailable tie-breakers are skipped. Remaining ties prefer complete artifacts, then the earliest cycle. This view does not rerank candidates.')
     if 'reference' in definition.profile.value:
         lines.append('Reference-dependent assessment is not independent validation. A recommendation does not certify a crystal structure.')
     return '\n'.join(lines)

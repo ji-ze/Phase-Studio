@@ -2632,7 +2632,7 @@ class AutosolveWindow(QMainWindow):
             terminal = run_status in {"COMPLETE", "COMPLETED", "STOPPED", "CANCELLED", "ERROR"}
             if (not terminal and not waiting and stage != guided.STAGE_PREDICTING
                     and backend.current_cycle_detail.text() != preparing_detail):
-                backend.current_cycle_detail.setText(preparing_detail)
+                backend._set_cycle_detail(preparing_detail)
                 backend.current_cycle_stage_counter.setText("")
         else:
             cycle_stage_text = progress_state.display_text()
@@ -2690,13 +2690,13 @@ class AutosolveWindow(QMainWindow):
                 cycle_stage_text = "Stopped · no result passed to Jana2020"
             if running and backend.stop_now.is_set():
                 cycle_stage_text = f"{cycle_text} · Stopping"
-                backend.current_cycle_detail.setText("Stopping unfinished calculations…")
+                backend._set_cycle_detail("Stopping unfinished calculations…")
                 backend.current_cycle_stage_counter.setText("Stop requested")
                 backend.current_cycle_progress.setRange(0, 1)
                 backend.current_cycle_progress.setValue(0)
                 backend.superflip_repeat_group.setVisible(False)
             elif running:
-                backend.current_cycle_detail.setText("\n".join(operations) if operations else
+                backend._set_cycle_detail("\n".join(operations) if operations else
                     (progress_state.display_text() if progress_state is not None else preparing_detail))
                 backend.current_cycle_stage_counter.setText("Active operations" if operations else "")
                 if operations:
@@ -2713,7 +2713,7 @@ class AutosolveWindow(QMainWindow):
                         f'Workflow complete · {progress_state.cycle_index} of {progress_state.cycle_total} rounds'
                         if progress_state is not None else 'Workflow complete'
                     )
-                    backend.current_cycle_detail.setText(cycle_stage_text)
+                    backend._set_cycle_detail(cycle_stage_text)
                     backend.current_cycle_stage_counter.setText('Completed')
         self.status_headline.setText(f"{self.workflow_name} · {cycle_stage_text}")
         if not self._ordinary_dual_workflow:

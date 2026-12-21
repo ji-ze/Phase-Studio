@@ -2345,8 +2345,21 @@ class _JanaWorkflowWizard:
         if primary is not None:
             primary.setEnabled(run_enabled)
             if state == 'signin':
+                # (Addendum 3.16.23 §2, Astra batch 1) the primary action must
+                # name the same next step as the blocking state. Remember the
+                # workflow-appropriate label (page-2 construction text, e.g.
+                # "Run phasing") and restore it once the blocker clears; do
+                # NOT re-run _sync_primary_button_for_page1 here -- that
+                # method is only valid on the retired input page.
+                if getattr(self, '_pre_signin_primary_label', None) is None:
+                    self._pre_signin_primary_label = primary.text()
+                primary.setText('Sign in to run…')
                 primary.setToolTip('Opens the SharpED sign-in.')
             else:
+                prior = getattr(self, '_pre_signin_primary_label', None)
+                if prior is not None:
+                    primary.setText(prior)
+                    self._pre_signin_primary_label = None
                 primary.setToolTip('' if run_enabled else message)
 
     def _current_workflow(self) -> str:
@@ -3410,7 +3423,7 @@ class _JanaWorkflowWizard:
         self.refresh_models_button = QPushButton("Refresh")
         self.refresh_models_button.setAccessibleName("Refresh models")
         self.refresh_models_button.setToolTip("Query the SharpED server for its currently available models.")
-        self.model_status = QLabel("Loading models…")
+        self.model_status = QLabel("Loading catalogue…")
         self.model_status.setObjectName("recommendationReason")
         self.model_status.setStyleSheet("color: #52658b;")
         # (Addendum 3.16.20 §3) word wrap stays ON: a pathological long
@@ -3611,6 +3624,12 @@ class _JanaWorkflowWizard:
             origin = {'live': 'Live server catalogue', 'offline': 'Controlled offline catalogue',
                       'cached': 'Cached catalogue · Entries not reverified',
                       'pending': 'Loading catalogue'}[self.model_catalog['provenance']]
+            if self.model_catalog['provenance'] == 'pending':
+                # (Addendum 3.16.23 §2, Astra batch 1) while the catalogue is
+                # still loading the count is a provisional zero; pairing "0
+                # models" with a concrete selection in the combo reads as a
+                # contradiction. Publish the count only once loading finishes.
+                return "Loading catalogue… · Current selection retained"
             return f"{count} {'model' if count == 1 else 'models'} · {origin}"
 
         def update_model_recommendation(_value: int = 0) -> None:
@@ -3624,6 +3643,11 @@ class _JanaWorkflowWizard:
             )
             self.model_recommendation.setText(
                 "Automatically selected for " + cycle_count_text(self.cycles.value())
+                if self.model_catalog['provenance'] != 'pending' else
+                # (Addendum 3.16.23 §2, Astra batch 1) during a catalogue
+                # refresh the displayed model is only retained, not yet
+                # confirmed as the automatic recommendation.
+                "Selection retained · Refreshing model list…"
             )
             self.model_policy_error = ""
             if manual and self.model.currentIndex()<0 and self.model_cache['loaded']:
@@ -4090,9 +4114,8 @@ class _JanaWorkflowWizard:
         # (Addendum 3.16.17 §8) THE single wavelength message: one inline
         # status line directly under the (now hidden) Wavelength field,
         # reporting the automatically resolved value and its source. The
-        # former group-level availability note and the run-validation
-        # banner no
-        # longer repeat it -- run gating still enforces it (see
+        # former group-level availability note and the run-validation banner
+        # no longer repeat it -- run gating still enforces it (see
         # _powder_field_issue / _refresh_run_validation_message).
         self.powder_wavelength_status = QLabel("")
         self.powder_wavelength_status.setStyleSheet("color:#5c6f8f;")

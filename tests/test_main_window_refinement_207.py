@@ -28,7 +28,8 @@ def test_idle_and_partial_structure_presentation():
         assert window.dashboard_scroll.horizontalScrollBar().value() > 0
         window.resize(1280, 720)
         qt.processEvents()
-        assert window.inputs['manual_cell_a'].specialValueText() == 'Unset'
+        # (Astra batch 2, 2026-12-21) special-value text reads 'Not set'
+        assert window.inputs['manual_cell_a'].specialValueText() == 'Not set'
         assert window.log_text.placeholderText()
         assert not window.structure_title_texts
         assert not any(button.isEnabled() for button in window.structure_fullscreen_buttons.values())

@@ -24,7 +24,7 @@ class RecommendationDialog(QDialog):
         layout.addWidget(reason)
         definition = profile_definition(recommendation.profile)
         self.criteria = QTableWidget(len(definition.primary_metrics), 3)
-        self.criteria.setHorizontalHeaderLabels(['Criterion, in priority order', 'Recommended cycle', 'Preferred direction'])
+        self.criteria.setHorizontalHeaderLabels(['Criterion, in priority order', 'Value in recommended round', 'Preferred direction'])
         self.criteria.verticalHeader().hide()
         self.criteria.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         from .result_selection import format_result_metric

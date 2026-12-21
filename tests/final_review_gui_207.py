@@ -27,7 +27,7 @@ for result in results[:2]:p.manifest['cycles'][str(result.cycle)]={'status':'com
 backend._set_run_status('Running');backend._apply_cycle_progress_state(a.CycleProgressState(3,5,'Superflip',1,7,busy=True))
 backend.stop_btn.click();events()
 assert p.manifest['status']=='stopping_after_current_cycle' and p.manifest['finished'] is None
-assert 'Stop after current cycle requested.' in (cfg.work_dir/'log.txt').read_text(encoding='utf8')
+assert 'Stop after current round requested.' in (cfg.work_dir/'log.txt').read_text(encoding='utf8')
 backend.results=results
 p.manifest['cycles']['3']={'status':'completed','source_cycle':3,'result':safe(results[2]),'reflection_input':{}}
 state=SimpleNamespace(cfg=cfg,run_id=cfg.run_id,provenance=p,diagnostic_log=None,completed_cycles=2)

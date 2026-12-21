@@ -13,7 +13,15 @@ import numpy as np
 def structure_marker_sizes(atom_count: int):
     """Shared display-only marker areas; isolated sites stay clearly visible."""
     scale = min(1.0, (320.0 / max(1, atom_count)) ** .32)
-    return np.full(atom_count, max(24.0, 130.0 * scale), dtype=np.float64)
+    sizes = np.full(atom_count, max(24.0, 130.0 * scale), dtype=np.float64)
+    # (Addendum 3.16.23 §2, Astra batch 2) a model reduced to a handful of
+    # coincident sites has no molecular extent for the camera fit to frame;
+    # its markers are display-fixed point sizes, so a normal-scale dot reads
+    # as a near-invisible speck in the preview canvas. Raise the floor for
+    # such degenerate models so each site stays individually visible.
+    if atom_count <= 3:
+        sizes = np.maximum(sizes, 480.0)
+    return sizes
 
 
 def set_structure_viewport_clip(axis) -> None:

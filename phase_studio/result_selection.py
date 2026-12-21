@@ -24,13 +24,13 @@ from matplotlib.colors import to_rgb
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
-from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QPoint
+from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QPoint, QSize
 from PySide6.QtWidgets import (
     QApplication,
     QAbstractItemView, QButtonGroup, QDialog, QFormLayout, QGridLayout, QHBoxLayout,
     QHeaderView, QLabel, QPushButton, QSizePolicy, QSplitter, QStackedWidget,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
-    QToolButton, QToolTip, QMessageBox,
+    QToolButton, QToolTip, QMessageBox, QStyle,
     QScrollArea, QFrame, QDialogButtonBox,
 )
 
@@ -393,6 +393,10 @@ def _build_candidate_table(
     header.ensurePolished()
     header_metrics = header.fontMetrics()
     header.setMinimumSectionSize(35)
+    # (Addendum 3.16.23 §3) the sort indicator of the right-most metric
+    # column needs breathing room: leftover width flows into that column
+    # instead of leaving its header text flush against the panel edge.
+    header.setStretchLastSection(True)
     header.setSectionResizeMode(0, QHeaderView.Fixed)
     header.setSectionResizeMode(1, QHeaderView.Interactive)
     header.resizeSection(0, 40)
@@ -424,6 +428,11 @@ def _build_candidate_table(
             header_metrics.horizontalAdvance(item.text()) + 10,
             max((table.fontMetrics().horizontalAdvance(value) + 16 for value in values), default=0),
         )
+        if column == len(headers) - 1:
+            # (Addendum 3.16.23 §2, Astra batch 2) the stretched last column
+            # also carries the sort indicator; without extra allowance its
+            # header text clips mid-word ("R facto") when the pane is tight.
+            minimum += header.style().pixelMetric(QStyle.PM_HeaderMarkSize, None, header) + 12
         header.resizeSection(column, minimum)
     # (Addendum 3.16.17-B §2.2) a metric that no candidate provides (e.g.
     # Amplitude CC or C3 without reference data) must not consume a column
@@ -645,6 +654,7 @@ class ResultSelectionDialog(QDialog):
             "JANA2020 RESULT SELECTION" if jana_context else "RESULT SELECTION",
             "Compare completed maps and select the result to pass to Jana2020"
             if jana_context else "Compare completed maps and select the result to save",
+            wrap_subtitle=True,
         ))
 
         content = QWidget()
@@ -727,14 +737,15 @@ class ResultSelectionDialog(QDialog):
         summary_form.setHorizontalSpacing(12)
         summary_form.setVerticalSpacing(1)
         content_layout.addLayout(summary_form)
+        self._summary_form = summary_form
+        self._summary_entries: list[tuple[QLabel, QLabel]] = []
         self._summary_value_labels: dict[str, QLabel] = {}
         for index, label_text in enumerate(("Assessment", "Source", "Available rounds", "Recommended round", "Reference", "Holdout")):
             value_label = QLabel("")
+            value_label.setWordWrap(True)
             font = value_label.font()
             font.setBold(True)
             value_label.setFont(font)
-            column = (index % 3) * 2
-            row = index // 3
             heading = QLabel(label_text)
             if label_text not in {"Reference", "Holdout"} or (
                 label_text == "Reference" and self._reference_available
@@ -743,11 +754,11 @@ class ResultSelectionDialog(QDialog):
                     ValidationProfile.HOLDOUT_ONLY, ValidationProfile.REFERENCE_AND_HOLDOUT,
                 }
             ):
-                summary_form.addWidget(heading, row, column)
-                summary_form.addWidget(value_label, row, column + 1)
+                self._summary_entries.append((heading, value_label))
             else:
                 heading.hide(); value_label.hide()
             self._summary_value_labels[label_text] = value_label
+        self._update_summary_form_columns(False)
 
         self._warning_callout = create_callout_label("Validation needed", "", "warning", compact=True)
         self._warning_callout.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -755,9 +766,12 @@ class ResultSelectionDialog(QDialog):
         warning_policy = self._warning_callout.sizePolicy()
         warning_policy.setRetainSizeWhenHidden(False)
         self._warning_callout.setSizePolicy(warning_policy)
-        # (Addendum 3.16.17-B §2.6) one compact line; the full validation
-        # guidance moves to the tooltip instead of a two-line fixed block.
-        self._warning_callout.setFixedHeight(self._warning_callout.fontMetrics().lineSpacing() + 8)
+        # (Addendum 3.16.17-B §2.6) compact callout; the full validation
+        # guidance stays in the tooltip. (Addendum 3.16.23 §2) the callout
+        # itself must never clip: it wraps instead of being pinned to one
+        # line, so a long scientific caveat stays fully readable.
+        self._warning_callout.setWordWrap(True)
+        self._warning_callout.setMinimumHeight(self._warning_callout.fontMetrics().lineSpacing() + 8)
         self._warning_callout.setVisible(False)
 
         reason_label = QLabel("")
@@ -949,6 +963,7 @@ class ResultSelectionDialog(QDialog):
         self._metadata_label.setObjectName("autosolveReviewDetail")
         self._metadata_label.setWordWrap(True)
         metadata_row=QHBoxLayout()
+        self._metadata_row_layout = metadata_row
         metadata_row.addWidget(self._metadata_label,1)
         self._candidate_info=QToolButton()
         self._candidate_info.setText('Details')
@@ -1071,7 +1086,15 @@ class ResultSelectionDialog(QDialog):
         button_row.addStretch(1)
         button_row.addWidget(self._selected_output_summary, 1)
         button_row.addWidget(action_button)
+        # (Addendum 3.16.23 §3) extremely narrow windows move the selected
+        # output statement and the primary action to their own row; wide
+        # dialogs keep the established single-row footer unchanged.
+        action_row = QHBoxLayout()
+        action_row.setSpacing(6)
         footer_layout.addLayout(button_row)
+        footer_layout.addLayout(action_row)
+        self._footer_button_row = button_row
+        self._footer_action_row = action_row
         outer_layout.addWidget(footer, 0)
         self._footer = footer
         self._close_button = close_button
@@ -1202,8 +1225,116 @@ class ResultSelectionDialog(QDialog):
             center_if_resized=True,
         )
 
+    # Narrow-mode thresholds. Must stay ABOVE the desktop floor that
+    # fit_dialog_to_available_screen() pins on ordinary monitors (the
+    # min(760, target) class): while the wide layout is active the dialog
+    # cannot shrink below that floor, so a lower threshold could never
+    # trigger. 800 px flips to the stacked layout just before the wall.
+    _NARROW_BODY_WIDTH = 800
+    _NARROW_FOOTER_WIDTH = 800
+
+    def _update_summary_form_columns(self, narrow: bool) -> None:
+        """(Addendum 3.16.23 §3) the run summary grid uses three label/value
+        pairs per row on wide dialogs; an extremely narrow window restacks
+        them one pair per row so the grid no longer pins a ~640 px floor on
+        the whole dialog.  Values wrap instead of clipping.
+        """
+        form = getattr(self, '_summary_form', None)
+        entries = getattr(self, '_summary_entries', None)
+        if form is None or not entries:
+            return
+        columns = 2 if narrow else 3
+        while form.count():
+            form.takeAt(0)
+        for index, (heading, value_label) in enumerate(entries):
+            column = (index % columns) * 2
+            row = index // columns
+            form.addWidget(heading, row, column)
+            form.addWidget(value_label, row, column + 1)
+
+    def _update_narrow_layout(self) -> None:
+        """(Addendum 3.16.23 §3) responsive fallback for extremely narrow
+        windows.  Below the combined scientific minimum of the candidate
+        table and the structure preview the splitter stacks the table above
+        the preview, the footer wraps its summary and primary action to a
+        second row, and the desktop-geometry floor is relaxed to the
+        stacked layout's own minimum, so every essential control stays
+        fully visible without clipping.  Restoring width returns the
+        established wide layout; its visual identity is untouched.
+        """
+        summary = getattr(self, '_selected_output_summary', None)
+        rows = getattr(self, '_footer_button_row', None)
+        if summary is not None and rows is not None:
+            narrow_footer = self.width() < self._NARROW_FOOTER_WIDTH
+            in_wide_row = rows.indexOf(self._selected_output_summary) >= 0
+            if narrow_footer and in_wide_row:
+                rows.removeWidget(self._selected_output_summary)
+                rows.removeWidget(self._action_button)
+                self._footer_action_row.addWidget(self._selected_output_summary, 1)
+                self._footer_action_row.addWidget(self._action_button)
+            elif not narrow_footer and not in_wide_row:
+                self._footer_action_row.removeWidget(self._selected_output_summary)
+                self._footer_action_row.removeWidget(self._action_button)
+                rows.addWidget(self._selected_output_summary, 1)
+                rows.addWidget(self._action_button)
+        self._update_summary_form_columns(self.width() < self._NARROW_BODY_WIDTH)
+        if getattr(self, '_splitter', None) is not None:
+            target = Qt.Vertical if self.width() < self._NARROW_BODY_WIDTH else Qt.Horizontal
+            if self._splitter.orientation() != target:
+                self._splitter.setOrientation(target)
+                if target is Qt.Vertical:
+                    if getattr(self, '_wide_minimum_size', None) is None:
+                        self._wide_minimum_size = self.minimumSize()
+                    # (Addendum 3.16.23 §2/§3, Astra batch 3) in the stacked
+                    # narrow layout the expanding canvas sits above the view
+                    # toolbar and metadata caption, pushing both below the
+                    # first visible screenful. Move the canvas below the
+                    # caption so the inspection controls stay in view and the
+                    # canvas takes the remaining area; wide mode restores the
+                    # established canvas-first order untouched.
+                    self._reorder_preview_canvas(stacked=True)
+
+                    def _relax_minimum():
+                        # Deferred one event-loop turn: the layout's minimum
+                        # right after the orientation flip is still the wide
+                        # value; the settled stacked minimum governs instead.
+                        if self._splitter is not None and self._splitter.orientation() is Qt.Vertical:
+                            layout = self.layout()
+                            self.setMinimumSize(layout.minimumSize() if layout is not None else QSize(460, 400))
+                    QTimer.singleShot(0, _relax_minimum)
+                else:
+                    wide = getattr(self, '_wide_minimum_size', None)
+                    if wide is not None:
+                        self.setMinimumSize(wide)
+                    self._reorder_preview_canvas(stacked=False)
+                self._set_initial_splitter_sizes()
+
+    def _reorder_preview_canvas(self, stacked: bool) -> None:
+        """(Addendum 3.16.23 §3) canvas position follows the body orientation.
+
+        Wide layout (established identity): heading, canvas, toolbar, caption.
+        Stacked narrow layout: heading, toolbar, caption, canvas, then the
+        remaining rows -- the inspection controls must not fall below the
+        first screenful behind the expanding canvas.
+        """
+        canvas = getattr(self, '_preview_canvas', None)
+        caption_row = getattr(self, '_metadata_row_layout', None)
+        if canvas is None or caption_row is None:
+            return
+        layout = canvas.parentWidget().layout()
+        if layout is None:
+            return
+        anchor_index = layout.indexOf(caption_row)
+        if anchor_index < 0:
+            return
+        target_index = anchor_index + 1 if stacked else 1
+        if layout.indexOf(canvas) != target_index:
+            layout.removeWidget(canvas)
+            layout.insertWidget(target_index, canvas, 1)
+
     def resizeEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().resizeEvent(event)
+        self._update_narrow_layout()
         if hasattr(self,'_feedback_label'):
             self._feedback_label.setMaxLines(2 if self.height()<800 else 3)
         if hasattr(self, "_element_legend"):
@@ -1334,6 +1465,17 @@ class ResultSelectionDialog(QDialog):
         """Allocate enough table width for headings, then give preview the rest."""
         view = self._views.get(self._active_source)
         if view is None:
+            return
+        if self._splitter.orientation() == Qt.Vertical:
+            # (Addendum 3.16.23 §3) narrow stacked layout: the candidate
+            # table keeps a compact readable band, the preview the rest.
+            available = max(1, self._splitter.height() - self._splitter.handleWidth())
+            table_height = min(max(132, int(available * 0.34)), max(1, available - 160))
+            self._setting_splitter_sizes = True
+            try:
+                self._splitter.setSizes([table_height, max(1, available - table_height)])
+            finally:
+                self._setting_splitter_sizes = False
             return
         table = view.table
         header = table.horizontalHeader()
@@ -1547,11 +1689,11 @@ class ResultSelectionDialog(QDialog):
         )
         self._output_description.setText(family_explanation)
         self._reason_label.setText("★ " + view.recommendation.reason
-                                   + "  ·  ★ recommended round — highlighted row is your selection")
+                                   + "  ★ recommended round — highlighted row is your selection")
         self._reason_label.setVisible(True)
         explanation = (view.recommendation.reason + " Compare within this family in order: "
             + " → ".join(metric.label for metric in self._definition.primary_metrics)
-            + ". Each later metric breaks ties only (tolerance 1e-12). Missing tie-breakers are skipped. "
+            + ". Each later metric breaks ties only (tolerance 1 × 10⁻¹²). Missing tie-breakers are skipped. "
               "Remaining ties prefer a complete result, then the earliest cycle. Values shown are rounded; hover for precision.")
         self._summary_value_labels["Recommended round"].setToolTip(explanation)
         view.table.setToolTip("★ marks the recommendation; the highlighted row is selected. " + explanation)
@@ -1559,8 +1701,10 @@ class ResultSelectionDialog(QDialog):
         self._warning_callout.setVisible(True)
         if warning_text is not None:
             self._warning_callout.setText(f"<b>Validation required</b> · {warning_text}")
+            self._warning_callout.setToolTip(warning_text)
         else:
             self._warning_callout.setText("<b>Phase assessment</b> · Imposed amplitude agreement does not independently validate phases. Inspect and refine against original measured data.")
+            self._warning_callout.setToolTip("Imposed amplitude agreement does not independently validate phases. Inspect and refine against original measured data.")
         if view.selected is not None:
             self._render_preview(view.selected)
         else:
@@ -1641,8 +1785,10 @@ class ResultSelectionDialog(QDialog):
             )
             self._selected_output_summary.setText(
                 f"<b>{'Jana2020 handoff' if self._jana_context else 'Export'}</b> · {family}"
-                f" · Round {candidate.cycle}{threshold} · {detected} CIF preview sites"
-                f" → native Jana model {model_count} sites · {provenance_short}"
+                f" · Round {candidate.cycle}{threshold} · {detected} CIF preview"
+                f" {'site' if detected == 1 else 'sites'}"
+                f" → native Jana model {model_count}"
+                f" {'site' if model_count == 1 else 'sites'} · {provenance_short}"
             )
             transfer = (
                 "Scientific map + corresponding Jana model will be passed to Jana2020."
@@ -1657,8 +1803,8 @@ class ResultSelectionDialog(QDialog):
             detail = (
                 f"Selected for {'Jana2020' if self._jana_context else 'export'}: "
                 f"{family} · Round {candidate.cycle}{threshold}{provenance}"
-                f" · Preview: {detected} CIF sites"
-                f" · Jana model: {model_count} atomic sites (native EDMA selection)"
+                f" · Preview: {detected} CIF {'site' if detected == 1 else 'sites'}"
+                f" · Jana model: {model_count} atomic {'site' if model_count == 1 else 'sites'} (native EDMA selection)"
                 + (f"\n{transfer}" if transfer else "")
                 + "\nThe star marks the scientific recommendation; the highlighted row is your selection."
                 " Reference-backed ranking is not independent validation; refine against the measured data."
@@ -2004,7 +2150,7 @@ class ResultSelectionDialog(QDialog):
             ('EDMA ASU composition',composition or 'Unavailable'),
             ('Rendered atoms',len(atoms)),
             ('Scientific provenance', structure_site_summary(Path(candidate.structure_path), {'atoms': atoms, 'detected': detected_count, 'displayed': len(atoms), 'independent_asu_sites': candidate.detected_atom_count}, self._view_mode)),
-            ('Jana model',f'{candidate.jana_model_site_count} atomic sites'
+            ('Jana model',f'{candidate.jana_model_site_count} atomic {"site" if candidate.jana_model_site_count == 1 else "sites"}'
                 if candidate.jana_model_site_count is not None and candidate.jana_model_sha256
                 else 'prepared during handoff'),
             ('Jana model selection','Native EDMA composition/charge selection; this subset may contain fewer sites than the CIF preview. The exact native artifact is transferred without rewriting its count.'),
@@ -2020,7 +2166,7 @@ class ResultSelectionDialog(QDialog):
         # different quantity from the sites of the native EDMA Jana model
         # that the handoff exports. It must not be buried in a tooltip.
         model_line = (
-            f" · Jana model: {jana_count} atomic sites"
+            f" · Jana model: {jana_count} atomic {'site' if jana_count == 1 else 'sites'}"
             if jana_count is not None else ""
         )
         # (Addendum 3.16.18 §4) the metadata under the viewer is SHORT: the
@@ -2031,7 +2177,7 @@ class ResultSelectionDialog(QDialog):
         if jana_count is not None and detected_count is not None and jana_count != detected_count:
             count_warning = (
                 f"Site-count difference: the preview shows {detected_count:,} maxima "
-                f"but the Jana model contains {jana_count:,} sites — verify the EDMA "
+                f"but the Jana model contains {jana_count:,} {'site' if jana_count == 1 else 'sites'} — verify the EDMA "
                 "threshold before export."
             )
         warning_label = getattr(self, "_count_warning_label", None)
@@ -2039,7 +2185,7 @@ class ResultSelectionDialog(QDialog):
             warning_label.setText(count_warning)
             warning_label.setVisible(bool(count_warning))
         self._metadata_label.setText(
-            f"<b>Preview:</b> {detected_count:,} detected maxima (visualization)"
+            f"<b>Preview:</b> {detected_count:,} detected {'maximum' if detected_count == 1 else 'maxima'} (visualization)"
             f"{model_line}<br>"
             f"{html.escape(source)} · Round {candidate.cycle}{html.escape(model)}{html.escape(initialization)}"
         )
@@ -2050,7 +2196,7 @@ class ResultSelectionDialog(QDialog):
             "composition, EDMA element labels are density-ranked placeholders; "
             "independent sites are reported instead of confirmed chemistry.")
         self._threshold_status.setText(
-            f"EDMA {candidate.edma_sigma:.2f} σ · {detected_count:,} EDMA sites"
+            f"EDMA {candidate.edma_sigma:.2f} σ · {detected_count:,} EDMA {'site' if detected_count == 1 else 'sites'}"
             if candidate.edma_enabled and candidate.edma_sigma is not None else "EDMA disabled"
         )
         pending_request = self._pending_thresholds.get(self._threshold_key(candidate))

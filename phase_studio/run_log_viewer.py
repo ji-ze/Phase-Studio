@@ -30,7 +30,7 @@ class RunLogViewer(QDialog):
         for title, key in [('All events', 'all'), ('Important events', 'important'), ('Scientific results only', 'scientific'), ('Warnings and errors', 'warnings')]:
             self.kind.addItem(title, key)
         self.kind.setAccessibleName('Execution log category')
-        self.cycle_filter = QCheckBox('Selected cycle')
+        self.cycle_filter = QCheckBox('Selected round')
         self.family_filter = QCheckBox('Selected result family')
         for widget in (self.kind, self.cycle_filter, self.family_filter):
             filters.addWidget(widget)
@@ -50,7 +50,7 @@ class RunLogViewer(QDialog):
         self.text.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.text.setAccessibleName('Persisted execution events')
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(['Time', 'Severity', 'Component', 'Cycle', 'Event', 'Message'])
+        self.table.setHorizontalHeaderLabels(['Time', 'Severity', 'Component', 'Round', 'Event', 'Message'])
         self.table.verticalHeader().hide()
         self.table.setWordWrap(False)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -95,7 +95,7 @@ class RunLogViewer(QDialog):
     def set_candidate(self, candidate):
         self.cycle = candidate.cycle if candidate else None
         self.family = candidate.source if candidate else None
-        self.cycle_filter.setText(f'Selected cycle {self.cycle}' if self.cycle is not None else 'Selected cycle unavailable')
+        self.cycle_filter.setText(f'Selected round {self.cycle}' if self.cycle is not None else 'Selected round unavailable')
         self.family_filter.setText('Selected result family: '+str(self.family or 'unavailable'))
         self.cycle_filter.setEnabled(self.cycle is not None)
         self.family_filter.setEnabled(self.family is not None)

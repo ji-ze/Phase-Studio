@@ -122,8 +122,10 @@ def _top(win, dialog, result, report, completeness=False):
         body.insertLayout(0,identity_row)
     else:
         body.addWidget(summary)
-    count = QLabel(f'Parsed records: {report.count("parsed_records"):,} · Literal unique HKL: {report.count("literal_unique"):,}')
-    count.setToolTip('Parsed records and distinct literal (h, k, l) indices. Symmetry-independent orbits and their definitions are in Advanced Diagnostics.')
+    # (Addendum 3.16.23 §2, Astra batch 1) "literal" is Superflip's own file
+    # vocabulary, not the user's; the value counts distinct (h, k, l) records.
+    count = QLabel(f'Parsed records: {report.count("parsed_records"):,} · Distinct HKL: {report.count("literal_unique"):,}')
+    count.setToolTip('Parsed records and distinct (h, k, l) index records before symmetry reduction. Symmetry-independent orbits and their definitions are in Advanced Diagnostics.')
     dialog.hkl_integrity_summary = count
     count.setWordWrap(True)
     body.addWidget(count)
@@ -916,9 +918,13 @@ def validation_dialog(win, result):
         integrity_text += ' · Some checks unavailable'
     from collections import Counter
     severity_counts = Counter(severity for severity, _text in report.warnings)
-    summary = QLabel('Input diagnostics: ' + str(len(report.warnings)) + ' categories · ' +
+    category_count = len(report.warnings)
+    summary = QLabel('Input diagnostics: ' + str(category_count) +
+        (' category · ' if category_count == 1 else ' categories · ') +
         ' · '.join(f'{severity_counts[severity]} {label}' for severity, label in
-                   [('ERROR','errors'),('WARNING','warnings'),('INFO','informational')]) +
+                   [('ERROR','error' if severity_counts['ERROR'] == 1 else 'errors'),
+                    ('WARNING','warning' if severity_counts['WARNING'] == 1 else 'warnings'),
+                    ('INFO','informational note' if severity_counts['INFO'] == 1 else 'informational notes')]) +
         f'\nInvalid values: {report.count("invalid_values")} · Rejected records: {report.count("rejected_records")}')
     summary.setToolTip('Original overlapping findings: ' + integrity_text +
         '. Category totals are not counts of invalid records. These checks do not establish experimental validity.')
@@ -1442,6 +1448,20 @@ def _overlap_metrics(report, percentage_digits=2):
     return widget
 
 
+def _apply_measured_shell_widths(table) -> None:
+    """(Addendum 3.16.23 §2, Astra batch 2) size every shell-table section to
+    at least its header text so headers never clip mid-word at the pane edge;
+    narrower panes scroll instead of truncating a label. Equal-width Stretch
+    forced long labels (e.g. "mean significance") into mid-word cuts."""
+    header = table.horizontalHeader()
+    header.setSectionResizeMode(QHeaderView.Interactive)
+    metrics = header.fontMetrics()
+    for column in range(table.columnCount()):
+        item = table.horizontalHeaderItem(column)
+        needed = metrics.horizontalAdvance(item.text() if item is not None else '') + 24
+        table.setColumnWidth(column, max(needed, 86))
+
+
 class _CompletenessDialog(QDialog):
     """Persist only presentation geometry; always clamp restored native frames."""
     def __init__(self,parent):
@@ -1905,7 +1925,7 @@ def completeness_dialog(win, analysis):
     table.verticalHeader().setDefaultSectionSize(24)
     install_scientific_headers(table)
     table.setHorizontalHeaderLabels([label for _,label in columns])
-    table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+    _apply_measured_shell_widths(table)
     for j,(key,label) in enumerate(columns):
         table.horizontalHeaderItem(j).setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         table.horizontalHeaderItem(j).setToolTip(scientific_tooltip('FWHM units: '+units if key=='mean_fwhm' else SIGNED_CONVENTION if key=='mean_f_over_sigma' else report.methods[0] if key in {'observed','theory','coverage'} else label+'; full precision is retained in CSV and JSON exports.'))
@@ -1957,7 +1977,7 @@ def completeness_dialog(win, analysis):
                 item.setToolTip(scientific_tooltip(f'Bin {i+1}: '+resolution_interval(record['lo'],record['hi'],bool(resolution_axis.currentData()))+'\nValue: '+repr(value)))
                 item.setData(Qt.UserRole+1,i)
                 table.setItem(i,j,item)
-        table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        _apply_measured_shell_widths(table)
         bins_title.setText(scientific_text('RESOLUTION BINS · '+('d (Å)' if resolution_axis.currentData() else 'sinθ/λ (Å⁻¹)')+' · ' + ('overlap records' if is_overlap else 'indexed coverage')))
         bins_title.setToolTip('Intervals are (lower, upper], identical to the plot. Cross-bin groups contribute each record in its own interval. Group counts are omitted: no new group-to-bin convention. Intensity fraction uses finite nonnegative input intensity within the interval.')
         dialog.hkl_bin_columns = selected_columns

@@ -1,5 +1,5 @@
 """Bounded, accessible metadata owned by one structural panel."""
-from PySide6.QtCore import Qt, QEvent
+from PySide6.QtCore import Qt, QEvent, QSize
 from PySide6.QtWidgets import QLabel, QSizePolicy, QDialog, QVBoxLayout, QPlainTextEdit, QDialogButtonBox, QApplication
 
 
@@ -14,6 +14,14 @@ class PanelMetadataLabel(QLabel):
         self.setMinimumWidth(0)
         self.setContentsMargins(4, 2, 4, 2)
         self.setMaxLines(3)
+
+    def minimumSizeHint(self):
+        # The label re-wraps and elides its own text to any width (see
+        # _wrap), so the inherited QLabel hint -- the full unwrapped text
+        # width -- must not leak into layouts: it pinned resizable panels
+        # (Addendum 3.16.23 §3, narrow Result Selection) to a wide floor.
+        height = self.minimumHeight() if self.minimumHeight() > 0 else super().minimumSizeHint().height()
+        return QSize(1, height)
 
     def setMaxLines(self, count):
         self._max_lines = max(1, int(count))

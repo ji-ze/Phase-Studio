@@ -729,7 +729,7 @@ def create_phase_studio_brand_header() -> QWidget:
     return brand_header
 
 
-def create_phase_studio_context_banner(title: str, subtitle: str, badge: Optional[QWidget] = None) -> QWidget:
+def create_phase_studio_context_banner(title: str, subtitle: str, badge: Optional[QWidget] = None, *, wrap_subtitle: bool = False) -> QWidget:
     """A compact navy context banner using the same visual language as the
     main window's "RUN OVERVIEW" banner (#dashboardHeader/#dashboardTitle/
     #dashboardSubtitle in ui_style.py), reused for Jana2020 Wizard page
@@ -746,6 +746,15 @@ def create_phase_studio_context_banner(title: str, subtitle: str, badge: Optiona
     banner_subtitle = QLabel(subtitle)
     banner_subtitle.setObjectName("dashboardSubtitle")
     banner_subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+    # (Addendum 3.16.23 §3) a long subtitle must not pin the banner's
+    # minimum width: the floor stays low for narrow windows.
+    banner_subtitle.setMinimumWidth(0)
+    if wrap_subtitle:
+        # Opt-in only: word-wrap engages Qt's height-for-width chain, which
+        # changes how layouts distribute vertical space. Callers whose
+        # chrome relies on a fixed banner height (the Jana2020 Wizard fits
+        # its scroll area to the exact chrome height) must keep the default.
+        banner_subtitle.setWordWrap(True)
     banner_text.addWidget(banner_title)
     banner_text.addWidget(banner_subtitle)
     banner_layout.addLayout(banner_text, 1)

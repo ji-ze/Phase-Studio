@@ -80,7 +80,10 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         pump();stable()
         assert state['calls']==1 and w.model.currentText()==seed and not w.model_user_picked['value']
         assert w.context_subtitle_label.text()=='Configure charge flipping and SharpED processing'
-        assert w.primary_button.text()=='Run phasing'
+        # (Astra batch 1, Addendum 3.16.23 §2) in the not-signed-in capture
+        # state the primary action names its actual next step; it becomes
+        # 'Run phasing' again once a SharpED access key is present.
+        assert w.primary_button.text()=='Sign in to run…'
         assert w.connection_status.text()=='Not signed in · model discovery is public'
         assert w.sharped_body.isHidden()
         if factor==1:snap('02-automatic-model',w)

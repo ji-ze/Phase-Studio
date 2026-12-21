@@ -928,12 +928,12 @@ QLabel#helpCallout[calloutKind="tip"], QLabel#settingsCallout[calloutKind="tip"]
     border-left: 2px solid #b7cbe8;
 }
 QWidget#metadataErrorPanel {
-    background-color: #f7f9fc;
+    background-color: #faf3e8;
     border: none;
-    border-left: 3px solid #8fb6da;
+    border-left: 3px solid #9c5d10;
 }
 QLabel#metadataErrorText {
-    color: #14204a;
+    color: #6b4a12;
     background-color: transparent;
     font-size: 9pt;
 }

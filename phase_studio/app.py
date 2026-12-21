@@ -1290,7 +1290,9 @@ def run_overview_step_label(stage: str) -> str:
         return label
     text = str(stage)
     if text.startswith("EDMA · "):
-        return f"EDMA peak analysis · {text[len('EDMA · '):].lower()}"
+        # (Addendum 3.16.23 §2, Astra batch 2) keep the map source's product
+        # capitalisation ("SharpED map"), do not lowercase it.
+        return f"EDMA peak analysis · {text[len('EDMA · '):]}"
     return text
 
 
@@ -9955,7 +9957,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.status_badge.setObjectName("statusBadge")
         self.status_badge.setAlignment(Qt.AlignCenter)
         run_overview_banner = create_phase_studio_context_banner(
-            "RUN OVERVIEW", "Phasing progress and results", badge=self.status_badge
+            "RUN OVERVIEW", "Phasing progress and results", badge=self.status_badge, wrap_subtitle=True
         )
 
         # 2.0.8 (Addendum 3.15.12 P0.6): compact space-group provenance
@@ -10122,7 +10124,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             When launched from the Jana2020 Workflow Wizard, completed results can
             be selected and sent back with <b>Pass to Jana2020</b>.</p>
             <p>Jana developers integrate the complete Phase Studio
-            developer ONEDIR package containing Phase_studio.exe and its complete _internal runtime. Do not replace the scientific Superflip executable.</p>
+            application package containing Phase_studio.exe and its full runtime. Do not replace the scientific Superflip executable.</p>
         """)
         self._add_back_to_contents(jana_integration_layout)
         from phase_studio.legal_content import overview_html
@@ -10167,10 +10169,15 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._add_text(sharped_api_form, "sharped_api_token", "SharpED access key", os.environ.get("SHARPED_API_TOKEN", ""))
         try:
             self.inputs["sharped_api_token"].setEchoMode(QLineEdit.Password)  # type: ignore[attr-defined]
+            # (Addendum 3.16.23 §2, Astra batch 1) an empty key field must say
+            # so, instead of reading the same as a never-set and a cleared key.
+            self.inputs["sharped_api_token"].setPlaceholderText("Not set")  # type: ignore[attr-defined]
         except Exception:
             pass
         token_link_row = QHBoxLayout()
-        self.sharped_account_button = QPushButton("Account access…")
+        # (Addendum 3.16.23 §2, Astra batch 1) same wording as the wizard's
+        # sign-in flow for the same account action.
+        self.sharped_account_button = QPushButton("Sign in…")
         self.sharped_account_button.clicked.connect(self._manage_sharped_access)
         token_link_row.addWidget(self.sharped_account_button)
         token_link_row.addStretch(1)
@@ -10256,7 +10263,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         edma_tab = self._add_settings_tab("EDMA", advanced=True)
         self._create_settings_page_header(edma_tab, "EDMA", "edma")
         peak_form = self._add_form_group(edma_tab, "Peak extraction")
-        self._add_dspin(peak_form, "plimit_superflip", "Superflip threshold", NORMAL_EDMA_THRESHOLD_SIGMA, 0.0, 100.0, 0.1, 3)
+        self._add_dspin(peak_form, "plimit_superflip", "Superflip threshold (σ)", NORMAL_EDMA_THRESHOLD_SIGMA, 0.0, 100.0, 0.1, 3)
         self._add_dspin(peak_form, "plimit_deblur", "SharpED threshold (σ)", NORMAL_EDMA_THRESHOLD_SIGMA, 0.0, 100.0, 0.1, 3)
         self._add_text(peak_form, "edma_maxima", "Maxima selection", "all")
         self._add_text(peak_form, "edma_numberofatoms", "Atom-count mode", "composition")
@@ -10267,7 +10274,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._add_checkbox(symmetry_form, "edma_centerofcharge", "Use center of charge", True, align_with_fields=True)
 
         chemical_form = self._add_form_group(edma_tab, "Chemical filtering")
-        self._add_text(chemical_form, "edma_chlimit", "Charge limit", "0.2500")
+        # (Addendum 3.16.23 §2, Astra batch 1) chlimit is a fraction of the
+        # basin's maximum density (EDMA manual 4.3.8); the label states the
+        # scale in the same style as the adjacent chlimlist field.
+        self._add_text(chemical_form, "edma_chlimit", "Charge limit (relative)", "0.2500")
         self._add_text(chemical_form, "edma_chlimlist", "Charge-list threshold", "0.0057 relative")
 
         edma_extra_form = self._add_form_group(edma_tab, "Additional keywords")
@@ -10492,9 +10502,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         current_cycle_header.addStretch(1)
         current_cycle_header.addWidget(self.current_cycle_stage_counter)
         run_status_layout.addLayout(current_cycle_header)
-        self.current_cycle_detail = QLabel("Idle")
+        self.current_cycle_detail = QLabel("")
         self.current_cycle_detail.setObjectName("currentCycleDetail")
         self.current_cycle_detail.setWordWrap(True)
+        self.current_cycle_detail.setVisible(False)
         run_status_layout.addWidget(self.current_cycle_detail)
         # Secondary, subordinate line for Superflip's own live repeatmode
         # progress (e.g. "Superflip repeat 17 of 50"). Hidden whenever there
@@ -10586,7 +10597,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             figure = Figure(figsize=(7.5, 3.5), dpi=100)
             canvas = FigureCanvas(figure)
             canvas.setObjectName("metricsCanvas")
-            canvas.setMinimumHeight(190)
+            # (Addendum 3.16.23 §2, Astra batch 2) 164 keeps the plot readable
+            # while letting the whole dashboard (banner + three sections +
+            # execution log) fit a standard 880 px desktop window without
+            # the log heading falling half-clipped below the fold.
+            canvas.setMinimumHeight(164)
             canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
             canvas.mpl_connect("resize_event", lambda _event, k=key: self._layout_metrics_figure(k))
             canvas.setToolTip("")
@@ -10914,7 +10929,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.structure_figure = Figure(figsize=(7.5, 3.0), dpi=100)
         self.structure_canvas = FigureCanvas(self.structure_figure)
         self.structure_canvas.setObjectName("structureCanvas")
-        self.structure_canvas.setMinimumHeight(200)
+        # (Addendum 3.16.23 §2, Astra batch 2) 170 matches the metrics canvas
+        # floor so the full dashboard fits a 1440x900-class desktop without
+        # the execution log crossing the fold; the canvas still expands to
+        # fill all available space in normal use.
+        self.structure_canvas.setMinimumHeight(170)
         self.structure_canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.structure_canvas.setToolTip("")
         self.structure_canvas.mpl_connect("resize_event", lambda _event: self._layout_structure_figure())
@@ -10962,12 +10981,15 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.run_steps_rows = QVBoxLayout()
         self.run_steps_rows.setSpacing(6)
         steps_layout.addLayout(self.run_steps_rows)
-        steps_layout.addStretch(1)
+        # (Addendum 3.16.23 §2, Astra batch 2) the explanatory footnote sits
+        # directly under the step rows; the stretch (if any space remains)
+        # comes after it, never between them.
         self.run_steps_footnote = QLabel(
             "Step states come from the pipeline's own stage reports; "
             "nothing is marked complete before it finishes.")
         self.run_steps_footnote.setStyleSheet("color:#7c8aa5; font-size:11px;")
         steps_layout.addWidget(self.run_steps_footnote)
+        steps_layout.addStretch(1)
         self.run_steps_overview.setVisible(False)
         structure_layout.addWidget(self.run_steps_overview, 1)
         self.result_splitter.addWidget(structure_section)
@@ -11036,6 +11058,20 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             row_layout.addStretch(1)
             rows.addWidget(row)
         self.run_steps_round_label.setText(f"Round {state.cycle_index} of {state.cycle_total}")
+        # (Addendum 3.16.23 §2, Astra batch 2) the workflow card hugs its
+        # content: capping the panel to the layout minimum keeps the
+        # footnote next to the steps instead of leaving a ~430 px dead band
+        # inside the colored card (which also pushed the execution log
+        # off-screen). Deferred to the next event-loop pass: activate() on
+        # the just-rebuilt rows returns a stale minimum until the new row
+        # widgets are laid out.
+        def _cap_run_steps_panel() -> None:
+            steps_layout = self.run_steps_overview.layout()
+            steps_layout.activate()
+            floor = steps_layout.totalMinimumSize().height()
+            self.run_steps_overview.setMaximumHeight(floor + 4)
+
+        QTimer.singleShot(0, _cap_run_steps_panel)
 
     def _set_run_steps_overview_visible(self, visible: bool) -> None:
         """(Addendum 3.16.20 §5) swap the viewer body for the workflow-steps
@@ -11355,7 +11391,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.log_text.setReadOnly(True)
         self.log_text.setPlaceholderText("Execution events and diagnostic messages will appear here.")
         self.log_text.setLineWrapMode(QTextEdit.NoWrap)
-        self.log_text.setMinimumHeight(100)
+        # (Addendum 3.16.23 §2, Astra batch 2) reduced from 100 so the log
+        # heading and its first lines stay inside a standard 880 px window.
+        self.log_text.setMinimumHeight(80)
         self.log_text.setToolTip("")
         log_layout.addWidget(self.log_text, 1)
         self.result_splitter.addWidget(log_section)
@@ -11537,7 +11575,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             control.setRange(0.0, 10000.0 if "cell_" in key and not key.endswith(("alpha", "beta", "gamma")) else 179.99999)
             control.setDecimals(5)
             control.setSingleStep(0.1)
-            control.setSpecialValueText("Unset")
+            control.setSpecialValueText("Not set")
             control.setValue(0.0)
             manual_layout.addWidget(label, row, column)
             manual_layout.addWidget(control, row, column + 1)
@@ -13301,7 +13339,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.progress_bar.setValue(0)
         self._set_overall_progress_text("Idle")
         self._cycle_progress_state = None
-        self.current_cycle_detail.setText("Idle")
+        # (Addendum 3.16.23 §2, Astra batches 1–2) at rest the detail line
+        # would only repeat the stage counter's "Idle": hide it instead of
+        # duplicating the state. Any real state text makes it visible again.
+        self._set_cycle_detail("")
         self.current_cycle_stage_counter.setText("Idle")
         self.current_cycle_progress.setRange(0, 1)
         self.current_cycle_progress.setValue(0)
@@ -13711,9 +13752,12 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             self.current_cycle_progress.setValue(completed_stages)
         display_text = state.display_text()
         if self.stop_after_cycle.is_set():
-            stop_detail = "Stopping immediately…" if self.stop_now.is_set() else "Stopping after current cycle…"
+            # (Addendum 3.16.23 §2, Astra batch 2) the acknowledgment must be
+            # complete and use the same "round" term as "Stop after round" and
+            # "Round N of M" -- not "cycle" -- and must name the round.
+            stop_detail = "Stopping immediately…" if self.stop_now.is_set() else f"Stopping after round {int(state.cycle_index)}"
             display_text = f"{display_text} · {stop_detail}"
-        self.current_cycle_detail.setText(display_text)
+        self._set_cycle_detail(display_text)
         self.current_cycle_stage_counter.setText(
             "Completed" if state.complete else f"Stage {state.stage_index} of {stage_total}"
         )
@@ -13736,13 +13780,22 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.superflip_repeat_progress.setValue(sub_index)
         self.superflip_repeat_group.setVisible(True)
 
+    def _set_cycle_detail(self, text: str) -> None:
+        """(Addendum 3.16.23 §2) the detail line is hidden when empty.
+
+        An empty detail (idle rest state) must not duplicate the stage
+        counter's state; every meaningful state text restores visibility.
+        """
+        self.current_cycle_detail.setText(text)
+        self.current_cycle_detail.setVisible(bool(text.strip()))
+
     def _annotate_cycle_progress(self, detail: str) -> None:
         state = self._cycle_progress_state
         if state is None:
-            self.current_cycle_detail.setText(str(detail))
+            self._set_cycle_detail(str(detail))
             return
         text = state.display_text()
-        self.current_cycle_detail.setText(f"{text} · {detail}" if detail else text)
+        self._set_cycle_detail(f"{text} · {detail}" if detail else text)
 
     def _set_terminal_cycle_state(self, terminal: str) -> None:
         """Preserve the last reached stage without retaining active-state wording."""
@@ -13752,7 +13805,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             self.current_cycle_progress.setRange(0, 1)
             self.current_cycle_progress.setValue(0)
             self.current_cycle_stage_counter.setText(terminal)
-            self.current_cycle_detail.setText("Stopped after current cycle" if terminal == "Stopped" else terminal)
+            self._set_cycle_detail("Stopped" if terminal == "Stopped" else terminal)
             return
 
         stage_total = max(1, int(state.stage_total))
@@ -13766,7 +13819,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             "EDMA · SharpED map": "EDMA · Structure prediction",
         }.get(state.stage_name, state.stage_name)
         parts = [f"Round {state.cycle_index} of {state.cycle_total}", f"{stage_name} {outcome}"]
-        self.current_cycle_detail.setText(" · ".join(parts))
+        self._set_cycle_detail(" · ".join(parts))
 
     def _finish_cancelled_run(self) -> None:
         """Apply the single user-facing terminal state for either stop action."""
@@ -14036,12 +14089,17 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
 
     def request_stop_after_cycle(self) -> None:
         self.stop_after_cycle.set()
-        self._annotate_cycle_progress("Stopping after current cycle…")
+        # (Addendum 3.16.23 §2, Astra batch 2) round terminology, matching the
+        # "Stop after round" control and the "Round N of M" progress display.
+        cycle_index = getattr(self._cycle_progress_state, "cycle_index", None)
+        stop_detail = (f"Stopping after round {int(cycle_index)}"
+                       if cycle_index else "Stopping after current round…")
+        self._annotate_cycle_progress(stop_detail)
         self._update_action_states()
         self._show_stopping_badge()
         cycle = getattr(self._cycle_progress_state, 'cycle_index', None)
-        self._append_execution_log("Stop after current cycle requested.", level="STEP", event_type="STOP_REQUESTED", cycle=cycle)
-        self._append_execution_log("Finishing the current cycle before stopping; completed results will be retained.", level="STEP", event_type="FINISHING_CURRENT_CYCLE", cycle=cycle)
+        self._append_execution_log("Stop after current round requested.", level="STEP", event_type="STOP_REQUESTED", cycle=cycle)
+        self._append_execution_log("Finishing the current round before stopping; completed results will be retained.", level="STEP", event_type="FINISHING_CURRENT_CYCLE", cycle=cycle)
 
     def request_autosolve_pass_now(self) -> None:
         """AutosolveWindow's "Pass to Jana2020": stop the active work
@@ -14290,7 +14348,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             row = self.inputs.get("work_dir")
             return [ErrorAction("Choose folder…", row.browse, True)] if isinstance(row, PathRow) else []
         if category == "sharped_authentication":
-            return [ErrorAction("Account access…", self._manage_sharped_access, True)]
+            return [ErrorAction("Sign in…", self._manage_sharped_access, True)]
         if category in {"sharped_model_missing", "sharped_catalogue"}:
             return [ErrorAction("Try again", lambda: (
                 setattr(self, "_retry_model_preflight", True)
@@ -14602,7 +14660,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     self._set_overall_progress_value(0)
                     self._set_overall_progress_text("Running")
                     self.current_cycle_progress.setRange(0, 0)
-                    self.current_cycle_detail.setText(f"Round 1 of {total} · Preparing round")
+                    self._set_cycle_detail(f"Round 1 of {total} · Preparing round")
                     self.current_cycle_stage_counter.setText("Preparing")
                     self._apply_superflip_repeat_state(None)
                 elif kind == "cycle_progress":
@@ -14655,7 +14713,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                         self.progress_bar.setValue(int(payload))
                     self._set_overall_progress_text("Complete")
                     if self._cycle_progress_state is None:
-                        self.current_cycle_detail.setText("Workflow complete")
+                        self._set_cycle_detail("Workflow complete")
                         self.current_cycle_stage_counter.setText("Completed")
                     self.run_btn.setEnabled(True)
                     self.run_btn.setText("Run phasing")
@@ -15213,7 +15271,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.autosolve_activity = ""
         self.current_cycle_progress.setRange(0, 1)
         self.current_cycle_progress.setValue(0)
-        self.current_cycle_detail.setText(text)
+        self._set_cycle_detail(text)
         self.current_cycle_stage_counter.setText("")
         self._apply_superflip_repeat_state(None)
         self._set_overall_progress_text(text)
@@ -15322,7 +15380,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         activity = f"{panel.title} · EDMA {guided.format_sigma(new_sigma)} · recalculating structure"
         self.autosolve_activity = activity
         self._cycle_progress_state = None
-        self.current_cycle_detail.setText(activity)
+        self._set_cycle_detail(activity)
         self.current_cycle_stage_counter.setText("EDMA")
         self.current_cycle_progress.setRange(0, 0)
         map_label = "Charge-flipping solution (Superflip) map" if role == guided.ROLE_OBSERVED else "Structure prediction map"
@@ -17411,7 +17469,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._set_overall_progress_text("Running")
         self._cycle_progress_state = None
         self.current_cycle_progress.setRange(0, 0)
-        self.current_cycle_detail.setText("Validating input and preparing Superflip files…")
+        self._set_cycle_detail("Validating input and preparing Superflip files…")
         self.current_cycle_stage_counter.setText("Preparing")
         self._set_run_status("Running")
         self.run_btn.setEnabled(False)
@@ -17472,7 +17530,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._set_overall_progress_text("Running")
         self._cycle_progress_state = None
         self.current_cycle_progress.setRange(0, 0)
-        self.current_cycle_detail.setText("Resuming workflow…")
+        self._set_cycle_detail("Resuming workflow…")
         self.current_cycle_stage_counter.setText("Preparing")
         self._set_run_status("Running")
         self.run_btn.setEnabled(False)
