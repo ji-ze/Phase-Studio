@@ -261,14 +261,16 @@ def bond_graph_problems(
     coords: np.ndarray,
     bonds: Sequence[Tuple[int, int]],
     max_length: float = MAX_BOND_LENGTH_ANGSTROM,
+    elements: Optional[Sequence[str]] = None,
 ) -> List[str]:
     """Bond-count/graph sanity check for what is about to be DRAWN: returns
     a list of human-readable problems (empty == sane). Catches every way the
     earlier all-to-all failure could come back -- an O(N^2) bond count, the
-    same pair drawn twice, a self-bond, a "bond" longer than the hard
-    length cap, or two coincident atom copies (a symmetry mate re-added on
-    top of an equivalent atom, which then bonds to everything its twin
-    bonds to)."""
+    same pair drawn twice, a self-bond, a "bond" longer than the allowed
+    length cap (the covalent hard cap, or the metal-anion coordination
+    cutoff for metal-anion pairs), or two coincident atom copies (a symmetry
+    mate re-added on top of an equivalent atom, which then bonds to
+    everything its twin bonds to)."""
     problems: List[str] = []
     if not _bond_count_is_sane(n_atoms, len(bonds)):
         problems.append(f"{len(bonds)} bonds for {n_atoms} atoms exceeds {MAX_BONDS_PER_ATOM} per atom")
@@ -283,8 +285,13 @@ def bond_graph_problems(
         lengths = np.linalg.norm(
             coords[[j for _i, j in normalized]] - coords[[i for i, _j in normalized]], axis=1
         )
-        if float(np.max(lengths)) > max_length + 1.0e-6:
-            problems.append("bond longer than the hard length cap")
+        caps = np.full(len(normalized), max_length)
+        if elements is not None and len(elements) == n_atoms:
+            for position, (i, j) in enumerate(normalized):
+                if _is_metal_anion_pair(elements[i], elements[j]):
+                    caps[position] = max(max_length, METAL_ANION_BOND_CUTOFF_ANGSTROM)
+        if bool(np.any(lengths > caps + 1.0e-6)):
+            problems.append("bond longer than the allowed length cap")
     if n_atoms > 1:
         rounded = {tuple(np.round(c, 2)) for c in coords}
         if len(rounded) != n_atoms:
@@ -313,6 +320,96 @@ def _orthogonalize_frac(cell: gemmi.UnitCell, frac: np.ndarray) -> np.ndarray:
 
 def _covalent_radius(element: str) -> float:
     return float(gemmi.Element(clean_element_symbol(element)).covalent_r or 0.75)
+
+
+# Metal-anion coordination bonds are much longer than any covalent-radius sum
+# predicts: Pb-O in anglesite measures 2.53-2.98 A, Ba-O reaches ~3.2 A, well
+# past 1.15*(1.46+0.66)=2.44 A (and the 2.6 A cap).  A purely covalent rule
+# therefore leaves heavy cations permanently unbonded, and the
+# Complete-molecules view silently drops them from the molecular content --
+# the user sees unjoined atoms exactly in that mode.  Metal-anion pairs use
+# the crystallographic first-coordination-sphere display cutoff instead.
+# Presentation-only: EDMA, metrics, composition, and the Jana handoff never
+# consult these limits.
+METAL_ANION_BOND_CUTOFF_ANGSTROM = 3.2
+_COORDINATION_ANIONS = frozenset({"O", "N", "S", "F", "Cl", "Br", "I"})
+
+
+# Symmetry mates of a site lying on (or within peak-resolution of) a special
+# position land a fraction of an angstrom from the site itself.  They are
+# not chemically distinct atoms: admitting both copies makes the bonded
+# graph self-contradictory (each twin bonds the other's neighbours under a
+# different lattice shift), the periodic unwrap then places bonded pairs
+# several angstroms apart, and the sanity gate correctly discards every
+# bond.  Reject any pool image closer than this to an atom already in the
+# component.  Presentation-only (see METAL_ANION_BOND_CUTOFF_ANGSTROM).
+SPECIAL_POSITION_MATE_SEPARATION_ANGSTROM = 0.5
+
+
+def _is_metal_element(element: str) -> bool:
+    try:
+        return bool(gemmi.Element(clean_element_symbol(element)).is_metal)
+    except (ValueError, RuntimeError):
+        return False
+
+
+def _is_metal_anion_pair(element_a: str, element_b: str) -> bool:
+    a = clean_element_symbol(element_a)
+    b = clean_element_symbol(element_b)
+    if (a in _COORDINATION_ANIONS) == (b in _COORDINATION_ANIONS):
+        return False
+    metal = b if a in _COORDINATION_ANIONS else a
+    return _is_metal_element(metal)
+
+
+def _direct_distance_bonds(
+    elements: Sequence[str],
+    coords: np.ndarray,
+    tolerance: float,
+    max_length: float,
+) -> List[Tuple[int, int]]:
+    """Bonds between atoms at their AS-DRAWN coordinates: two atoms closer
+    than their pair limit in the drawn packing are bonded on screen.  Used
+    for the final drawable graph, where the placement itself already
+    guarantees parent-child adjacency (see build_complete_molecule_view)."""
+    n = len(elements)
+    if n < 2:
+        return []
+    radii = np.asarray([_covalent_radius(e) for e in elements], dtype=np.float64)
+    metal = np.asarray([_is_metal_element(e) for e in elements], dtype=bool)
+    anion = np.asarray([clean_element_symbol(e) in _COORDINATION_ANIONS for e in elements], dtype=bool)
+    bonds: List[Tuple[int, int]] = []
+    for i in range(n - 1):
+        distances = np.linalg.norm(coords[i + 1:] - coords[i], axis=1)
+        limits = _pair_bond_limits(
+            elements[i], radii[i + 1:], metal[i + 1:], anion[i + 1:],
+            tolerance, max_length,
+        )
+        for offset in np.nonzero((distances > 1.0e-3) & (distances <= limits))[0]:
+            bonds.append((i, i + 1 + int(offset)))
+    return bonds
+
+
+def _pair_bond_limits(
+    element: str,
+    candidate_radii: np.ndarray,
+    candidate_metal: np.ndarray,
+    candidate_anion: np.ndarray,
+    tolerance: float,
+    max_length: float,
+) -> np.ndarray:
+    """Per-pair bond limits: covalent rule, extended for metal-anion pairs."""
+    limits = np.minimum(
+        max_length, tolerance * (_covalent_radius(element) + candidate_radii)
+    )
+    element_anion = clean_element_symbol(element) in _COORDINATION_ANIONS
+    coordination = (
+        (_is_metal_element(element) & candidate_anion)
+        | (element_anion & candidate_metal)
+    )
+    return np.where(
+        coordination, np.maximum(limits, METAL_ANION_BOND_CUTOFF_ANGSTROM), limits
+    )
 
 
 class _NeighborGrid:
@@ -409,6 +506,9 @@ def periodic_connectivity_unwrap(
     orth, vec, frac_of = _cell_matrices(cell)
     frac = np.asarray([a.frac for a in atoms], dtype=np.float64)
     radii = np.asarray([_covalent_radius(a.element) for a in atoms], dtype=np.float64)
+    elements = [clean_element_symbol(a.element) for a in atoms]
+    metal = np.asarray([_is_metal_element(e) for e in elements], dtype=bool)
+    anion = np.asarray([e in _COORDINATION_ANIONS for e in elements], dtype=bool)
     adjacency: List[List[Tuple[int, np.ndarray]]] = [[] for _ in atoms]
     bonds: List[Tuple[int, int]] = []
     neighbors = np.asarray([(dx,dy,dz) for dx in (-1,0,1)
@@ -422,7 +522,9 @@ def periodic_connectivity_unwrap(
         distances = np.linalg.norm(deltas@orth.T,axis=2)
         choices = np.argmin(distances,axis=1)
         minima = np.partition(distances,1,axis=1)[:,:2]
-        limits = np.minimum(max_length,tolerance*(radii[i]+radii[i+1:]))
+        limits = _pair_bond_limits(
+            elements[i], radii[i+1:], metal[i+1:], anion[i+1:], tolerance, max_length
+        )
         for offset, choice in enumerate(choices):
             j=i+1+offset
             best_distance=float(distances[offset,choice]);best_shift=shifts[offset,choice]
@@ -571,6 +673,9 @@ def build_complete_molecule_view(
     pool_frac_array = np.asarray(pool_frac, dtype=np.float64)
     pool_coords = pool_frac_array @ orth.T + vec
     pool_radii = np.asarray([_covalent_radius(a.element) for a in pool_atoms], dtype=np.float64)
+    pool_elements = [clean_element_symbol(a.element) for a in pool_atoms]
+    pool_metal = np.asarray([_is_metal_element(e) for e in pool_elements], dtype=bool)
+    pool_anion = np.asarray([e in _COORDINATION_ANIONS for e in pool_elements], dtype=bool)
     grid = _NeighborGrid(pool_coords, max_length)
 
     def key_of(element: str, coord: np.ndarray) -> tuple:
@@ -608,21 +713,33 @@ def build_complete_molecule_view(
                 if near.size == 0:
                     continue
                 distances = np.linalg.norm(pool_coords[near] - point, axis=1)
-                limits = np.minimum(max_length, tolerance * (_covalent_radius(comp_atoms[fi].element) + pool_radii[near]))
+                limits = _pair_bond_limits(
+                    comp_atoms[fi].element, pool_radii[near], pool_metal[near], pool_anion[near],
+                    tolerance, max_length,
+                )
                 valid = near[(distances > 1.0e-3) & (distances <= limits)]
                 # Several periodic/symmetry images of one seed may satisfy a
-                # cutoff.  Retain only its nearest bonded realization.
-                best_by_seed: dict[int, int] = {}
+                # cutoff.  Retain only each (seed, operation)'s nearest bonded
+                # realization.  Keying by operation rather than by seed alone
+                # lets a periodic framework cite the same site at two distinct
+                # translations (an O bridging two cations a cell apart) --
+                # finite molecules still cite each site once, because a
+                # site's other translations are never within bonding distance
+                # of them.
+                best_by_seed: dict[tuple[int, int], int] = {}
                 for pi_value in valid:
                     pi = int(pi_value)
-                    candidate_seed = pool_seed[pi]
-                    if candidate_seed in placed_seed:
-                        continue
-                    previous = best_by_seed.get(candidate_seed)
+                    candidate_key = (pool_seed[pi], pool_op[pi])
+                    previous = best_by_seed.get(candidate_key)
                     if previous is None or np.linalg.norm(pool_coords[pi] - point) < np.linalg.norm(pool_coords[previous] - point):
-                        best_by_seed[candidate_seed] = pi
+                        best_by_seed[candidate_key] = pi
                 for pi in best_by_seed.values():
-                    key = key_of(pool_atoms[pi].element, pool_coords[pi] + cartesian_shift)
+                    new_coord = pool_coords[pi] + cartesian_shift
+                    if comp_coords and float(np.min(np.linalg.norm(np.asarray(comp_coords) - new_coord, axis=1))) < SPECIAL_POSITION_MATE_SEPARATION_ANGSTROM:
+                        # Coincident special-position mate of an atom
+                        # already drawn: not a chemically distinct site.
+                        continue
+                    key = key_of(pool_atoms[pi].element, new_coord)
                     if key in accepted:
                         continue
                     accepted.add(key)
@@ -660,7 +777,10 @@ def build_complete_molecule_view(
             if near.size == 0:
                 continue
             distances = np.linalg.norm(pool_coords[near] - point, axis=1)
-            limits = np.minimum(max_length, tolerance * (_covalent_radius(existing_atom.element) + pool_radii[near]))
+            limits = _pair_bond_limits(
+                existing_atom.element, pool_radii[near], pool_metal[near], pool_anion[near],
+                tolerance, max_length,
+            )
             valid = [
                 int(pi) for pi in near[(distances > 1.0e-3) & (distances <= limits)]
                 if pool_seed[int(pi)] in placed_seed
@@ -671,7 +791,12 @@ def build_complete_molecule_view(
                     continue
                 options = [pi for pi in valid if pool_seed[pi] == seed_id]
                 pi = min(options, key=lambda item: float(np.linalg.norm(pool_coords[item] - point)))
-                key = key_of(pool_atoms[pi].element, pool_coords[pi] + cartesian_shift)
+                new_coord = pool_coords[pi] + cartesian_shift
+                if comp_coords and float(np.min(np.linalg.norm(np.asarray(comp_coords) - new_coord, axis=1))) < SPECIAL_POSITION_MATE_SEPARATION_ANGSTROM:
+                    # Coincident special-position mate of an atom already
+                    # drawn: not a chemically distinct site.
+                    continue
+                key = key_of(pool_atoms[pi].element, new_coord)
                 if key in accepted or total_atoms + len(comp_atoms) >= max_atoms:
                     continue
                 accepted.add(key)
@@ -737,13 +862,20 @@ def build_complete_molecule_view(
         singles = []
     # The component-selection pass above decides which crystallographic
     # sites belong in this representation. Build the FINAL drawable graph
-    # from those sites with periodic minimum-image edges, then unwrap it.
-    # This avoids both torn boundary-crossing molecules and ghost bonds from
-    # atoms discarded during selection.
-    primary_atoms, coords_array, bonds, _extended_framework = periodic_connectivity_unwrap(
-        primary_atoms, cell, tolerance=tolerance, max_length=max_length,
-    )
-    if bond_graph_problems(len(primary_atoms), coords_array, bonds, max_length):
+    # directly from the placed coordinates: every growth/symmetry-completion
+    # addition was admitted at a position bonded to its parent, so what is
+    # drawn close together IS the chemistry to display. A fresh
+    # minimum-image re-derivation can only add edges that are long in the
+    # drawn packing (a periodic framework's translation-inconsistent
+    # cycles), which the sanity gate would then rightly discard -- taking
+    # every genuine bond with it, exactly the "unjoined atoms" failure seen
+    # on PbSO4.
+    coords_array = np.asarray(primary_coords, dtype=np.float64)
+    primary_elements = [a.element for a in primary_atoms]
+    bonds = _direct_distance_bonds(primary_elements, coords_array, tolerance, max_length)
+    if bond_graph_problems(
+        len(primary_atoms), coords_array, bonds, max_length, primary_elements,
+    ):
         bonds = []
     center, radius = _bounding_sphere(coords_array)
 
