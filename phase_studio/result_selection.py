@@ -1525,11 +1525,6 @@ class ResultSelectionDialog(QDialog):
                 self._setting_splitter_sizes = False
             return
         table = view.table
-        header = table.horizontalHeader()
-        table_width = sum(
-            max(table.sizeHintForColumn(column), header.sectionSizeHint(column))
-            for column in range(table.columnCount())
-        ) + table.frameWidth() * 2 + table.verticalScrollBar().sizeHint().width() + 8
         required_width = (
             sum(table.columnWidth(column) for column in range(table.columnCount()))
             + table.frameWidth() * 2 + table.verticalScrollBar().sizeHint().width() + 4
