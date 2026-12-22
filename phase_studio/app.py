@@ -5638,6 +5638,68 @@ def _jana_protocol_output_paths(inflip_lines: Sequence[str], jana_cwd: Path) -> 
     return m80, m81
 
 
+def _jana_protocol_base(inflip_path: Path, inflip_lines: Sequence[str]) -> Path:
+    """Resolve the base directory for .inflip-declared protocol paths.
+
+    Jana2020 writes ``<project>_Superflip.inflip`` with every declared
+    input/output path relative to the working directory Jana itself uses
+    when it launches the Superflip job and reads the results back.  For a
+    Jana project opened from a parent directory that base is NOT the
+    directory containing the .inflip: a live Jana2020 project kept the
+    .inflip in ``<jobs>/w7_PbSO4`` while every declared path started with
+    ``w7_PbSO4/``, so resolving against the .inflip directory silently
+    published to ``<jobs>/w7_PbSO4/w7_PbSO4`` and Jana imported an empty
+    model.  Score candidate bases by how many declared paths point to
+    existing files (strong) or existing parent directories (weak) and
+    keep the .inflip directory unless another base strictly outscores it.
+    """
+    from .jana_handoff_io import filesystem_path
+    declared: List[Path] = []
+    for line in inflip_lines:
+        parts = split_inflip_line(line)
+        if not parts:
+            continue
+        key = parts[0].strip().lower()
+        if key == "outputfile":
+            declared.extend(
+                Path(token.strip().strip('"'))
+                for token in parts[1:]
+                if token.strip().strip('"')
+            )
+        elif key in {"inputfile", "writem40", "m40forjana"} and len(parts) > 1:
+            value = parts[1].strip().strip('"')
+            if value:
+                declared.append(Path(value))
+
+    def _score(base: Path) -> int:
+        total = 0
+        for relative in declared:
+            if relative.is_absolute() or not relative.parts:
+                continue
+            candidate = base / relative
+            if candidate.is_file():
+                total += 2
+            elif relative.parts[:-1] and candidate.parent.is_dir():
+                total += 1
+        return total
+
+    project = filesystem_path(Path(inflip_path).resolve()).parent
+    bases: List[Path] = []
+    for base in (Path.cwd(), project, project.parent):
+        resolved = filesystem_path(Path(base).resolve())
+        if resolved not in bases:
+            bases.append(resolved)
+    best = project
+    best_score = _score(project)
+    for base in bases:
+        if base == project:
+            continue
+        score = _score(base)
+        if score > best_score:
+            best, best_score = base, score
+    return best
+
+
 def _jana_protocol_keyword_path(
     inflip_lines: Sequence[str], jana_cwd: Path, keyword: str,
 ) -> Optional[Path]:
@@ -6059,9 +6121,12 @@ def _return_phase_studio_result_staged(
     # second run from consuming an m40/m50/m80/m81 left by the first run.
     calc_map_inflip = calc_dir / "calc_m81.inflip"
     original_lines = inflip_path.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    target_m80, target_m81 = _jana_protocol_output_paths(original_lines, jana_cwd)
-    target_edma_m40 = _jana_protocol_keyword_path(original_lines, jana_cwd, "writem40")
-    output_base = _jana_protocol_keyword_path(original_lines, jana_cwd, "outputbase")
+    protocol_cwd = _jana_protocol_base(inflip_path, original_lines)
+    if protocol_cwd != jana_cwd:
+        log(f"Jana2020 protocol base: {protocol_cwd} (project directory: {jana_cwd})")
+    target_m80, target_m81 = _jana_protocol_output_paths(original_lines, protocol_cwd)
+    target_edma_m40 = _jana_protocol_keyword_path(original_lines, protocol_cwd, "writem40")
+    output_base = _jana_protocol_keyword_path(original_lines, protocol_cwd, "outputbase")
     if output_base is None:
         raise RuntimeError(
             "Jana2020 handoff was stopped because the original .inflip does not declare outputbase."
