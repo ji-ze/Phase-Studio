@@ -1129,7 +1129,10 @@ QTableWidget#diagnosticTable {
     border: 1px solid #f2f4f9;
     gridline-color: #f2f4f9;
     alternate-background-color: #f7f9fc;
-    selection-background-color: #44b7ff;
+    /* (Addendum 3.16.27 §7) softer selected-row highlight: light tint with
+       the dark navy text keeps WCAG-grade contrast without the aggressive
+       saturated blue. */
+    selection-background-color: #cfe4ff;
     selection-color: #001170;
 }
 QTableWidget#diagnosticTable QHeaderView::section {

@@ -304,7 +304,11 @@ def main():
                 for index, column in enumerate(columns)),
         )
         labels = [label.text() for label in dialog.findChildren(QLabel)]
-        check(f"{profile.value}: selector summary names assessment", definition.assessment_label in labels)
+        # (Addendum 3.16.27 §7) the six-row grid became one compact context
+        # line; the assessment method is now a visible segment of that line
+        # (plus its tooltip) rather than a standalone form label.
+        check(f"{profile.value}: selector summary names assessment",
+              definition.assessment_label in dialog._summary_line.text())
         check(f"{profile.value}: obsolete Selection score is absent", "Selection score" not in " ".join(headers + labels))
 
     # Candidate-count geometry uses the same dialog at small and large run

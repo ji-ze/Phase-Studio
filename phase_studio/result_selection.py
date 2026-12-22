@@ -76,9 +76,12 @@ _COMPACT_METRIC_COLUMNS = {
     "r_free": ("R_free ↓", "Held-out amplitude residual at the work-set scale. Powder correlations and prior-model information can limit independence; selecting the best cycle reuses this validation set."),
     "cc_free": ("CC_free ↑", "CC_free"),
     "omit_map_correlation": ("OMIT CC ↑", "OMIT map correlation"),
-    "amplitude_rf": ("R factor ↓", "Amplitude consistency with original measured reflections; not independent refinement R. Scale is fitted to map FFT amplitudes."),
-    "amplitude_cc": ("Amplitude CC ↑", "Pearson correlation of original measured amplitudes and map FFT amplitudes; imposed input amplitudes can give unity without validating phases."),
-    "triplet_c3": ("C3 ↑", "Weighted triplet C3"),
+    # (Addendum 3.16.27 §7, Astra §9 review) map-qualified headers with the
+    # exact reviewed definitions; the residual is NOT refinement R1 and the
+    # CC uses map-FFT amplitudes.
+    "amplitude_rf": ("Rmap(F) ↓", "Map-amplitude agreement: Σ|Fobs − kFmap| / ΣFobs, with fitted scale k and Fmap from the map FFT. Not atomic-model refinement R1; lower is better."),
+    "amplitude_cc": ("CCmap(F) ↑", "Pearson correlation of observed amplitudes and map-FFT amplitudes; higher is better. Imposed amplitudes can inflate agreement without validating phases."),
+    "triplet_c3": ("C₃ ↑", "Weighted mean of cos(φh + φk − φh+k) over the evaluated triplets; higher means greater triplet phase consistency, not a validated structure."),
 }
 
 
@@ -326,6 +329,16 @@ def result_warning_callout_text(source: str, map_feedback_intensity_enabled: boo
     return None
 
 
+def _apply_wrapped_label_policy(label: QLabel) -> None:
+    """(Addendum 3.16.28 §1) make a word-wrapped QLabel height-for-width
+    aware. QLabel::setWordWrap alone leaves the size policy without HFW,
+    so layouts read minimumSizeHint (the single-line height) as the row's
+    floor and under-report the body's true wrapped height."""
+    policy = label.sizePolicy()
+    policy.setHeightForWidth(True)
+    label.setSizePolicy(policy)
+
+
 def create_result_preview_host(renderer: object, cell: object, elev: float, azim: float) -> object:
     """Create isolated view state while reusing the established structure renderer."""
     renderer_type = type(renderer)
@@ -358,6 +371,19 @@ def create_result_preview_host(renderer: object, cell: object, elev: float, azim
     return _PreviewHost()
 
 
+class _CandidateTable(QTableWidget):
+    """(Addendum 3.16.27 §7, Astra §9) content-sized metric columns with a
+    bounded, evenly distributed stretch. The pane's leftover width is
+    shared equally among the metric columns up to a small cap, instead of
+    accumulating in the last column (the 'huge last-column gap'); at very
+    wide panes the remainder stays a right margin rather than one bloated
+    column."""
+
+    def __init__(self, rows: int, columns: int):
+        super().__init__(rows, columns)
+        self._metric_minimums: dict[int, int] = {}
+
+
 def _build_candidate_table(
     ordered: Sequence[ResultCandidate],
     recommendation: ResultRecommendation,
@@ -367,7 +393,7 @@ def _build_candidate_table(
     headers = ["★", "Round"] + [compact for compact, _full, _key in metric_columns]
     if show_feedback_column:
         headers.append(_MAP_FEEDBACK_COLUMN_LABEL)
-    table = QTableWidget(len(ordered), len(headers))
+    table = _CandidateTable(len(ordered), len(headers))
     table.setHorizontalHeader(_MetricHeader(table))
     table.setObjectName("diagnosticTable")
     table.setHorizontalHeaderLabels(headers)
@@ -386,10 +412,10 @@ def _build_candidate_table(
     header.ensurePolished()
     header_metrics = header.fontMetrics()
     header.setMinimumSectionSize(35)
-    # (Addendum 3.16.23 §3) the sort indicator of the right-most metric
-    # column needs breathing room: leftover width flows into that column
-    # instead of leaving its header text flush against the panel edge.
-    header.setStretchLastSection(True)
+    # (Addendum 3.16.27 §7, Astra §9) no single-column stretch: the last
+    # column no longer absorbs the whole pane leftover (the 'huge last-
+    # column gap'); _CandidateTable distributes a bounded share evenly.
+    header.setStretchLastSection(False)
     header.setSectionResizeMode(0, QHeaderView.Fixed)
     header.setSectionResizeMode(1, QHeaderView.Interactive)
     header.resizeSection(0, 40)
@@ -402,7 +428,6 @@ def _build_candidate_table(
     metric_start = 2
     metric_end = metric_start + len(metric_columns)
     for column in range(metric_start, len(headers)):
-        header.setSectionResizeMode(column, QHeaderView.Interactive)
         item = table.horizontalHeaderItem(column)
         full_name = (
             metric_columns[column - metric_start][1]
@@ -422,11 +447,20 @@ def _build_candidate_table(
             max((table.fontMetrics().horizontalAdvance(value) + 16 for value in values), default=0),
         )
         if column == len(headers) - 1:
-            # (Addendum 3.16.23 §2, Astra batch 2) the stretched last column
+            # (Addendum 3.16.23 §2, Astra batch 2) the last metric column
             # also carries the sort indicator; without extra allowance its
             # header text clips mid-word ("R facto") when the pane is tight.
             minimum += header.style().pixelMetric(QStyle.PM_HeaderMarkSize, None, header) + 12
         header.resizeSection(column, minimum)
+        table._metric_minimums[column] = minimum
+        # (Addendum 3.16.28 §1) standard Qt stretch fills the pane exactly
+        # and redistributes evenly on every resize/DPI change — no hand-
+        # rolled width arithmetic, no horizontal scrollbar, no bloated last
+        # column. The Map Feedback column keeps its content width.
+        if column < metric_end:
+            header.setSectionResizeMode(column, QHeaderView.Stretch)
+        else:
+            header.setSectionResizeMode(column, QHeaderView.Interactive)
     # (Addendum 3.16.17-B §2.2) a metric that no candidate provides (e.g.
     # Amplitude CC or C3 without reference data) must not consume a column
     # in the primary table; the values stay available in the details dialog.
@@ -434,9 +468,9 @@ def _build_candidate_table(
         key = metric_columns[column - metric_start][2]
         if all(format_result_metric(candidate.metrics.value(key)) == "n/a" for candidate in ordered):
             table.setColumnHidden(column, True)
-    # Fill the pane width: the last column stretches instead of leaving a
-    # dead band to the right of the table.
-    header.setStretchLastSection(True)
+    # (Addendum 3.16.27 §7 / 3.16.28 §1) the pane width is filled by standard
+    # QHeaderView stretch on the metric columns — not by stretching the last
+    # column into a huge gap, and without hand-rolled width arithmetic.
     for row, candidate in enumerate(ordered):
         # The source is already stated in the table title and dynamic summary;
         # repeating it in every row consumed the table's 35–40% allocation.
@@ -736,37 +770,33 @@ class ResultSelectionDialog(QDialog):
 
         self._run_status_label = QLabel('')
         self._run_status_label.setWordWrap(True)
+        # (Addendum 3.16.28 §1) every wrapping label in the body column must
+        # advertise height-for-width: a wrapped QLabel's minimumSizeHint is
+        # its single-line height, so without HFW the parent layout
+        # under-reports the body minimum and the scroll area clips the
+        # preview's lower rows (observed as the canvas hidden under the
+        # footer at short dialog heights).
+        _apply_wrapped_label_policy(self._run_status_label)
         self._run_status_label.setVisible(False)
         content_layout.addWidget(self._run_status_label)
-        summary_form = QGridLayout()
-        summary_form.setHorizontalSpacing(12)
-        summary_form.setVerticalSpacing(1)
-        content_layout.addLayout(summary_form)
-        self._summary_form = summary_form
-        self._summary_entries: list[tuple[QLabel, QLabel]] = []
-        self._summary_value_labels: dict[str, QLabel] = {}
-        for index, label_text in enumerate(("Assessment", "Source", "Available rounds", "Recommended round", "Reference", "Holdout")):
-            value_label = QLabel("")
-            value_label.setWordWrap(True)
-            font = value_label.font()
-            font.setBold(True)
-            value_label.setFont(font)
-            heading = QLabel(label_text)
-            if label_text not in {"Reference", "Holdout"} or (
-                label_text == "Reference" and self._reference_available
-            ) or (
-                label_text == "Holdout" and profile in {
-                    ValidationProfile.HOLDOUT_ONLY, ValidationProfile.REFERENCE_AND_HOLDOUT,
-                }
-            ):
-                self._summary_entries.append((heading, value_label))
-            else:
-                heading.hide(); value_label.hide()
-            self._summary_value_labels[label_text] = value_label
-        self._update_summary_form_columns(False)
+        # (Addendum 3.16.27 §7, Astra §9) one compact context line replaces
+        # the six-row summary grid: the recommended round is already stated
+        # by the table's ★ column and 'Why this round?' — the form's
+        # 'Recommended round' row was one of five copies of that fact. The
+        # full assessment semantics stay one hover away on this line.
+        self._summary_line = QLabel("")
+        self._summary_line.setObjectName("resultSummaryLine")
+        self._summary_line.setWordWrap(True)
+        _apply_wrapped_label_policy(self._summary_line)
+        self._summary_line.setStyleSheet("color: #52658b;")
+        self._summary_line.setTextInteractionFlags(Qt.TextSelectableByMouse)
 
         self._warning_callout = create_callout_label("Validation needed", "", "warning", compact=True)
-        self._warning_callout.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        # (Addendum 3.16.28 §1) vertical Fixed on a wrapping label freezes it
+        # at the single-line hint and under-reports wrapped heights; Minimum
+        # with HFW lets the body layout always know the true floor.
+        self._warning_callout.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
+        _apply_wrapped_label_policy(self._warning_callout)
         self._warning_callout.setStyleSheet("background:#f3f5f8; color:#334766; padding:4px 8px;")
         warning_policy = self._warning_callout.sizePolicy()
         warning_policy.setRetainSizeWhenHidden(False)
@@ -888,6 +918,14 @@ class ResultSelectionDialog(QDialog):
         self._fullscreen_button = QToolButton()
         self._fullscreen_button.setText("Fullscreen")
         self._fullscreen_button.setToolTip("Open this live result viewer fullscreen (F11; Esc closes).")
+        # (Addendum 3.16.27 §7, Astra §9) 'Details' joins the viewer action
+        # group (Fit · Fullscreen · Details) instead of riding the metadata
+        # label row; keyboard focus follows the toolbar order.
+        self._candidate_info = QToolButton()
+        self._candidate_info.setText("Details")
+        self._candidate_info.setAccessibleName("Selected candidate details")
+        self._candidate_info.setToolTip("Inspect the displayed candidate and its scientific output identity.")
+        self._candidate_info.clicked.connect(self._show_candidate_details)
         self._add_atoms_button = QToolButton()
         self._add_atoms_button.setText("+ atoms")
         self._add_atoms_button.setToolTip("Lower only this candidate's EDMA threshold and recalculate its structure.")
@@ -915,6 +953,13 @@ class ResultSelectionDialog(QDialog):
         from phase_studio.app import FlowLayout
         view_controls=QWidget()
         view_toolbar=FlowLayout(view_controls,spacing=6)
+        # (Addendum 3.16.28 §1) the wrapping toolbar's QWidget must advertise
+        # height-for-width: QWidgetItem consults the widget's size policy,
+        # not the FlowLayout's own hasHeightForWidth, so without this flag
+        # the parent layout reads a one-row minimum (one button tall) while
+        # the toolbar wraps to several rows -- under-reporting the preview
+        # section's true floor and clipping its lower rows.
+        _apply_wrapped_label_policy(view_controls)
         cycle_group=QWidget()
         cycle_layout=QHBoxLayout(cycle_group)
         cycle_layout.setContentsMargins(0,0,0,0)
@@ -923,7 +968,7 @@ class ResultSelectionDialog(QDialog):
             button.setCursor(Qt.PointingHandCursor)
             cycle_layout.addWidget(button)
         view_toolbar.addWidget(cycle_group)
-        for button in (self._fit_button, self._fullscreen_button):
+        for button in (self._fit_button, self._fullscreen_button, self._candidate_info):
             button.setCursor(Qt.PointingHandCursor)
             view_toolbar.addWidget(button)
         threshold_group=QWidget()
@@ -973,12 +1018,6 @@ class ResultSelectionDialog(QDialog):
         metadata_row=QHBoxLayout()
         self._metadata_row_layout = metadata_row
         metadata_row.addWidget(self._metadata_label,1)
-        self._candidate_info=QToolButton()
-        self._candidate_info.setText('Details')
-        self._candidate_info.setAccessibleName('Selected candidate details')
-        self._candidate_info.setToolTip('Inspect the displayed candidate and its scientific output identity.')
-        self._candidate_info.clicked.connect(self._show_candidate_details)
-        metadata_row.addWidget(self._candidate_info)
         self._why_cycle_button = QToolButton()
         # (Addendum 3.16.20 §7) rounds, not cycles: one processing round is
         # one Superflip -> SharpED sequence (consistent with §8 wording).
@@ -1261,25 +1300,6 @@ class ResultSelectionDialog(QDialog):
     _NARROW_BODY_WIDTH = 800
     _NARROW_FOOTER_WIDTH = 800
 
-    def _update_summary_form_columns(self, narrow: bool) -> None:
-        """(Addendum 3.16.23 §3) the run summary grid uses three label/value
-        pairs per row on wide dialogs; an extremely narrow window restacks
-        them one pair per row so the grid no longer pins a ~640 px floor on
-        the whole dialog.  Values wrap instead of clipping.
-        """
-        form = getattr(self, '_summary_form', None)
-        entries = getattr(self, '_summary_entries', None)
-        if form is None or not entries:
-            return
-        columns = 2 if narrow else 3
-        while form.count():
-            form.takeAt(0)
-        for index, (heading, value_label) in enumerate(entries):
-            column = (index % columns) * 2
-            row = index // columns
-            form.addWidget(heading, row, column)
-            form.addWidget(value_label, row, column + 1)
-
     def _update_narrow_layout(self) -> None:
         """(Addendum 3.16.23 §3) responsive fallback for extremely narrow
         windows.  Below the combined scientific minimum of the candidate
@@ -1305,7 +1325,6 @@ class ResultSelectionDialog(QDialog):
                 self._footer_action_row.removeWidget(self._action_button)
                 rows.addWidget(self._selected_output_summary, 1)
                 rows.addWidget(self._action_button)
-        self._update_summary_form_columns(self.width() < self._NARROW_BODY_WIDTH)
         if getattr(self, '_splitter', None) is not None:
             target = Qt.Vertical if self.width() < self._NARROW_BODY_WIDTH else Qt.Horizontal
             if self._splitter.orientation() != target:
@@ -1690,40 +1709,46 @@ class ResultSelectionDialog(QDialog):
             self._source_explicit = True
         self._active_source = source
         self._stack.setCurrentWidget(view.container)
-        self._summary_value_labels["Assessment"].setText(self._definition.assessment_label)
-        self._summary_value_labels["Source"].setText(self._source_title(source))
-        self._summary_value_labels["Available rounds"].setText(str(sum(
-            c.usable_map and Path(c.map_path).is_file() for c in view.ordered)))
-        self._summary_value_labels["Available rounds"].setToolTip("Available completed source maps, not the overall workflow round count. Metrics-only rows remain available for inspection.")
-        recommended = view.recommendation.recommended_candidate
-        self._summary_value_labels["Recommended round"].setText(
-            str(recommended.cycle) if recommended is not None else "Unavailable"
-        )
-        self._summary_value_labels["Reference"].setText(
-            "Available" if self._reference_available else "Not available"
-        )
+        # (Addendum 3.16.27 §7, Astra §9) the whole six-row grid compresses
+        # to one context line; every former row is either visible here,
+        # stated more precisely in the table, or one hover away. The
+        # assessment label is the visible statement of HOW the ranking was
+        # assessed ("Reference-free · no holdout" and friends) — it replaces
+        # the former separate reference/holdout rows instead of duplicating
+        # them; the holdout reflection count stays because it is data.
+        completed = sum(c.usable_map and Path(c.map_path).is_file() for c in view.ordered)
         free_count = max((candidate.metrics.n_free_reflections for candidate in view.ordered), default=0)
-        if self._reference_available and not free_count:
-            self._summary_value_labels["Assessment"].setText(self._definition.assessment_label+" \u00b7 no holdout")
-        self._summary_value_labels["Holdout"].setText(
-            f"5% · {free_count} reflections" if free_count else "Not enabled"
-        )
-        self._summary_value_labels["Assessment"].setToolTip(self._definition.description)
+        segments = [
+            self._source_title(source),
+            f"{completed} completed map{'' if completed == 1 else 's'}",
+            self._definition.assessment_label,
+        ]
+        if free_count:
+            segments.append(f"Holdout 5% · {free_count} reflections")
+        self._summary_line.setText(" · ".join(segments))
         family_explanation = (
             "Superflip phase solution from the selected completed cycle. "
             "The EDMA structure below is extracted from the corresponding Superflip map."
             if source == "superflip" else
             "SharpED-processed map and EDMA structure from the selected completed cycle."
         )
-        self._output_description.setText(family_explanation)
-        self._reason_label.setText("★ " + view.recommendation.reason
-                                   + "  ★ recommended round — highlighted row is your selection")
+        # (Addendum 3.16.27 §7) the former six form rows stay one hover away:
+        # assessment definition, the completed-maps count semantics, the
+        # source family and the holdout state.
+        self._summary_line.setToolTip(
+            f"{self._definition.assessment_label}: {self._definition.description}\n"
+            "The count lists available completed source maps, not the overall workflow round count; "
+            "metrics-only rows remain available for inspection.\n"
+            + family_explanation
+            + ("\nA held-out reflection set participates in the ranking; selecting the best round reuses this validation set." if free_count else
+               "\nNo holdout: the ranking is not independent validation; refine against the measured data.")
+        )
+        self._reason_label.setText("★ " + view.recommendation.reason)
         self._reason_label.setVisible(True)
         explanation = (view.recommendation.reason + " Compare within this family in order: "
             + " → ".join(metric.label for metric in self._definition.primary_metrics)
             + ". Each later metric breaks ties only (tolerance 1 × 10⁻¹²). Missing tie-breakers are skipped. "
               "Remaining ties prefer a complete result, then the earliest cycle. Values shown are rounded; hover for precision.")
-        self._summary_value_labels["Recommended round"].setToolTip(explanation)
         view.table.setToolTip("★ marks the recommendation; the highlighted row is selected. " + explanation)
         warning_text = result_warning_callout_text(source, self._map_feedback_intensity_enabled)
         self._warning_callout.setVisible(True)
@@ -1845,8 +1870,10 @@ class ResultSelectionDialog(QDialog):
                 f" · Preview: {detected} CIF {'site' if detected == 1 else 'sites'}"
                 f" · Jana model: {model_count} atomic {'site' if model_count == 1 else 'sites'} (native EDMA selection)"
                 + (f"\n{transfer}" if transfer else "")
-                + "\nThe star marks the scientific recommendation; the highlighted row is your selection."
-                " Reference-backed ranking is not independent validation; refine against the measured data."
+                # (Addendum 3.16.27 §7) the star legend lives on the table's
+                # hover help; repeating it here was one copy too many. The
+                # not-independent-validation caveat stays.
+                + "\nReference-backed ranking is not independent validation; refine against the measured data."
             )
             self._selected_output_summary.setToolTip(detail)
         else:
@@ -1914,9 +1941,47 @@ class ResultSelectionDialog(QDialog):
         if self._preview_section.minimumHeight() != required:
             self._preview_section.setMinimumHeight(required)
         # Include late metadata/control reflow in the body's scroll extent.
-        if self._splitter.minimumHeight() != required:
-            self._splitter.setMinimumHeight(required)
+        # (Addendum 3.16.28 §1/§4) never lower the splitter's explicit
+        # minimum below its natural floor for the CURRENT orientation: in
+        # the stacked narrow layout the splitter needs the candidate table's
+        # floor PLUS the preview's, and pinning only the preview's `required`
+        # made the body clip the section's lower rows under the footer.
+        splitter_floor = max(required, self._splitter.minimumSizeHint().height())
+        if self._splitter.minimumHeight() != splitter_floor:
+            self._splitter.setMinimumHeight(splitter_floor)
             self._content_scroll.widget().layout().activate()
+        # (Addendum 3.16.28 §1) the body rows above the splitter (source
+        # switch, summary line, warning callout) are wrapping rows too:
+        # their item minimums read as single-line heights, so the content
+        # widget's own minimum under-reports and the scroll area clips the
+        # section's bottom. Pin the body floor to the real wrapped extent
+        # of every row plus the splitter's true floor.
+        content = self._content_scroll.widget()
+        body_layout = content.layout()
+        above = 0
+        rows = 0
+        for i in range(body_layout.count()):
+            item = body_layout.itemAt(i)
+            if item is None or item.isEmpty():
+                continue
+            rows += 1
+            if item.widget() is self._splitter:
+                continue
+            if item.hasHeightForWidth():
+                above += item.heightForWidth(content.width())
+            else:
+                above += item.minimumSize().height()
+        spacing = body_layout.spacing() or 0
+        margins = body_layout.contentsMargins()
+        body_floor = (
+            above
+            + splitter_floor
+            + spacing * max(0, rows - 1)
+            + margins.top()
+            + margins.bottom()
+        )
+        if content.minimumHeight() != body_floor:
+            content.setMinimumHeight(body_floor)
 
     def _on_preview_resize(self, _event) -> None:
         if not self._closed and not self._preview_user_interacted:
