@@ -1133,6 +1133,31 @@ def run_jana_superflip(args: Sequence[str], options: JanaRunOptions, log: Callab
                 log(f"Could not remove temporary file {path}: {exc}")
 
 
+def _wizard_settings_store():
+    """(Addendum 3.16.27 §2 / 3.16.28 §9) QSettings store for wizard-scoped
+    persistence (window geometry, workflow state).
+
+    Resolution order:
+    1. PHASE_STUDIO_TEST_SETTINGS_DIR (pytest-style harnesses): an ephemeral
+       INI file inside that directory, so a test render can neither inherit
+       a real user's saved geometry nor pollute it with capture-time sizes.
+    2. The QSettings callable injected into the lazy Qt import table by an
+       acceptance harness (screenshot captures redirect the store into their
+       own temp directory this way).
+    3. The production store (organisation "PhaseStudio", application
+       "JanaSuperflipWrapper").
+
+    The redirection is inert in production (neither override exists there)."""
+    import os
+    override = os.environ.get("PHASE_STUDIO_TEST_SETTINGS_DIR")
+    if override:
+        from PySide6.QtCore import QSettings
+        os.makedirs(override, exist_ok=True)
+        return QSettings(os.path.join(override, "jana_wizard.ini"), QSettings.IniFormat)
+    qt = _qt_imports()
+    return qt["QSettings"]("PhaseStudio", "JanaSuperflipWrapper")
+
+
 def _qt_imports():
     try:
         from PySide6.QtCore import QSettings, QTimer, Qt
@@ -1377,6 +1402,21 @@ class _JanaWorkflowWizard:
     # 540 px window holds it without empty space (user spec: 450-550).
     WIZARD_PREFERRED_HEIGHT = 540
     WIZARD_MAX_SCREEN_FRACTION = 0.92
+    # (Addendum 3.16.27 §2, Astra §11) bounded cross-session tolerance for a
+    # restored 'user' window height: a saved height may exceed the current
+    # content-fit height by at most this many logical pixels and still count
+    # as a deliberate user choice; anything taller is treated as stale and
+    # re-fitted to the content. Intra-session resizes are never bounded.
+    WIZARD_SAVED_HEIGHT_ALLOWANCE_PX = 120
+    # (Addendum 3.16.27 §2) content-fit drift tolerance: when the saved
+    # content-fit height and the current one differ by more than this many
+    # logical pixels, the page content has changed since the geometry was
+    # saved, and a restored 'user' height is judged against the bounded
+    # allowance instead of being trusted verbatim. 48 px absorbs the
+    # measurement noise between sessions (marker written at a different
+    # dialog width or mid-transition state, observed ~28 px) while staying
+    # far below a real content change (powder section toggle ~200+ px).
+    WIZARD_CONTENT_FIT_DRIFT_PX = 48
 
     def _available_screen_width(self) -> int:
         """Usable width of the screen this dialog is on (taskbar excluded)."""
@@ -1585,6 +1625,14 @@ class _JanaWorkflowWizard:
                 self.dialog.move(self.dialog.pos() + QPoint(0, shift.y()))
         # Record the height this content state actually settled at.
         memory[signature] = int(self.dialog.height())
+        # (Addendum 3.16.27 §2) keep the persisted content-fit marker current
+        # with the latest settled state, so a 'user' geometry saved after an
+        # in-session content change (e.g. powder section toggled) is judged
+        # against THAT state on the next open, not against the open-time one.
+        try:
+            self.settings.setValue("wizard/contentFitHeight", int(target))
+        except Exception:
+            pass
         # (Addendum 3.16.20 §2, Astra review 2026-12-20) the measurement
         # above can catch the page mid-transition: a row that is about to
         # hide (error text clearing when powder is disabled) is still laid
@@ -1866,9 +1914,14 @@ class _JanaWorkflowWizard:
                 self.dialog.windowHandle().setScreen(screen)
         target_width = self.dialog.width() if getattr(self, "_geometry_initialized", False) else self._preferred_dialog_width()
         self._size_stack_to_current_page(target_width)
-        if not getattr(self, "_geometry_initialized", False) and self.chrome_holder.get("footer") is not None:
+        if not getattr(self,'_geometry_initialized',False) and self.chrome_holder.get("footer") is not None:
             self._geometry_initialized = True
             self._install_dialog_height_mode_tracking()
+            # (Addendum 3.16.27 §3) align the label columns of the two
+            # configuration panels once, after the forms are populated and
+            # polished (deferred one event-loop turn for settled sizeHints).
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0, self._align_config_form_columns)
             apply_safe_dialog_geometry(self.dialog, target_width, self._preferred_dialog_height())
             saved = self.settings.value("wizard/windowGeometry")
             restored=bool(saved and self.dialog.restoreGeometry(saved))
@@ -1885,6 +1938,68 @@ class _JanaWorkflowWizard:
             # legacy 690/760 special case. A first run (no saved geometry
             # at all) keeps the preferred fit from
             # apply_safe_dialog_geometry -- no re-fit needed there.
+            # (Addendum 3.16.27 §2 / 3.16.28 §10) root cause of the huge
+            # empty band: a cross-session 'user' height survives verbatim
+            # even after the page content shrank (measured on a real store:
+            # 1036 px restored over a ~480 px page -- 556 px of dead space).
+            # Rule: a saved 'user' height is honoured while it still matches
+            # the content it was saved against (the persisted content-fit
+            # marker); a legacy save without the marker, or a drift since
+            # the save, is judged against the CURRENT settled content-fit
+            # plus a bounded allowance, and stale heights are demoted back
+            # to 'auto' so the re-fit shrinks the window to the content.
+            # A deliberate resize made later in THIS session is never
+            # touched (only a spontaneous window-system resize marks
+            # 'user'), and a maximized window keeps its state untouched.
+            # The check runs DEFERRED (two event-loop turns after this
+            # restore): the content height measured during construction
+            # overstates the laid-out page by up to ~175 px (word-wrapped
+            # labels are not polished yet), which would itself flag every
+            # honest geometry as stale.
+            if restored and self._dialog_height_mode() == 'user' and not self.dialog.isMaximized():
+                restored_width = self.dialog.width()
+                restored_height = int(self.dialog.height())
+                saved_fit = None
+                try:
+                    raw_fit = self.settings.value("wizard/contentFitHeight")
+                    saved_fit = int(raw_fit) if raw_fit not in (None, "") else None
+                except (TypeError, ValueError):
+                    saved_fit = None
+                probe = {'height': restored_height, 'saved_fit': saved_fit}
+
+                def _deferred_staleness_check(payload=probe):
+                    from PySide6.QtCore import QTimer
+                    QTimer.singleShot(0, lambda: self._run_stale_user_height_check(payload))
+
+                from PySide6.QtCore import QTimer
+                QTimer.singleShot(0, _deferred_staleness_check)
+            # (Addendum 3.16.27 §2) persist the settled content-fit marker for
+            # EVERY open (user or auto mode): the next open's staleness probe
+            # compares it against its own settled fit to detect content
+            # changes between sessions. Deferred two turns so the measurement
+            # matches the probe's (polished layout, not the construction-time
+            # overstatement).
+            from PySide6.QtCore import QTimer
+
+            def _deferred_marker_write():
+                QTimer.singleShot(0, self._persist_settled_content_fit)
+
+            QTimer.singleShot(0, _deferred_marker_write)
+            if not restored:
+                # (Addendum 3.16.27 §2/§9) first open on a clean store: the
+                # construction-time synchronous fits can overshoot the
+                # settled page (word-wrapped labels mid-polish), and without
+                # a later signature change nothing shrinks the window back
+                # -- a bounded dead band stays until the user resizes. One
+                # deferred settle pass measures the polished page and shrinks
+                # the overshoot away. One-shot, shrink-only, never in user
+                # mode, centre-preserving: it cannot oscillate.
+                from PySide6.QtCore import QTimer
+
+                def _deferred_first_open_settle():
+                    QTimer.singleShot(0, self._settle_first_open_height)
+
+                QTimer.singleShot(0, _deferred_first_open_settle)
             self._restored_height_mode = (
                 'user' if restored and self._dialog_height_mode() == 'user'
                 else ('auto' if restored else None))
@@ -1940,6 +2055,171 @@ class _JanaWorkflowWizard:
         from PySide6.QtCore import QTimer
 
         QTimer.singleShot(0, self.stack._grow_to_current_page)
+
+    def _persist_settled_content_fit(self):
+        """(Addendum 3.16.27 §2) persist the settled content-fit height marker.
+
+        Written deferred (layout polished), so it matches the measurement the
+        next open's staleness probe makes. Together with the signature-settle
+        refresh in _sync_dialog_height_to_content, the marker always holds
+        'the settled content-fit height of the most recent content state' --
+        a 'user' geometry saved against that marker stays trusted until the
+        real content changes."""
+        from shiboken6 import isValid
+        if not isValid(getattr(self, "dialog", None)):
+            return
+        try:
+            width = int(self.dialog.width())
+            current_fit = max(450, self._content_height_for_width(width)
+                               + self._chrome_height_for_width(width) + 16)
+            available = self._available_screen_height()
+            if available > 0:
+                current_fit = min(current_fit, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+            self.settings.setValue("wizard/contentFitHeight", int(current_fit))
+        except Exception:
+            pass
+
+    def _align_config_form_columns(self):
+        """(Addendum 3.16.27 §3 / 3.16.28 §1) one shared label-column width
+        for the two configuration panels.
+
+        Both the processing form and the powder parameter form use the same
+        margins, spacing and label alignment (see their construction), so a
+        single minimum width for every label aligns the editor columns of
+        both panels into one grid. Measured from settled sizeHints after
+        construction (deferred one event-loop turn), applied once; static
+        English-only UI text keeps the widths stable afterwards."""
+        from PySide6.QtWidgets import QFormLayout
+        forms = []
+        for name in ("processing_form", "powder_parameters_layout"):
+            form = getattr(self, name, None)
+            if isinstance(form, QFormLayout):
+                forms.append(form)
+        labels = []
+        for form in forms:
+            for row in range(form.count()):
+                item = form.itemAt(row, QFormLayout.LabelRole)
+                if item is not None and item.widget() is not None:
+                    labels.append(item.widget())
+        if not labels:
+            return
+        width = max(label.sizeHint().width() for label in labels)
+        for label in labels:
+            label.setMinimumWidth(width)
+
+    def _settle_first_open_height(self):
+        """(Addendum 3.16.27 §2/§9) one-shot settle for the first open on a
+        clean store.
+
+        The construction-time fits measure the page before Qt has polished
+        the word-wrapped labels, which overstates the need; the signature
+        never changes afterwards, so the ordinary shrink verification never
+        runs and the overshoot survives as a dead band. This pass runs two
+        event-loop turns after the open, measures the settled page and
+        shrinks the overshoot (bounded below by the 450 px floor). Shrink
+        only, never in user mode, never when maximized, centre-preserving
+        -- it cannot oscillate with the grow paths."""
+        from shiboken6 import isValid
+        if not isValid(getattr(self, "dialog", None)):
+            return
+        if not getattr(self, "_geometry_initialized", False):
+            return
+        if self.dialog.isMaximized():
+            return
+        if self._dialog_height_mode() == "user":
+            return
+        width = int(self.dialog.width())
+        settled = max(450, self._content_height_for_width(width)
+                      + self._chrome_height_for_width(width) + 16)
+        available = self._available_screen_height()
+        if available > 0:
+            settled = min(settled, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+        # Only a real overshoot (more than one text row) is corrected; small
+        # slack is layout variance, not dead space.
+        if settled + 24 >= int(self.dialog.height()):
+            return
+        from PySide6.QtCore import QPoint
+        centre_before = self.dialog.frameGeometry().center()
+        self.dialog.resize(width, int(settled))
+        shift = centre_before - self.dialog.frameGeometry().center()
+        if shift.y() != 0:
+            self.dialog.move(self.dialog.pos() + QPoint(0, shift.y()))
+        if getattr(self, "_auto_height_memory", None) is not None:
+            self._auto_height_memory[self._height_fit_signature()] = int(self.dialog.height())
+        from phase_studio.ui_branding import clamp_window_to_available_screen
+        clamp_window_to_available_screen(self.dialog)
+
+    def _run_stale_user_height_check(self, probe):
+        """(Addendum 3.16.27 §2 / 3.16.28 §10) deferred staleness check for a
+        restored cross-session 'user' window height.
+
+        Runs two event-loop turns after the geometry restore, so the page is
+        laid out and polished: the content height measured during
+        construction overstates the real page (word-wrapped labels are not
+        polished yet), which would flag every honest geometry as stale.
+
+        A saved 'user' height is the user's deliberate choice for the content
+        it was saved against (persisted content-fit marker). It is restored
+        verbatim while that content is unchanged. It is stale -- and demoted
+        back to 'auto' with a re-fit to the current content -- only when:
+
+        * the marker drifted from the current settled content-fit height by
+          more than WIZARD_CONTENT_FIT_DRIFT_PX (the page changed after the
+          save), or the marker is missing entirely (a legacy save from
+          before this addendum), AND
+        * the restored height exceeds the current content-fit height by more
+          than WIZARD_SAVED_HEIGHT_ALLOWANCE_PX (no honest extra headroom).
+
+        A maximized window is never touched. A resize made in THIS session
+        after the restore is respected (this probe runs once, immediately
+        after the open)."""
+        from shiboken6 import isValid
+        if not isValid(self.dialog):
+            return
+        if self.dialog.isMaximized():
+            return
+        if self._dialog_height_mode() != 'user':
+            return
+        width = int(self.dialog.width())
+        current_fit = max(450, self._content_height_for_width(width)
+                           + self._chrome_height_for_width(width) + 16)
+        available = self._available_screen_height()
+        if available > 0:
+            current_fit = min(current_fit, max(1, int(available * self.WIZARD_MAX_SCREEN_FRACTION)))
+        restored_height = int(probe.get('height') or self.dialog.height())
+        saved_fit = probe.get('saved_fit')
+        if saved_fit is not None:
+            stale = (abs(current_fit - int(saved_fit)) > self.WIZARD_CONTENT_FIT_DRIFT_PX
+                     and restored_height > current_fit + self.WIZARD_SAVED_HEIGHT_ALLOWANCE_PX)
+        else:
+            stale = restored_height > current_fit + self.WIZARD_SAVED_HEIGHT_ALLOWANCE_PX
+        if not stale:
+            return
+        try:
+            self.settings.setValue("wizard/heightMode", "auto")
+        except Exception:
+            pass
+        self._dialog_height_user_chosen = False
+        # Re-fit to the settled content, keeping the window centre stable like
+        # the other height fits (Astra 3.16.27 §11: no placement jumps).
+        from PySide6.QtCore import QPoint
+        centre_before = self.dialog.frameGeometry().center()
+        self.dialog.resize(width, int(current_fit))
+        shift = centre_before - self.dialog.frameGeometry().center()
+        if shift.y() != 0:
+            self.dialog.move(self.dialog.pos() + QPoint(0, shift.y()))
+        from phase_studio.ui_branding import clamp_window_to_available_screen
+        clamp_window_to_available_screen(self.dialog)
+        # Seed the per-state auto-height memory with the re-fitted height so
+        # the routine sync does not fight the correction.
+        if getattr(self, "_auto_height_memory", None) is not None:
+            self._auto_height_memory[self._height_fit_signature()] = int(self.dialog.height())
+        self._last_height_fit_signature = (
+            bool(self.powder_group.isVisibleTo(self.dialog)) if hasattr(self, "powder_group") else False,
+            bool(self.powder_parameters.isVisibleTo(self.dialog)) if hasattr(self, "powder_parameters") else False,
+            len(self.powder_wavelength_status.text() or "") if hasattr(self, "powder_wavelength_status") else 0,
+            len(self.run_validation_label.text() or "") if hasattr(self, "run_validation_label") else 0,
+        )
 
     def _hkl_diagnostic_request(self):
         """Snapshot the Wizard inputs, independently of cached Advanced widgets."""
@@ -2039,7 +2319,9 @@ class _JanaWorkflowWizard:
         return win
 
     def _sync_map_choice(self) -> None:
-        self.validation_group.setVisible(self.sharped_map_radio.isChecked())
+        # (Addendum 3.16.27 §8) the scientific-validation notice no longer
+        # lives in the wizard footer (Result Selection owns it), so only the
+        # layout re-fit is needed here.
         self._adjust_dialog_size()
 
     def _detect_reflection_data_mode(self) -> str:
@@ -2559,7 +2841,7 @@ class _JanaWorkflowWizard:
             resolve_powder_wavelength,
         )
 
-        self.settings = QSettings("PhaseStudio", "JanaSuperflipWrapper")
+        self.settings = _wizard_settings_store()
         # SharpED connection credentials (server URL, API token) are shared with the
         # full Phase Studio application's own QSettings store, not kept as a second,
         # independent copy here -- otherwise whichever one launched last silently
@@ -3342,7 +3624,10 @@ class _JanaWorkflowWizard:
         self.processing_panel_layout.setSpacing(6)
         # (Addendum 3.16.17 §6) workflow breadcrumb removed as redundant;
         # the stack of section headings carries the structure on its own.
-        self.processing_heading = QLabel('PROCESSING CONFIGURATION')
+        # (Addendum 3.16.27 §3) PROCESSING CONFIGURATION renamed: the panel
+        # holds exactly the phasing parameters (rounds, SharpED model), so
+        # the accurate and shorter heading is RUN SETTINGS.
+        self.processing_heading = QLabel('RUN SETTINGS')
         self.processing_heading.setStyleSheet('color:#173c6d; font-weight:700; letter-spacing:0.4px;')
         self.processing_panel_layout.addWidget(self.processing_heading)
 
@@ -3375,6 +3660,12 @@ class _JanaWorkflowWizard:
         self.processing_form.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         self.processing_form.setRowWrapPolicy(QFormLayout.WrapLongRows)
         self.processing_form.setVerticalSpacing(4)
+        # (Addendum 3.16.27 §3) the two configuration panels share one label
+        # alignment so their columns can line up; the shared label-column
+        # width is applied once after construction in
+        # _align_config_form_columns().
+        self.processing_form.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
+        self.processing_form.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
 
         self.cycles = QSpinBox()
         self.cycles.setRange(1, 999)
@@ -3434,7 +3725,21 @@ class _JanaWorkflowWizard:
         self.model_row_layout.setContentsMargins(0, 0, 0, 0)
         self.model_row_layout.setSpacing(8)
         self.model_row_layout.addWidget(self.model)
-        self.processing_form.addRow("Model", self.model_row)
+        # (Addendum 3.16.27 §3) the automatic-selection note moved ONTO the
+        # model row: a separate status line under the selector was redundant
+        # with the selection itself. The label is compact ("Auto-selected")
+        # and the rationale lives in its tooltip.
+        self.model_recommendation = QLabel("")
+        self.model_recommendation.setObjectName("modelRecommendation")
+        self.model_recommendation.setStyleSheet("color: #52658b;")
+        self.model_recommendation.setToolTip(
+            "Phase Studio selected this SharpED model automatically; you can choose "
+            "another model. Automatic selection follows the cycle policy: "
+            "PEAK A (model prediction) for one cycle, SEED (cyclic charge "
+            "flipping) for two or more cycles."
+        )
+        self.model_row_layout.addWidget(self.model_recommendation)
+        self.processing_form.addRow("SharpED model", self.model_row)
         self.manual_model_row = QWidget()
         manual_model_layout = QHBoxLayout(self.manual_model_row)
         manual_model_layout.setContentsMargins(0, 0, 0, 0)
@@ -3451,10 +3756,9 @@ class _JanaWorkflowWizard:
         )
         manual_model_layout.addWidget(self.manual_model_indicator,1)
         manual_model_layout.addWidget(self.restore_automatic_model_button)
-        self.model_recommendation = QLabel("")
-        self.model_recommendation.setObjectName("modelRecommendation")
-        self.model_recommendation.setStyleSheet("color: #52658b;")
-        self.model_recommendation.setWordWrap(True)
+        # (Addendum 3.16.27 §3) model_recommendation lives on the model row
+        # itself (see above); this row carries the manual-selection controls
+        # only, and only while a manual selection is active.
         # (Addendum 3.16.25 §2) the metadata row was merged into the single
         # input line (inflip_info); nothing else is added here.
         self.processing_panel_layout.addLayout(self.processing_form)
@@ -3503,7 +3807,6 @@ class _JanaWorkflowWizard:
         info_layout.setContentsMargins(0,0,0,0)
         info_layout.setSpacing(8)
         info_layout.addWidget(self.manual_model_row, 1)
-        info_layout.addWidget(self.model_recommendation, 1)
         self.processing_form.addRow("", self.model_state_row)
         self.processing_form.addRow("", self.model_info_row)
 
@@ -3668,28 +3971,40 @@ class _JanaWorkflowWizard:
             # names the recovery action directly in the status line.
             if self.model_catalog['provenance'] == 'unavailable' and not count:
                 return "Catalogue unavailable · Use Refresh models"
-            origin = {'live': 'Live server catalogue', 'offline': 'Controlled offline catalogue',
-                      'cached': 'Cached catalogue · Entries not reverified',
-                      'pending': 'Loading catalogue'}[self.model_catalog['provenance']]
             if self.model_catalog['provenance'] == 'pending':
                 # (Addendum 3.16.23 §2, Astra batch 1) while the catalogue is
                 # still loading the count is a provisional zero; pairing "0
                 # models" with a concrete selection in the combo reads as a
                 # contradiction. Publish the count only once loading finishes.
                 return "Loading catalogue… · Current selection retained"
+            if self.model_catalog['provenance'] == 'offline':
+                # (Addendum 3.16.27 §3) the controlled offline catalogue is a
+                # test facility: its origin must stay out of the normal
+                # production interface -- visible text and tooltip alike. The
+                # count stays honest; the provenance remains identifiable for
+                # test evidence via model_catalog['provenance'] and in the
+                # diagnostics (never presented as a live online run).
+                return f"{count} {'model' if count == 1 else 'models'}"
+            origin = {'live': 'Live server catalogue',
+                      'cached': 'Cached catalogue · Entries not reverified',
+                      'pending': 'Loading catalogue'}[self.model_catalog['provenance']]
             return f"{count} {'model' if count == 1 else 'models'} · {origin}"
 
         def update_model_recommendation(_value: int = 0) -> None:
-            self.manual_model_row.setVisible(self.model_user_picked["value"])
-            recommended = sharped_model_for_cycles(self.cycles.value())
             manual = self.model_user_picked["value"]
+            self.manual_model_row.setVisible(manual)
+            # (Addendum 3.16.27 §3) the info row exists only for the manual
+            # controls; hide the whole row otherwise so no empty vertical
+            # gap is reserved under the model selector.
+            self.model_info_row.setVisible(manual)
+            recommended = sharped_model_for_cycles(self.cycles.value())
             self.model_recommendation.setVisible(not manual)
             self.manual_model_indicator.setText(
                 "Manually selected · Matches recommended model"
                 if manual and self.model.currentText() == recommended else "Manually selected · Different from recommendation"
             )
             self.model_recommendation.setText(
-                "Automatically selected"
+                "Auto-selected"
                 if self.model_catalog['provenance'] != 'pending' else
                 # (Addendum 3.16.23 §2, Astra batch 1) during a catalogue
                 # refresh the displayed model is only retained, not yet
@@ -3865,33 +4180,11 @@ class _JanaWorkflowWizard:
 
         self._ensure_models_loaded = ensure_models_loaded
 
-        self.validation_group = qt["QFrame"]()
-        self.validation_group.setObjectName("configurationValidation")
-        self.validation_layout = QHBoxLayout(self.validation_group)
-        self.validation_layout.setContentsMargins(8, 4, 8, 4)
-        self.validation_layout.setSpacing(8)
-        self.warning_icon = QLabel()
-        self.warning_icon.setPixmap(self.dialog.style().standardIcon(QStyle.SP_MessageBoxWarning).pixmap(20, 20))
-        self.warning_icon.setAlignment(Qt.AlignTop)
-        self.validation_layout.addWidget(self.warning_icon, 0, Qt.AlignTop)
-        validation_body = QVBoxLayout()
-        validation_body.setSpacing(2)
-        self.validation_heading = QLabel("Scientific validation")
-        self.validation_heading.setObjectName("configurationValidationHeading")
-        validation_body.addWidget(self.validation_heading)
-        self.warning_text = QLabel(
-            # (Addendum 3.16.25 §9) the single approved scientific-validation
-            # sentence, consistent with the Result Selection wording.
-            "Validate the predicted structure against the original "
-            "diffraction data and confirm it by crystallographic refinement."
-        )
-        self.warning_text.setWordWrap(True)
-        validation_body.addWidget(self.warning_text)
-        self.validation_layout.addLayout(validation_body, 1)
-        # (Addendum 3.16.20 §2) NOT added to the scrollable page: the notice
-        # moves into the FIXED footer area (built after the page), so it can
-        # never be cut mid-box at the scroll fold on a short screen while
-        # the buttons stay visible (user testing 2026-12-20).
+        # (Addendum 3.16.27 §8) the general scientific-validation notice is
+        # REMOVED from the wizard: this workflow always continues through the
+        # mandatory Result Selection, which carries the warning at the point
+        # of decision (and on every export path that bypasses it). Concrete
+        # per-field warnings and run-gating messages are unaffected.
 
         # Phase recycling only: maps directly onto the existing full-pipeline
         # compute_omit_maps / compute_omit_rfree settings (see build_jana_handoff_import).
@@ -4124,10 +4417,16 @@ class _JanaWorkflowWizard:
         self.powder_parameters = QWidget()
         self.powder_body.addWidget(self.powder_parameters)
         self.powder_parameters_layout = QFormLayout(self.powder_parameters)
-        self.powder_parameters_layout.setContentsMargins(18, 0, 0, 0)
+        # (Addendum 3.16.27 §3) the same margins, vertical spacing and label
+        # alignment as the processing form: the two configuration panels form
+        # one aligned column grid (shared width applied in
+        # _align_config_form_columns). The former 18 px hierarchy indent is
+        # dropped -- the section header already carries the nesting.
+        self.powder_parameters_layout.setContentsMargins(0, 0, 0, 0)
         self.powder_parameters_layout.setLabelAlignment(qt["Qt"].AlignRight | qt["Qt"].AlignVCenter)
         self.powder_parameters_layout.setFieldGrowthPolicy(QFormLayout.AllNonFixedFieldsGrow)
         self.powder_parameters_layout.setFormAlignment(qt["Qt"].AlignTop | qt["Qt"].AlignLeft)
+        self.powder_parameters_layout.setVerticalSpacing(4)
         self.powder_body.addWidget(self.powder_parameters)
         # verified-input provenance labels: kept as status surface (tests and
         # _sync_powder_availability update them), but NOT displayed in the
@@ -4152,15 +4451,21 @@ class _JanaWorkflowWizard:
         # extremes remain fully available.
         self.powder_separation_spin.setSingleStep(0.1)
         self.powder_separation_spin.setMinimumWidth(110)
-        # (Astra consultation 2026-12-21) lead with the plain-language rule,
-        # keep the formula and Superflip equivalence for expert verification.
+        # (Addendum 3.16.27 §4 / Astra review 3.16.27) lead with the
+        # plain-language rule and the formula; the previously advertised
+        # "typical 0.5–3.0" band is NOT a documented Superflip or Phase
+        # Studio value, so it is gone. Both real defaults are stated and
+        # distinguished: the wizard's effective start value vs. native
+        # Superflip's fwhmseparation default.
         self.powder_separation_spin.setToolTip(
-            "Groups two reflections when \u0394(2\u03b8) \u2264 factor \u00d7 (FWHM\u2081 + FWHM\u2082) / 2. "
-            "At 1.0, reflections within one average FWHM join a group; lower "
-            "values group fewer reflections and higher values group more. "
-            "Typical values are 0.5\u20133.0. Equivalent to Superflip's own "
-            "fwhmseparation keyword; FWHM is each reflection's declared full "
-            "width at half maximum."
+            "Adjacent reflections join an overlap group when "
+            "\u0394(2\u03b8) \u2264 factor \u00d7 (FWHM\u2081 + FWHM\u2082) / 2; "
+            "connected pairs are grouped transitively. "
+            "Higher factors can merge more reflections into overlap groups. "
+            "Phase Studio starts at 1.0; Superflip's native fwhmseparation "
+            "default is 0.2. Choose the factor for your peak widths and "
+            "resolution; FWHM is each reflection's declared full width at "
+            "half maximum."
         )
         # (Astra consultation 2026-12-21) visible scale right at the editor:
         # the value is a dimensionless multiplier of the average peak width,
@@ -4175,14 +4480,14 @@ class _JanaWorkflowWizard:
         powder_separation_row_layout.addWidget(self.powder_separation_suffix)
         powder_separation_row_layout.addStretch(1)
         self.powder_parameters_layout.addRow("Overlap grouping threshold", powder_separation_row)
-        # (Astra consultation 2026-12-21) direction, typical band and the
-        # meaning of the default stay visible in the row itself (tooltip
-        # alone is not enough for the essential interpretation).
+        # (Addendum 3.16.27 §4 / Astra review 3.16.27) direction and both
+        # defaults stay visible in the row itself (the tooltip alone is not
+        # enough for the essential interpretation). The unvalidated
+        # "typical 0.5-3.0" band is removed: no documented Superflip or
+        # Phase Studio source exists for it.
         self.powder_separation_helper = QLabel(
-            # (Astra verification 2026-12-21) explicit two-line break keeps the
-            # wording balanced and avoids a lone orphan word on line two.
-            "Higher = group more reflections \u00b7 typical 0.5\u20133.0\n"
-            "default 1.0 = one average peak width")
+            "Higher values can merge more reflections into overlap groups\n"
+            "Phase Studio starts at 1.0 \u00b7 Superflip native default 0.2")
         self.powder_separation_helper.setStyleSheet("color:#5c6f8f;")
         self.powder_separation_helper.setWordWrap(True)
         self.powder_parameters_layout.addRow("", self.powder_separation_helper)
@@ -4206,6 +4511,8 @@ class _JanaWorkflowWizard:
             "0 % keeps the input ratios; 100 % uses the map-derived ratios.\n"
             "Only the split changes; the sum of input intensities in each group "
             "is preserved.\n"
+            "Map-derived ratios: |F(hkl)|\u00b2 calculated by FFT from this cycle's "
+            "processed map, normalized within each group.\n"
             "If the map provides no usable intensity for a group, its input "
             "ratios are retained."
         )
@@ -4230,12 +4537,15 @@ class _JanaWorkflowWizard:
         powder_mix_row_layout.addWidget(self.powder_mix_slider)
         powder_mix_row_layout.addWidget(self.powder_mix_spin)
         self.powder_parameters_layout.addRow("Map contribution", powder_mix_row)
-        # (Addendum 3.16.25 §4, Astra consultation) one short helper line at
-        # the same level as the Overlap grouping threshold helper; the
-        # endpoints stay in the tooltip only.
+        # (Addendum 3.16.27 §4 / Astra review 3.16.27) one helper line at the
+        # same level as the Overlap grouping threshold helper. The endpoints
+        # are stated explicitly; "input" (not "original") because with
+        # intensity correction enabled the supplied intensities are already
+        # the corrected ones -- the algorithm conserves the sum of whatever
+        # is supplied to it.
         self.powder_mix_helper = QLabel(
-            "Controls how the current map redistributes intensity within "
-            "overlap groups."
+            "Weight of map-derived intensity ratios in the redistribution\n"
+            "of overlapping reflections: 0 % input ratios \u00b7 100 % map-derived ratios"
         )
         self.powder_mix_helper.setStyleSheet("color:#5c6f8f;")
         self.powder_mix_helper.setWordWrap(True)
@@ -4406,15 +4716,15 @@ class _JanaWorkflowWizard:
         # Advanced's own page2/page3 flow keeps it. -----
         self.footer = QWidget()
         self.footer.setObjectName("wizardFooter")
-        # (Addendum 3.16.20 §2) the footer is a vertical column: readiness
-        # line + Scientific validation notice above the button row, so the
-        # warning is ALWAYS fully visible (never cut by the scroll fold on
-        # short screens), while the buttons remain reachable.
+        # (Addendum 3.16.20 §2, 3.16.27 §8) the footer is a vertical column:
+        # the readiness line above the button row, so gating messages stay
+        # fully visible (never cut by the scroll fold on short screens) while
+        # the buttons remain reachable. The general scientific-validation
+        # notice was removed (Result Selection owns it now).
         footer_column = QVBoxLayout(self.footer)
         footer_column.setContentsMargins(14, 8, 14, 12)
         footer_column.setSpacing(6)
         footer_column.addWidget(self.run_validation_label)
-        footer_column.addWidget(self.validation_group)
         self.button_row = QHBoxLayout()
         footer_column.addLayout(self.button_row)
         self.back_button = QPushButton("‹ Back")
@@ -4758,6 +5068,15 @@ class _JanaWorkflowWizard:
             # the next open can distinguish a user-chosen geometry from a
             # computed (stale-prone) one.
             self.settings.setValue("wizard/heightMode", self._dialog_height_mode())
+            # (Addendum 3.16.27 §2 / 3.16.28 §10) NOTE: the content-fit
+            # marker (wizard/contentFitHeight) is intentionally NOT written
+            # here. A synchronous measurement at close time sees the page
+            # mid-transition (word-wrapped labels unpolished, rows about to
+            # hide) and overstates the fit by up to ~175 px, which the next
+            # open would misread as content drift. The marker is persisted
+            # DEFERRED, once the layout has settled -- see
+            # _persist_settled_content_fit -- and refreshed whenever a
+            # content state settles at a new height.
         self.dialog.finished.connect(remember_window_geometry)
         accepted = self.dialog.exec()
         self.refresh_timer.stop()
@@ -4968,7 +5287,7 @@ def launch_autosolve_from_jana(
     the scientific *backend* only -- it is never shown. The user-visible
     window is the dedicated, simplified AutosolveWindow (autosolve_window.py),
     which borrows its structure-rendering/camera-sync methods and reparents
-    its Execution Log and progress-bar widgets from the backend, exactly the
+    its Calculation log and progress-bar widgets from the backend, exactly the
     way create_result_preview_host() already borrows the same methods for
     the Jana2020 result selector -- not a second implementation, and not the
     full multi-tab configuration GUI."""
@@ -5072,7 +5391,7 @@ def launch_autosolve_from_jana(
         win._append_execution_log(
             f"[Jana2020] SharpED Autosolve requested -- the shared phase search "
             f"(Superflip + SharpED '{PHASE_SEARCH_MODEL}') starts "
-            "automatically. When it converges, a Structure prediction is generated from the best "
+            "automatically. When it converges, an initial atomic model is generated from the best "
             "Charge-flipping solution map and Review opens: tune the EDMA thresholds, recalculate, or pass "
             "the result you choose to Jana2020.",
             level="DETAIL",

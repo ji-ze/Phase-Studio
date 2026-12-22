@@ -3,7 +3,7 @@
 AutosolveWindow is a NEW, simplified front end -- not a mode of the full
 Phase Studio GUI reached by hiding configuration panes. The structure
 comparison is the dominant content; a compact status line, the shared
-Execution Log (kept small), and the shared bottom progress bars fill the
+Calculation log (kept small), and the shared bottom progress bars fill the
 rest, then exactly two actions: Cancel and "Pass to Jana2020" (which opens
 the shared Result Selection -- see IterativeSuperflipPipelineQtGUI.
 _autosolve_handoff).
@@ -20,7 +20,7 @@ AutosolveWindow never re-implements any of that; it only presents what
   borrows the same methods for the Jana2020 result selector's mini preview.
 - The bottom progress bars (`run_status_panel`, containing the overall
   progress bar, the per-cycle/stage progress bar and the Superflip-repeat
-  sub-progress bar) and the Execution Log (`log_text`) are not copied --
+  sub-progress bar) and the Calculation log (`log_text`) are not copied --
   the real widget objects are reparented from `backend` into this window,
   so backend's own existing update calls (`_apply_cycle_progress_state`,
   `_append_execution_log`, ...) keep writing into the exact widgets the
@@ -109,7 +109,7 @@ HANDOFF_STATE_HEADLINES = {
 CANCEL_TOOLTIP = "Stop the calculation without passing a result to Jana2020."
 RETRY_TOOLTIP = (
     "Retry the failed step. Completed stages are reused: a failed prediction generates only the "
-    "Structure prediction again; a failed cycle resumes at its first incomplete stage."
+    "initial atomic model again; a failed cycle resumes at its first incomplete stage."
 )
 ADD_ATOMS_TOOLTIP = (
     "Lower this panel's EDMA threshold by the configured step to extract more atoms from the SAME map "
@@ -125,7 +125,7 @@ RECALCULATE_TOOLTIP = (
     "3 cycles follow automatically only while the selected source's ranking strictly improves."
 )
 REFINE_TOOLTIP = (
-    "Use the Structure prediction at its current threshold as the Superflip initial model and run "
+    "Use the initial atomic model at its current threshold as the Superflip initial model and run "
     "3 refinement cycles with SharpED '" + guided.PREDICTION_MODEL + "'. Both results can be "
     "tuned, recalculated and passed afterwards."
 )
@@ -148,7 +148,7 @@ CORRECTION_CONFIRMATION = {
 PASS_PANEL_TOOLTIP = "Pass this panel's map, and its structure at the current threshold, to Jana2020."
 SAVE_PANEL_TOOLTIP = "Save this panel's map and its structure at the current threshold."
 PREDICTED_PLACEHOLDER = "Generated after the phase search"
-PREDICTING_PLACEHOLDER = "Generating predicted structure…"
+PREDICTING_PLACEHOLDER = "Generating initial atomic model…"
 
 # --- Presentation-only bond detection (NEW code -- see module docstring) ---
 BOND_TOLERANCE = 1.15
@@ -193,11 +193,11 @@ MOLECULE_ATOM_MARKER_SIZE = 130.0
 # never contribute to the camera extent.
 SECONDARY_PEAK_MARKER_SIZE = 42.0
 SECONDARY_PEAK_WHITE_BLEND = 0.72
-# Complete molecules keeps the completed structure as the only visual focus:
+# Complete connected groups keeps the completed structure as the only visual focus:
 # the faint unassigned-peak layer is computed (and never affects Fit) but is
 # not drawn by default. Full cell still shows every peak.
 SHOW_SECONDARY_PEAKS_IN_MOLECULE_VIEW = False
-# Execution Log: a whole number of text rows (never a half-clipped top row
+# Calculation log: a whole number of text rows (never a half-clipped top row
 # when auto-scrolled to the newest message), 3-6 rows by screen height.
 LOG_MIN_VISIBLE_LINES = 3
 LOG_MAX_VISIBLE_LINES = 5
@@ -1020,7 +1020,7 @@ def structure_site_summary(path: Path, data: dict, view_mode: str) -> str:
             raw_sites = str(json.loads(sidecar.read_text(encoding="utf-8"))["raw_edma_sites"])
         except (OSError, ValueError, KeyError):
             pass
-    representation = "Full cell" if view_mode == "cell" else "Complete molecules"
+    representation = "Full cell" if view_mode == "cell" else "Complete connected groups"
     protocol = (" EDMA peak model: chemical connectivity unverified; atoms only. "
                 "ADP is not measured by peak extraction. Jana m40 uses composition-selected "
                 "peaks and density/charge; CIF uses symmetry-merged maxima."
@@ -1196,7 +1196,7 @@ class AutosolveWindow(QMainWindow):
         self._rendered_once = False
         self._auto_rotate_enabled = True
         self._last_interaction_time = 0.0
-        # Complete molecules (default -- most useful for a recognizable
+        # Complete connected groups (default -- most useful for a recognizable
         # fragment, especially early/no-reference cycles) vs Full cell
         # (unit-cell atom/peak context, never bonded). One shared mode for
         # every visible panel.
@@ -1277,10 +1277,13 @@ class AutosolveWindow(QMainWindow):
         # Review the four panel actions.
         root.addWidget(self._build_review_area())
         self.validation_note = QLabel(
-            # (Addendum 3.16.25 §9) the single approved scientific-validation
-            # sentence, consistent with the wizard and Result Selection.
-            "Validate the predicted structure against the original diffraction "
-            "data and confirm it by crystallographic refinement."
+            # (Addendum 3.16.27 §8) shown only for the ordinary dual workflow,
+            # which bypasses Result Selection -- every export path that skips
+            # the mandatory selection keeps this warning. Wording matches the
+            # Result Selection callout ("initial structural model", not
+            # "predicted structure").
+            "Refine and validate the initial structural model against the "
+            "original diffraction data."
         )
         self.validation_note.setWordWrap(True)
         self.validation_note.setStyleSheet("color: #52658b; padding: 3px 12px;")
@@ -1361,7 +1364,7 @@ class AutosolveWindow(QMainWindow):
         return header
 
     def _build_view_toolbar(self) -> QWidget:
-        # [Fit] [Reset view] [Auto rotate]      View: [Complete molecules | Full cell]
+        # [Fit] [Reset view] [Auto rotate]      View: [Complete connected groups | Full cell]
         # Text-only: Phase Studio has no established icons for these view
         # actions, and text-only is preferred over introducing another
         # visual family. One shared height for every control.
@@ -1431,11 +1434,11 @@ class AutosolveWindow(QMainWindow):
         segment_row.setSpacing(0)
         self.molecule_view_button = QToolButton()
         self.molecule_view_button.setObjectName("viewModeSegmentLeft")
-        self.molecule_view_button.setText("Complete molecules")
+        self.molecule_view_button.setText("Complete connected groups")
         self.molecule_view_button.setToolTip(
-            "Connected molecular/structural fragments of the asymmetric unit, completed with "
+            "Connected structural fragments of the asymmetric unit, completed with "
             "the symmetry mates they need, with chemically local bonds. Isolated peaks do not "
-            "affect the framing."
+            "affect the framing. This is a connectivity display, not a molecularity claim."
         )
         self.molecule_view_button.setCheckable(True)
         self.molecule_view_button.setChecked(True)
@@ -1547,7 +1550,7 @@ class AutosolveWindow(QMainWindow):
         )
         family = (
             "Charge-flipping solution" if self._ordinary_dual_workflow and role == guided.ROLE_OBSERVED else
-            "Structure prediction" if self._ordinary_dual_workflow else panel.title
+            "Initial atomic model" if self._ordinary_dual_workflow else panel.title
         )
         source = "Superflip" if role == guided.ROLE_OBSERVED else "SharpED"
         model = f" · {panel.sharped_model}" if panel.sharped_model else ""
@@ -1570,7 +1573,7 @@ class AutosolveWindow(QMainWindow):
             f"{html.escape(data.get('composition') or 'Unavailable')}<br>"
             f"EDMA {guided.format_sigma(panel.threshold_sigma)} · "
             f"{int(data.get('detected', 0)):,} EDMA sites"
-            f" · {data.get('displayed', 0)} displayed · {'Full cell' if self.view_mode == 'cell' else 'Complete molecules'}"
+            f" · {data.get('displayed', 0)} displayed · {'Full cell' if self.view_mode == 'cell' else 'Complete connected groups'}"
         )
         from hashlib import sha256
         if comparison_policy()!='independent':data['metadata']+='<br>'+html.escape(panel_summary(data))
@@ -1615,7 +1618,7 @@ class AutosolveWindow(QMainWindow):
             return
         family = (
             "Charge-flipping solution" if self._ordinary_dual_workflow and role == guided.ROLE_OBSERVED else
-            "Structure prediction" if self._ordinary_dual_workflow else panel.title
+            "Initial atomic model" if self._ordinary_dual_workflow else panel.title
         )
         combo = self._cycle_combos.get(role)
         panel_axis = next((axis for axis, axis_role in self._axis_roles.items() if axis_role == role), None)
@@ -1719,7 +1722,7 @@ class AutosolveWindow(QMainWindow):
         layout.setContentsMargins(SECTION_GUTTER, 4, SECTION_GUTTER, 4)
         layout.setSpacing(3)
         heading_row = QHBoxLayout()
-        heading = QLabel("EXECUTION LOG")
+        heading = QLabel("CALCULATION LOG")
         heading.setObjectName("sectionLabel")
         heading_row.addWidget(heading)
         heading_row.addStretch(1)
@@ -1976,7 +1979,7 @@ class AutosolveWindow(QMainWindow):
             button.setToolTip(
                 "Run the existing automatic Map Feedback correction on the measured reflection data "
                 "from the next cycle, continue the phase search on the corrected data, and generate "
-                "a new Structure prediction. The modified data are recorded in the provenance."
+                "a new initial atomic model. The modified data are recorded in the provenance."
             )
             button.clicked.connect(lambda _=False, k=kind: self._on_correction(k))
             button.setVisible(False)
@@ -2054,7 +2057,7 @@ class AutosolveWindow(QMainWindow):
         return label
 
     def _sync_review_controls(self) -> None:
-        """Initial tuning: Structure prediction + atoms / - atoms / Refine 3
+        """Initial tuning: initial atomic model + atoms / - atoms / Refine 3
         cycles only; Charge-flipping solution read-only; nothing can be passed. Final
         Review: both panels, + atoms / - atoms / Recalculate / Pass. One EDMA
         at a time: while any panel recalculates, every panel action waits
@@ -2338,7 +2341,7 @@ class AutosolveWindow(QMainWindow):
         self._refresh_input_label()
         self._refresh_legend_text()
 
-    # ----- Execution Log: whole rows only -----
+    # ----- Calculation log: whole rows only -----
 
     def _log_line_pitch(self) -> float:
         """Height of one log row exactly as the document lays it out (the
@@ -2698,7 +2701,7 @@ class AutosolveWindow(QMainWindow):
             self.status_headline.setText(f"{stage} · {elapsed // 60}:{elapsed % 60:02d} elapsed")
             return
         self._sync_cycle_browsers()
-        # (Addendum 3.16.14) auto-expand the execution log when the run fails;
+        # (Addendum 3.16.14) auto-expand the calculation log when the run fails;
         # once per failure so a manual collapse afterwards sticks (the
         # _log_auto_expanded_for_failure flag is shared with the consolidated
         # failure check below and resets when the window leaves the failed
@@ -2774,11 +2777,11 @@ class AutosolveWindow(QMainWindow):
             cycle_stage_text = progress_state.display_text()
         running = run_status == "RUNNING"
         if stage == guided.STAGE_PREDICTING:
-            cycle_stage_text = "Generating predicted structure…"
+            cycle_stage_text = "Generating initial atomic model…"
         elif stage == guided.STAGE_PREDICTION_FAILED and run_status != "CANCELLED":
-            cycle_stage_text = "Structure prediction failed · Retry generates only the prediction"
+            cycle_stage_text = "Initial atomic model failed · Retry generates only the initial atomic model"
         elif waiting and run_status == "REVIEW":
-            base = "Predicted-model tuning" if stage == guided.STAGE_TUNING else "Final Review"
+            base = "Initial-model tuning" if stage == guided.STAGE_TUNING else "Final Review"
             activity = str(getattr(backend, "autosolve_activity", "") or "")
             cycle_stage_text = base + (f" · {activity}…" if activity else "")
         elif stage == guided.STAGE_REFINEMENT and running:
@@ -2846,13 +2849,13 @@ class AutosolveWindow(QMainWindow):
                     # before the terminal status arrived (§7, Astra top
                     # finding): a completed run always owns the detail row.
                     # (Addendum 3.16.25 §7) completion is stated ONCE, in
-                    # the banner above ("Phasing complete · N rounds"); the
+                    # the banner above ("Run complete · N rounds"); the
                     # detail row must not repeat it -- the progress label
                     # already carries the quantitative "N of N rounds
                     # completed".
                     cycle_stage_text = (
-                        f'Phasing complete · {progress_state.cycle_total} rounds'
-                        if progress_state is not None else 'Phasing complete'
+                        f'Run complete · {progress_state.cycle_total} rounds'
+                        if progress_state is not None else 'Run complete'
                     )
                     backend._set_cycle_detail('')
                     backend.current_cycle_stage_counter.setText('')
@@ -2860,7 +2863,7 @@ class AutosolveWindow(QMainWindow):
         if not self._ordinary_dual_workflow:
             stage_label = {
                 guided.STAGE_SEARCH: "Phase search",
-                guided.STAGE_PREDICTING: "Creating structure prediction",
+                guided.STAGE_PREDICTING: "Creating initial atomic model",
                 guided.STAGE_REFINEMENT: "Refinement",
                 guided.STAGE_CORRECTION: "Map feedback",
                 guided.STAGE_TUNING: "Review",
@@ -2885,7 +2888,7 @@ class AutosolveWindow(QMainWindow):
                 backend.current_cycle_progress.setRange(0, 1)
                 backend.current_cycle_progress.setValue(0)
         # Item 25: the cycle-loop progress bars (Overall / stage) are
-        # meaningless once the workflow is idle in Predicted-model tuning
+        # meaningless once the workflow is idle in Initial-model tuning
         # or Final Review -- they just sit at their last completed value,
         # duplicating what the headline above already says ("Review").
         # Collapsed here rather than removed: the exact same widgets
@@ -2897,7 +2900,7 @@ class AutosolveWindow(QMainWindow):
 
         failed = run_status == "ERROR" or (stage == guided.STAGE_PREDICTION_FAILED and run_status != "CANCELLED")
         self.retry_button.setVisible(failed)
-        # (Addendum 3.16.14) the execution log expands automatically when the
+        # (Addendum 3.16.14) the calculation log expands automatically when the
         # workflow fails, so the actionable error context is immediately
         # visible. Once per failure: a manual collapse afterwards sticks.
         if failed and not self._log_expanded and not getattr(self, "_log_auto_expanded_for_failure", False):
@@ -3186,7 +3189,7 @@ class AutosolveWindow(QMainWindow):
         return path if path.is_file() else None
 
     def _render_structures(self, observed_panel, predicted_panel) -> None:
-        """Charge-flipping solution (left) and Structure prediction (right). Each panel
+        """Charge-flipping solution (left) and initial atomic model (right). Each panel
         shows exactly the structure its ReviewPanel names -- in Review the
         user-tuned threshold's structure, otherwise the best COMPLETED
         candidate's recorded structure."""
@@ -3216,6 +3219,22 @@ class AutosolveWindow(QMainWindow):
             )
         }
         predicting = getattr(self.backend, "_autosolve_stage", "") == guided.STAGE_PREDICTING
+
+        def predicted_placeholder(waiting_text: str) -> str:
+            # (Addendum 3.16.27 §5, Astra review row 7) stage-sensitive
+            # placeholder: while SharpED runs, the artifact is the enhanced
+            # electron-density map; EDMA then extracts the initial atomic
+            # model. Only when neither sub-state is live does the generic
+            # umbrella label appear.
+            if not predicting:
+                return waiting_text
+            if any(job.source == "deblurred" and job.status in {"queued", "running"}
+                   for job in self.backend._structure_jobs.values()):
+                return "Extracting the initial atomic model…"
+            if any(name == "SharpED" and status == "running"
+                   for name, _cycle, status in self.backend._operation_states.values()):
+                return "Enhancing electron-density map…"
+            return PREDICTING_PLACEHOLDER
 
         # Reference only appears when actually available; Superflip and
         # SharpED are always shown (each following its OWN recommendation,
@@ -3268,7 +3287,7 @@ class AutosolveWindow(QMainWindow):
             else guided.ROLE_TITLE[guided.ROLE_OBSERVED]
         )
         predicted_title = (
-            "Structure prediction" if self._ordinary_dual_workflow
+            "Initial atomic model" if self._ordinary_dual_workflow
             else guided.ROLE_TITLE[guided.ROLE_PREDICTED]
         )
 
@@ -3303,7 +3322,7 @@ class AutosolveWindow(QMainWindow):
                                  "Waiting for the Superflip map…")
         if self.backend._run_status in {"CANCELLED", "STOPPED", "ERROR"}:
             observed_waiting = f"{self.backend._run_status.title()} · no completed Charge-flipping structure"
-            predicted_waiting = f"{self.backend._run_status.title()} · no completed Structure prediction"
+            predicted_waiting = f"{self.backend._run_status.title()} · no completed initial atomic model"
         elif self._ordinary_dual_workflow and (
             self.backend._operation_states
             or any(job.status in {"queued", "running"} for job in self.backend._structure_jobs.values())
@@ -3316,11 +3335,11 @@ class AutosolveWindow(QMainWindow):
                 'Preparing Superflip\nWaiting for the charge-flipping map.'
             )
             predicted_waiting = (
-                'Structure ready — EDMA analysis running.\nExtracting the predicted structure.'
+                'Structure ready — EDMA analysis running.\nExtracting the initial atomic model.'
                 if any(job.source == 'deblurred' and job.status in {'queued', 'running'} for job in self.backend._structure_jobs.values()) else
                 'SharpED processing\nWaiting for the completed server result.'
                 if any(name == 'SharpED' and status == 'running' for name, _cycle, status in self.backend._operation_states.values()) else
-                'Waiting for Superflip\nStructure prediction will start when its\nrequired input map is available.'
+                'Waiting for Superflip\nSharpED will start when its\nrequired input map is available.'
             )
             sharped_jobs = [cycle for name, cycle, status in self.backend._operation_states.values()
                             if name == 'SharpED' and status == 'running']
@@ -3354,9 +3373,9 @@ class AutosolveWindow(QMainWindow):
             ))
         panels.append((
             predicted_title, deblurred_atoms,
-            (("Generating Structure prediction…" if predicting else predicted_waiting)
+            (predicted_placeholder(predicted_waiting)
              if self._ordinary_dual_workflow
-             else (PREDICTING_PLACEHOLDER if predicting else PREDICTED_PLACEHOLDER)),
+             else predicted_placeholder(PREDICTED_PLACEHOLDER)),
             deblurred_best, self._panel_path(predicted_panel), guided.ROLE_PREDICTED,
             predicted_panel.cycle if predicted_panel is not None else None,
         ))
@@ -3523,14 +3542,16 @@ class AutosolveWindow(QMainWindow):
             # DETECTED sites (a proposal), never as confirmed composition.
             counts_known = getattr(panel, "composition_counts_known", None) is not False
             if self._ordinary_dual_workflow:
-                composition_label = "ASU composition" if counts_known else "Detected ASU sites (EDMA proposal)"
+                # (Addendum 3.16.27 §5, Astra §6) spell out "asymmetric
+                # unit" on first encounter; "ASU" alone is jargon.
+                composition_label = "Asymmetric-unit composition" if counts_known else "Detected asymmetric-unit sites (EDMA proposal)"
             else:
                 composition_label = "EDMA asymmetric-unit composition" if counts_known else "EDMA-detected ASU sites (proposal)"
             text = panel.edma_asu_composition if panel is not None and path is not None else ""
             display_composition = chemical_formula(text) if self._ordinary_dual_workflow else text
             column["formula"].setText(f"{composition_label}: {display_composition}" if text else "")
             display_title = (
-                ("Charge-flipping solution" if role == guided.ROLE_OBSERVED else "Structure prediction")
+                ("Charge-flipping solution" if role == guided.ROLE_OBSERVED else "Initial atomic model")
                 if self._ordinary_dual_workflow else guided.ROLE_TITLE[role]
             )
             column["formula"].setToolTip(f"{display_title} EDMA asymmetric-unit composition" if text else "")

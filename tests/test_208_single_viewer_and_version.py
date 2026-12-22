@@ -115,7 +115,7 @@ class SingleSharpedViewerAndDisplayVersion(unittest.TestCase):
         saved = result.deblur_edma_cif
         result.deblur_edma_cif = pending_cif
         self.window._refresh_tick(); self.settle()
-        # Exactly one viewer -- the SharpED "Structure prediction" panel --
+        # Exactly one viewer -- the SharpED "Initial atomic model" panel --
         # with a centered pending state; never a Superflip structure.
         self.assertEqual(len(self.window.structure_axes), 1)
         self.assertEqual(len(self.window._structure_interactive_axes), 0)

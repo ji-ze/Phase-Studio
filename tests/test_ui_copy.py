@@ -151,8 +151,8 @@ def main():
     block = block[:block.index("\ndef ", 1)]
     check("Autosolve launch log names the shared phase search and its exact SharpED model",
           "the shared phase search " in block and "(Superflip + SharpED '{PHASE_SEARCH_MODEL}')" in block)
-    check("Autosolve launch log describes the Structure prediction and Review (no unattended handoff)",
-          "a Structure prediction is generated from the best" in block and "Review opens" in block
+    check("Autosolve launch log describes the Initial atomic model and Review (no unattended handoff)",
+          "an initial atomic model is generated from the best" in block and "Review opens" in block
           and "the result you choose to Jana2020" in block)
 
     failures = [name for name, ok in results_log if not ok]

@@ -303,24 +303,25 @@ def result_warning_callout_text(source: str, map_feedback_intensity_enabled: boo
     """Compact validation-warning text for the active source table, or None
     when no warning applies (plain Superflip with Map Feedback off)."""
     sharped = source == "deblurred"
-    # (Addendum 3.16.25 §9) one concise scientific validation sentence in the
-    # user's approved wording; the materially stronger Map Feedback variants
-    # keep their distinct warning about modified inputs.
+    # (Addendum 3.16.27 §5/§8) user-approved wording; "initial structural
+    # model" is the context-accurate term (the EDMA model derived from the
+    # density map), not "predicted structure". The materially stronger Map
+    # Feedback variants keep their distinct warning about modified inputs.
     if sharped and map_feedback_intensity_enabled:
         return (
-            "Map Feedback modified reflection inputs. Validate the predicted structure "
-            "against the original diffraction data and confirm it by crystallographic refinement."
+            "Map Feedback modified reflection inputs. Refine and validate the "
+            "initial structural model against the original diffraction data."
         )
     if sharped:
         return (
-            "Validate the predicted structure against the original diffraction data "
-            "and confirm it by crystallographic refinement."
+            "Refine and validate the initial structural model against the "
+            "original diffraction data."
         )
     if map_feedback_intensity_enabled:
         return (
             "Map Feedback modified the reflection data supplied to subsequent cycles. "
-            "Validate the predicted structure against the original diffraction data "
-            "and confirm it by crystallographic refinement."
+            "Refine and validate the initial structural model against the "
+            "original diffraction data."
         )
     return None
 
@@ -695,7 +696,10 @@ class ResultSelectionDialog(QDialog):
             switch_label = QLabel("Source:")
             switch_label.setObjectName("resultSourceLabel")
             switch_row.addWidget(switch_label)
-            superflip_btn = QPushButton("Charge-flipping")
+            # (Addendum 3.16.27 §5, Astra §6) the switch compares map sources;
+            # naming both TOOLS ("Superflip" / "SharpED") is symmetric and
+            # clearer than naming one algorithm.
+            superflip_btn = QPushButton("Superflip")
             superflip_btn.setToolTip(
                 "Superflip phase solution from the selected completed cycle. "
                 "The EDMA structure below is extracted from the corresponding Superflip map.")
@@ -893,7 +897,7 @@ class ResultSelectionDialog(QDialog):
         self._threshold_status = QLabel("")
         self._threshold_status.setObjectName("autosolveReviewStatus")
         self._molecule_button = QToolButton()
-        self._molecule_button.setText("Complete molecules")
+        self._molecule_button.setText("Complete connected groups")
         self._molecule_button.setCheckable(True)
         self._molecule_button.setChecked(True)
         self._cell_button = QToolButton()
@@ -981,7 +985,7 @@ class ResultSelectionDialog(QDialog):
         self._why_cycle_button.setText('Why this round?')
         self._why_cycle_button.clicked.connect(self._show_recommendation_details)
         self._execution_log_button = QToolButton()
-        self._execution_log_button.setText('View execution log')
+        self._execution_log_button.setText('View calculation log')
         self._execution_log_button.clicked.connect(self._open_execution_log)
         self._execution_log_button.setEnabled(self._log_directory is not None)
         preview_layout.addLayout(metadata_row)
@@ -1103,7 +1107,7 @@ class ResultSelectionDialog(QDialog):
         # wide as its text so narrow footers cannot squeeze the glyphs.
         close_button.setMinimumWidth(close_button.sizeHint().width())
         button_row.addWidget(close_button)
-        # (Addendum 3.16.25 §8) "Why this round?" and "View execution log"
+        # (Addendum 3.16.25 §8) "Why this round?" and "View calculation log"
         # moved to the left panel under the candidate table; the footer keeps
         # only the dialog-level return action, the handoff identity and the
         # primary action.
@@ -1379,7 +1383,7 @@ class ResultSelectionDialog(QDialog):
             self._preview_fit_timer.start()
 
     def _open_fullscreen(self) -> None:
-        family = "Charge-flipping solution" if self._active_source == "superflip" else "Structure prediction"
+        family = "Charge-flipping solution" if self._active_source == "superflip" else "Initial atomic model"
         self._fullscreen_button.setVisible(False)
         previous = self._detached_viewer
         self._detached_viewer = show_detached_viewer(
@@ -1436,7 +1440,7 @@ class ResultSelectionDialog(QDialog):
             if self.selected_candidate is not None and self._threshold_key(self.selected_candidate) == key:
                 self._threshold_status.setText(
                     "EDMA threshold update failed. Previous completed structure retained. "
-                    "Review Execution Log for the cause and recovery details."
+                    "Review Calculation log for the cause and recovery details."
                 )
             self._sync_action_button()
             return
@@ -1792,7 +1796,7 @@ class ResultSelectionDialog(QDialog):
         self._add_atoms_button.setEnabled(threshold_available and not pending)
         self._remove_atoms_button.setEnabled(threshold_available and not pending)
         if candidate is not None and (snapshot.ready or snapshot.pending):
-            family = "Charge-flipping solution" if candidate.source == "superflip" else "Structure prediction"
+            family = "Charge-flipping solution" if candidate.source == "superflip" else "Initial atomic model"
             threshold = (
                 f" · EDMA {candidate.edma_sigma:.2f} σ"
                 if candidate.edma_enabled and candidate.edma_sigma is not None else ""
@@ -1862,8 +1866,11 @@ class ResultSelectionDialog(QDialog):
                     if not view.manually_selected else f"Your selected Round {candidate.cycle} is ready.")
                 self._selected_output_summary.setToolTip(explanation)
                 self._selected_output_summary.setText(self._selected_output_summary.text() + "<br>" + explanation)
-            else:
-                self._selected_output_summary.setToolTip("The highlighted row is selected. The star indicates the scientific recommendation within this family; reference-backed ranking is not independent validation.")
+            # (Addendum 3.16.27 §7) no else-branch tooltip overwrite: the rich
+            # export identity set above (family, round, EDMA threshold,
+            # provenance, site counts, transfer note, star legend and the
+            # not-independent-validation caveat) must stay available; it
+            # already contains the star legend this branch used to repeat.
         view = self._views.get(self._active_source)
         row = view.table.currentRow() if view is not None else -1
         count = len(view.ordered) if view is not None else 0
@@ -2044,7 +2051,7 @@ class ResultSelectionDialog(QDialog):
     def _sync_detached_identity(self, candidate):
         detached = getattr(self, '_detached_viewer', None)
         if detached is not None and not detached._restored:
-            family = ('Charge-flipping solution' if candidate.source == 'superflip' else 'Structure prediction') if candidate else 'Structure unavailable'
+            family = ('Charge-flipping solution' if candidate.source == 'superflip' else 'Initial atomic model') if candidate else 'Structure unavailable'
             title = f'{family} — Round {candidate.cycle}' if candidate else family
             detached.setWindowTitle(title)
             detached.title_label.setText(title)
@@ -2181,7 +2188,7 @@ class ResultSelectionDialog(QDialog):
             ('EDMA threshold',f'{candidate.edma_sigma} σ' if candidate.edma_sigma is not None else 'Not available'),
             ('EDMA candidate',f'{candidate.detected_atom_count if candidate.detected_atom_count is not None else detected_count} sites'),
             ('Raw EDMA peaks',lineage['raw_edma_sites'] if lineage else 'Not available'),
-            ('EDMA ASU composition',composition or 'Unavailable'),
+            ('EDMA asymmetric-unit composition',composition or 'Unavailable'),
             ('Rendered atoms',len(atoms)),
             ('Scientific provenance', structure_site_summary(Path(candidate.structure_path), {'atoms': atoms, 'detected': detected_count, 'displayed': len(atoms), 'independent_asu_sites': candidate.detected_atom_count}, self._view_mode)),
             ('Jana model',f'{candidate.jana_model_site_count} atomic {"site" if candidate.jana_model_site_count == 1 else "sites"}'
@@ -2199,7 +2206,7 @@ class ResultSelectionDialog(QDialog):
         # the handoff panel, the viewer controls and the Details dialog. The
         # preview-versus-Jana distinction stays available in Details
         # ('EDMA candidate', 'Jana model', 'Jana model selection',
-        # 'EDMA ASU composition') and the explicit warning below still fires
+        # 'EDMA asymmetric-unit composition') and the explicit warning below still fires
         # when the two counts actually differ -- which is the decision-
         # relevant case the user must see. The label itself stays reserved
         # for the no-candidate reason text (refresh failure states).
@@ -2239,7 +2246,7 @@ class ResultSelectionDialog(QDialog):
                 model_count = candidate.jana_model_site_count
                 self._threshold_status.setToolTip(
                     f"CIF EDMA sites: {detected_count}; independent ASU sites: {independent}; "
-                    f"displayed in {'Full cell' if self._view_mode == 'cell' else 'Complete molecules'}: {len(atoms)}; "
+                    f"displayed in {'Full cell' if self._view_mode == 'cell' else 'Complete connected groups'}: {len(atoms)}; "
                     f"Jana m40 sites: {model_count if model_count is not None else 'unavailable'}. "
                     "Display expansion does not detect additional sites."
                 )

@@ -434,13 +434,16 @@ def main():
     # live dialog reflecting the same text for its active source.
     check("split: no warning for plain Superflip with Map Feedback off", result_warning_callout_text("superflip", False) is None)
     sharped_only_warning = result_warning_callout_text("deblurred", False)
-    check("split: SharpED always warns", sharped_only_warning is not None and "original measured diffraction data" in sharped_only_warning and "independent crystallographic refinement" in sharped_only_warning)
+    check("split: SharpED always warns",
+          sharped_only_warning is not None
+          and "initial structural model" in sharped_only_warning
+          and "original diffraction data" in sharped_only_warning)
     superflip_mf_warning = result_warning_callout_text("superflip", True)
     check("split: Superflip warns when Map Feedback is on", superflip_mf_warning is not None and "Map Feedback" in superflip_mf_warning)
     combined_warning = result_warning_callout_text("deblurred", True)
     check(
         "split: SharpED + Map Feedback uses one combined warning",
-        combined_warning is not None and "neural-network" in combined_warning and "Map Feedback" in combined_warning,
+        combined_warning is not None and "Map Feedback" in combined_warning and "initial structural model" in combined_warning,
     )
     check("split: live phase assessment explains amplitude limitations", 'amplitude' in split_dialog._warning_callout.text())
     split_dialog._apply_source("deblurred")
@@ -548,8 +551,11 @@ def main():
     )
     check(
         "preview selection updates to the manually selected result",
+        # (Addendum 3.16.27 §7) the candidate identity line moved from the
+        # metadata label to the selected-output summary under the table;
+        # the preview canvas itself must carry no stray text objects.
         selector.preview_candidate_id == manual_candidate.candidate_id
-        and f"Round {manual_candidate.cycle}" in selector._metadata_label.text()
+        and f"Round {manual_candidate.cycle}" in selector._selected_output_summary.text()
         and not selector._preview_figure.texts,
     )
     recommendation_markers = [

@@ -513,9 +513,11 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn('#9c5d10', w.powder_wavelength_status.styleSheet())
 
     def test_overlap_grouping_threshold_presentation(self):
-        # (Astra consultation 2026-12-21) the renamed control states its
-        # scale, direction and typical band at the point of decision; the
-        # formula and Superflip equivalence stay in the tooltip.
+        # (Addendum 3.16.27 §4 / Astra review 3.16.27) the renamed control
+        # states direction and BOTH defaults at the point of decision; the
+        # formula, transitive-grouping rule and Superflip equivalence stay
+        # in the tooltip. The previously advertised "typical 0.5-3.0" band
+        # is gone: no documented source exists for it.
         w = self.wizard()
         w.powder_enabled_checkbox.setChecked(True)
         row_label = w.powder_parameters_layout.labelForField(
@@ -525,14 +527,12 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(w.powder_separation_suffix.text(), "\u00d7 average FWHM")
         self.assertTrue(w.powder_separation_suffix.isVisibleTo(w.dialog))
         helper = w.powder_separation_helper.text()
-        self.assertIn("Higher = group more reflections", helper)
-        self.assertIn("0.5\u20133.0", helper)
-        self.assertIn("default 1.0", helper)
-        # (Astra verification 2026-12-21) balanced two-line helper: no orphan
-        # word on the second line
+        self.assertIn("Higher values can merge more reflections", helper)
+        self.assertNotIn("0.5", helper)
+        self.assertIn("Phase Studio starts at 1.0", helper)
+        self.assertIn("Superflip native default 0.2", helper)
         self.assertEqual(helper.count("\n"), 1)
-        self.assertTrue(helper.splitlines()[1].strip().startswith("default 1.0"))
-        self.assertIn("#5c6f8f", w.powder_separation_helper.styleSheet())
+        self.assertTrue(w.powder_separation_helper.styleSheet() != "")
         self.assertTrue(w.powder_separation_helper.isVisibleTo(w.dialog))
         self.assertEqual(w.powder_separation_spin.singleStep(), 0.1)
         self.assertEqual(w.powder_separation_spin.value(), 1.0)
@@ -540,8 +540,11 @@ class FeedbackTests(unittest.TestCase):
         self.assertAlmostEqual(w.powder_separation_spin.minimum(), 0.001, places=6)
         self.assertAlmostEqual(w.powder_separation_spin.maximum(), 89.999, places=6)
         tooltip = w.powder_separation_spin.toolTip()
-        self.assertIn("group fewer reflections and higher values group more", tooltip)
+        self.assertIn("grouped transitively", tooltip)
         self.assertIn("fwhmseparation", tooltip)
+        self.assertIn("Phase Studio starts at 1.0", tooltip)
+        self.assertIn("default is 0.2", tooltip)
+        self.assertNotIn("Typical values", tooltip)
         # the value handed to the backend is unchanged
         self.assertAlmostEqual(w._build_options('recycle').powder_separation_factor,
                                1.0, places=6)

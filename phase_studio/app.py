@@ -1142,7 +1142,9 @@ class CycleProgressState:
         # pipeline's own settings-summary log lines.
         stage_name = {
             "EDMA · Superflip map": "EDMA · Charge-flipping solution",
-            "EDMA · SharpED map": "EDMA · Structure prediction",
+            # (Addendum 3.16.27 §5) EDMA on the SharpED map derives the
+            # initial atomic model -- not a "structure prediction".
+            "EDMA · SharpED map": "EDMA · Initial atomic model",
         }.get(self.stage_name, self.stage_name)
         # 2.0.8 (Addendum 3.15.12 P0.5): outer workflow steps are consistently
         # "rounds" (one round = one Superflip → SharpED sequence); native
@@ -4358,7 +4360,9 @@ def format_validation_log_line(
         value = metrics.value(metric.key)
         label = compact_labels.get(metric.key, metric.label)
         fields.append(f"{label} {'n/a' if value is None else f'{value:.3f}'}")
-    family = "Charge-flipping solution" if str(source).casefold() == "superflip" else "Structure prediction"
+    # (Addendum 3.16.27 §5) family names: SharpED-map candidates are EDMA
+    # initial atomic models, never "structure predictions".
+    family = "Charge-flipping solution" if str(source).casefold() == "superflip" else "Initial atomic model"
     return f"Validation · {family} · Round {int(cycle)} · " + " · ".join(fields)
 
 def candidate_missing_hkls_from_bounds(reflections: Sequence[Reflection], cell: gemmi.UnitCell, resolution_d_min: float) -> List[Tuple[int, int, int]]:
@@ -6093,7 +6097,7 @@ def _return_phase_studio_result_staged(
     log("[Jana2020 handoff]")
     log(f"  Run: {candidate.run_id or result.run_id or cfg.run_id or 'legacy'}")
     log(f"  Candidate: {candidate.candidate_id}")
-    log(f"  Result: {'Charge-flipping solution' if source_key.startswith('super') else 'Structure prediction'}")
+    log(f"  Result: {'Charge-flipping solution' if source_key.startswith('super') else 'Initial atomic model'}")
     log(f"  Source: {source_label}")
     log(f"  Cycle: {int(candidate.cycle)}")
     if candidate.edma_enabled and candidate.edma_sigma is not None:
@@ -8036,7 +8040,7 @@ def run_edma_on_xplor(
     if not map_label:
         map_label = result_map_label("deblurred" if "deblur" in prefix.lower() else "superflip")
     # Indentation classifies the technical map identity as detailed output;
-    # the user-facing stage banner uses Charge-flipping solution / Structure prediction.
+    # the user-facing stage banner uses Charge-flipping solution / Initial atomic model.
     log(f"  [EDMA] {map_label} · threshold {plimit_sigma:g} σ")
     if map_sigma is None:
         log(f"  plimit={float(absolute_plimit):g}")
@@ -10114,7 +10118,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             <p><b>observed reflections &rarr; Superflip &rarr; XPLOR map &rarr; EDMA and/or SharpED &rarr; deblurred XPLOR &rarr; EDMA &rarr; next-cycle model</b></p>
             <p>The exact branches depend on <b>Basic &rarr; Workflow &rarr; Optional processing</b>. The next-cycle source can be Superflip XPLOR, SharpED/deblurred XPLOR, deblurred EDMA CIF, or <b>none</b>. Selecting none forces a one-cycle run.</p>
             <h3>4. Inspect each cycle</h3>
-            <p>Review convergence metrics, structure previews, detected atom/peak counts, reference agreement when available, Superflip versus SharpED results, and the execution log. Phase Studio does not replace final crystallographic refinement.</p>
+            <p>Review convergence metrics, structure previews, detected atom/peak counts, reference agreement when available, Superflip versus SharpED results, and the calculation log. Phase Studio does not replace final crystallographic refinement.</p>
             <h3>5. Return the selected result to Jana2020</h3>
             <p>After a successful Jana2020 run, <b>Pass to Jana2020</b> opens the result selector with the profile-aware recommendation preselected. In standalone use, <b>Save map and model</b> opens the same selector. Final interpretation and refinement remain in Jana2020.</p>
         """)
@@ -10664,7 +10668,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             canvas.setObjectName("metricsCanvas")
             # (Addendum 3.16.23 §2, Astra batch 2) 164 keeps the plot readable
             # while letting the whole dashboard (banner + three sections +
-            # execution log) fit a standard 880 px desktop window without
+            # calculation log) fit a standard 880 px desktop window without
             # the log heading falling half-clipped below the fold.
             canvas.setMinimumHeight(164)
             canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -10872,12 +10876,13 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.structure_element_legend.setWordWrap(True)
         controls.addWidget(self.structure_element_legend, 1)
         controls.addWidget(QLabel("View:"))
-        self.structure_molecule_view_button = QPushButton("Complete molecules")
+        self.structure_molecule_view_button = QPushButton("Complete connected groups")
         self.structure_molecule_view_button.setToolTip(
-            "Complete the independent molecular components of the asymmetric unit across periodic cell boundaries. "
-            "More than one independent molecule can be shown. "
-            "Small disconnected fragments may be omitted; Full cell shows all sites. "
-            "Atom counts describe the displayed non-H/He atoms."
+            "Show connected groups: fragments of the asymmetric unit grown across periodic "
+            "cell boundaries with the symmetry mates they need. More than one independent "
+            "group can be shown. Small disconnected fragments may be omitted; Full cell "
+            "shows all sites. Connected groups are a connectivity display, not a "
+            "molecularity claim. Atom counts describe the displayed non-H/He atoms."
         )
         self.structure_full_cell_view_button = QPushButton("Full cell")
         for button in (self.structure_molecule_view_button, self.structure_full_cell_view_button):
@@ -10996,7 +11001,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.structure_canvas.setObjectName("structureCanvas")
         # (Addendum 3.16.23 §2, Astra batch 2) 170 matches the metrics canvas
         # floor so the full dashboard fits a 1440x900-class desktop without
-        # the execution log crossing the fold; the canvas still expands to
+        # the calculation log crossing the fold; the canvas still expands to
         # fill all available space in normal use.
         self.structure_canvas.setMinimumHeight(170)
         self.structure_canvas.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -11128,7 +11133,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # (Addendum 3.16.23 §2, Astra batch 2) the workflow card hugs its
         # content: capping the panel to the layout minimum keeps the
         # footnote next to the steps instead of leaving a ~430 px dead band
-        # inside the colored card (which also pushed the execution log
+        # inside the colored card (which also pushed the calculation log
         # off-screen). Deferred to the next event-loop pass: activate() on
         # the just-rebuilt rows returns a stale minimum until the new row
         # widgets are laid out.
@@ -11169,12 +11174,12 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 widget.setVisible(not visible)
 
     def _structure_section_title_text(self) -> str:
-        """(Addendum 3.16.25 §7) Wizard-launched runs show ONE viewer with
-        the SharpED-predicted structure: the heading names what is shown,
-        and promises no comparison that the layout does not deliver.
-        Standalone launches keep the full three-viewer comparison and its
-        original title."""
-        return "PREDICTED STRUCTURE" if self._jana_single_viewer_mode() else "STRUCTURE COMPARISON"
+        """(Addendum 3.16.25 §7, 3.16.27 §5) Wizard-launched runs show ONE
+        viewer with the SharpED-derived initial atomic model: the heading
+        names what is shown (the EDMA site model), and promises no
+        comparison that the layout does not deliver. Standalone launches
+        keep the full three-viewer comparison and its original title."""
+        return "INITIAL ATOMIC MODEL" if self._jana_single_viewer_mode() else "STRUCTURE COMPARISON"
 
     def _jana_single_viewer_mode(self) -> bool:
         """2.0.8 (Addendum 3.15.10 §3): True for any Wizard-launched window.
@@ -11386,7 +11391,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             policy=comparison_policy(),reference_path=self._structure_source_paths.get('reference'),
             metric_cell=self.structure_cell,
         )
-        title = {"reference": "Reference", "superflip": "Charge-flipping solution", "deblur": "Structure prediction"}[panel]
+        title = {"reference": "Reference", "superflip": "Charge-flipping solution", "deblur": "Initial atomic model"}[panel]
         source = {"reference": "Reference", "superflip": "Superflip", "deblur": "SharpED"}[panel]
         cycle = f" · Round {candidate.cycle}" if candidate is not None else ""
         model = f" · {html.escape(candidate.sharped_model)}" if candidate is not None and candidate.sharped_model else ""
@@ -11442,7 +11447,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._update_structure_views()
 
     def _build_execution_log_section(self) -> None:
-        log_section, log_layout = self._make_result_section("EXECUTION LOG")
+        log_section, log_layout = self._make_result_section("CALCULATION LOG")
         log_actions = QHBoxLayout()
         log_actions.setContentsMargins(0, 0, 0, 0)
         log_actions.addStretch(1)
@@ -11456,7 +11461,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.execution_log_open_button = QToolButton()
         self.execution_log_open_button.setObjectName("diagnosticTextAction")
         self.execution_log_open_button.setText("Open log")
-        self.execution_log_open_button.setToolTip("Review the current or a saved run execution log, including after application restart.")
+        self.execution_log_open_button.setToolTip("Review the current or a saved run calculation log, including after application restart.")
         self.execution_log_open_button.clicked.connect(self._open_run_diagnostic_log)
         self.execution_log_open_button.setEnabled(True)
         log_actions.addWidget(self.execution_log_open_button)
@@ -11513,7 +11518,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         path=getattr(diagnostic,'path',None)
         directory=Path(path).parent if path and Path(path).is_file() else None
         if directory is None:
-            name=QFileDialog.getExistingDirectory(self,'Open saved run execution log',str(Path.home()))
+            name=QFileDialog.getExistingDirectory(self,'Open saved run calculation log',str(Path.home()))
             if not name:return
             directory=Path(name)
         viewer=RunLogViewer(self,directory)
@@ -13714,7 +13719,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                   for name, cycle, status in self._operation_states.values() if status == "running"]
         for update in self._structure_jobs.values():
             if update.status in {"queued", "running"}:
-                family = "Charge-flipping solution" if update.source == "superflip" else "Structure prediction"
+                family = "Charge-flipping solution" if update.source == "superflip" else "Initial atomic model"
                 labels.append(f"EDMA · {family} · Round {update.cycle} · "
                               f"{'Queued' if update.status == 'queued' else 'Running'}")
         for role, panel in self.autosolve_panels.items():
@@ -13899,7 +13904,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         outcome = "stopped by user" if terminal == "Stopped" else terminal.lower()
         stage_name = {
             "EDMA · Superflip map": "EDMA · Charge-flipping solution",
-            "EDMA · SharpED map": "EDMA · Structure prediction",
+            "EDMA · SharpED map": "EDMA · Initial atomic model",
         }.get(state.stage_name, state.stage_name)
         parts = [f"Round {state.cycle_index} of {state.cycle_total}", f"{stage_name} {outcome}"]
         self._set_cycle_detail(" · ".join(parts))
@@ -14805,7 +14810,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                         if getattr(self, "_cycle_progress_state", None) is not None
                         else max(1, self.progress_bar.maximum())
                     )
-                    self._set_overall_progress_text(f"Phasing complete · {max(1, total_rounds)} rounds")
+                    self._set_overall_progress_text(f"Run complete · {max(1, total_rounds)} rounds")
                     if self._cycle_progress_state is None:
                         self._set_cycle_detail("")
                         self.current_cycle_stage_counter.setText("")
@@ -14852,7 +14857,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
 
         Nothing here is speculative: "Opening..." is logged immediately before
         the real open request and a confirmation only after the selector has
-        actually been constructed and shown, so the execution log can never
+        actually been constructed and shown, so the calculation log can never
         claim a selector that never appeared. A failure is reported, never
         swallowed -- in a windowed build an escaping exception would otherwise
         vanish with no stderr to print to, which is exactly how this looked
@@ -14997,7 +15002,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     )
                 self._append_execution_log(
                     f"[Autosolve] Cycle {completed}: no strict improvement of the "
-                    + ("Charge-flipping solution" if guided.goal_source(self.jana_wizard_context.autosolve_option) == "superflip" else "Structure prediction")
+                    + ("Charge-flipping solution" if guided.goal_source(self.jana_wizard_context.autosolve_option) == "superflip" else "Initial atomic model")
                     + " ranking -- automatic refinement stops.",
                     subsystem="Autosolve",
                 )
@@ -15117,8 +15122,8 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
     def autosolve_display_panel(self, role: str) -> Optional[guided.ReviewPanel]:
         """What a panel shows right now. In Review: the user-tuned panel.
         Otherwise the best COMPLETED candidate of that role (never an
-        in-flight cycle); no Structure prediction exists before the first
-        dedicated prediction.
+        in-flight cycle); no initial atomic model exists before the first
+        dedicated SharpED run.
 
         While a refinement block is running, the panel that SEEDED it keeps
         showing exactly the structure/threshold it was seeded from -- never
@@ -15213,7 +15218,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
         if existing is not None:
             self._append_execution_log(
-                f"[Autosolve] The Structure prediction for Charge-flipping solution Cycle {observed.cycle} already exists; "
+                # (Addendum 3.16.27 §5) deduplication is keyed to the SharpED
+                # map of that round, so the message names the map.
+                f"[Autosolve] The SharpED map for Charge-flipping solution Cycle {observed.cycle} already exists; "
                 "SharpED is not run again.",
                 subsystem="Autosolve",
             )
@@ -15224,11 +15231,11 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.stop_after_cycle.clear()
         self._set_run_status("Running")
         self._append_execution_log(
-            f"[Autosolve] Generating predicted structure · SharpED · {guided.PREDICTION_MODEL} · "
+            f"[Autosolve] Enhancing electron-density map · SharpED · {guided.PREDICTION_MODEL} · "
             f"from the best Charge-flipping solution map (Cycle {observed.cycle}).",
             level="STEP", subsystem="Autosolve",
         )
-        self.autosolve_activity = "Generating predicted structure…"
+        self.autosolve_activity = "Enhancing electron-density map…"
         observed_map = Path(observed.map_path)
         cycle = int(observed.cycle)
         run_id = str(state.run_id or self._active_run_id)
@@ -15246,7 +15253,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 self._queue_run_event(
                     "autosolve_prediction_error",
                     build_error_report(
-                        exc, subsystem="SharpED", operation="Generate predicted structure",
+                        exc, subsystem="SharpED", operation="Enhance electron-density map",
                         extra_details=traceback.format_exc(),
                     ),
                     run_id,
@@ -15267,7 +15274,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         stages = list(state.progress_stages)
         self._run_configured_sharped_stage(
             state, observed_map, output_map, cycle, stages,
-            detail_prefix="predicted structure · ", model=guided.PREDICTION_MODEL,
+            detail_prefix="SharpED map · ", model=guided.PREDICTION_MODEL,
         )
         prediction_map = output_map
         if cfg.symmetrize_deblurred_map:
@@ -15284,7 +15291,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         sigma = guided.normalize_sigma(guided.PREDICTED_THRESHOLD_SIGMA)
         edma_cif = self._run_configured_edma_stage(
             state, prediction_map, prediction_dir / "edma", prefix, sigma,
-            map_label="Structure prediction map", explicit_threshold=True,
+            map_label="SharpED-enhanced electron-density map", explicit_threshold=True,
         )
         quality = self._autosolve_assess_sharped_map(state, prediction_map, edma_cif)
         return guided.PredictionRecord(
@@ -15322,7 +15329,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.autosolve_predictions.append(record)
         self.autosolve_timings.setdefault("prediction", []).append(float(elapsed))
         self._append_execution_log(
-            f"[Autosolve] Structure prediction ready · SharpED · {record.sharped_model} · "
+            # (Addendum 3.16.27 §5) fires after EDMA completes, so the record
+            # is the initial atomic model, not the map alone.
+            f"[Autosolve] Initial atomic model ready · SharpED · {record.sharped_model} · "
             f"EDMA {guided.format_sigma(record.edma_sigma)} · from Cycle {record.cycle} "
             f"({elapsed:.1f} s).",
             level="SUCCESS", subsystem="Autosolve",
@@ -15347,15 +15356,15 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._set_terminal_cycle_state("Error")
         self._show_error_report(report)
         self._append_execution_log(
-            "[Autosolve] The Structure prediction could not be generated. The completed phase "
-            "search is kept; Retry generates only the prediction again.",
+            "[Autosolve] The initial atomic model could not be generated. The completed phase "
+            "search is kept; Retry generates only the initial atomic model again.",
             level="ERROR", subsystem="Autosolve",
         )
 
     # ----- Review -----
 
     def autosolve_in_review(self) -> bool:
-        """Initial Predicted-model tuning or the Final Review: waiting for
+        """Initial-model tuning or the Final Review: waiting for
         the user, no scientific work running."""
         return self._autosolve_stage in guided.REVIEW_STAGES
 
@@ -15403,14 +15412,14 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._autosolve_clear_activity("Review")
 
     def _autosolve_enter_tuning(self) -> None:
-        """Stage A -- initial Predicted-model tuning. Charge-flipping solution is shown
-        read-only for comparison; only the Structure prediction's threshold
+        """Stage A -- initial-model tuning. Charge-flipping solution is shown
+        read-only for comparison; only the initial atomic model's threshold
         can change; the one decision is "Refine 3 cycles". No handoff yet."""
         self._autosolve_enter_waiting_state(guided.STAGE_TUNING)
         predicted = self.autosolve_panels.get(guided.ROLE_PREDICTED)
         self._append_execution_log(
-            "[Autosolve] Predicted-model tuning · "
-            + (f"Structure prediction: Cycle {predicted.cycle}, EDMA {guided.format_sigma(predicted.threshold_sigma)}" if predicted else "no Structure prediction")
+            "[Autosolve] Initial-model tuning · "
+            + (f"Initial atomic model: Cycle {predicted.cycle}, EDMA {guided.format_sigma(predicted.threshold_sigma)}" if predicted else "no initial atomic model")
             + ". Adjust its EDMA threshold, then Refine 3 cycles.",
             level="STEP", subsystem="Autosolve",
         )
@@ -15426,7 +15435,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             "[Autosolve] Final Review · "
             + (f"Charge-flipping solution: Cycle {observed.cycle}, EDMA {guided.format_sigma(observed.threshold_sigma)}" if observed else "no Charge-flipping solution")
             + " · "
-            + (f"Structure prediction: Cycle {predicted.cycle}, EDMA {guided.format_sigma(predicted.threshold_sigma)}" if predicted else "no Structure prediction")
+            + (f"Initial atomic model: Cycle {predicted.cycle}, EDMA {guided.format_sigma(predicted.threshold_sigma)}" if predicted else "no initial atomic model")
             + ". Adjust the EDMA thresholds, recalculate, or pass a result.",
             level="STEP", subsystem="Autosolve",
         )
@@ -15441,7 +15450,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         return any(panel.busy for panel in self.autosolve_panels.values())
 
     def autosolve_panel_tunable(self, role: str) -> bool:
-        """Final Review: both panels. Initial tuning: the Structure prediction
+        """Final Review: both panels. Initial tuning: the initial atomic model
         only (Charge-flipping solution is comparison-only until the first refinement)."""
         if self._autosolve_stage == guided.STAGE_REVIEW:
             return True
@@ -15477,7 +15486,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._set_cycle_detail(activity)
         self.current_cycle_stage_counter.setText("EDMA")
         self.current_cycle_progress.setRange(0, 0)
-        map_label = "Charge-flipping solution (Superflip) map" if role == guided.ROLE_OBSERVED else "Structure prediction map"
+        map_label = "Charge-flipping solution (Superflip) map" if role == guided.ROLE_OBSERVED else "SharpED-enhanced electron-density map"
         run_id = str(state.run_id or self._active_run_id)
 
         def worker() -> None:
@@ -15779,7 +15788,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         """User-initiated only: run the existing automatic correction exactly
         as the established Autosolve Map Feedback stage does (a fresh adaptive
         search stage on the corrected data from the next cycle), then
-        generate a new Structure prediction and return to Review."""
+        generate a new initial atomic model and return to Review."""
         plan, _detail = self.autosolve_correction_plan()
         state = self._resume_state
         if (
@@ -15953,7 +15962,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # source, cycle and timestamp in every filename exceeded MAX_PATH on
         # real Jana projects, first when writing the scientific-source CIF.
         prefix = "review"
-        family = "Charge-flipping solution" if candidate.source == "superflip" else "Structure prediction"
+        family = "Charge-flipping solution" if candidate.source == "superflip" else "Initial atomic model"
         live_job = (
             self._new_structure_job(
                 state, candidate.source, int(candidate.cycle), Path(candidate.map_path), float(new_sigma),
@@ -15980,7 +15989,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     state, Path(candidate.map_path), output_dir, prefix, float(new_sigma),
                     map_label=(
                         "Charge-flipping solution map" if candidate.source == "superflip"
-                        else "Structure prediction map"
+                        else "SharpED-enhanced electron-density map"
                     ),
                     explicit_threshold=True,
                     stop_event=review_stop,
@@ -16111,7 +16120,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                 output_dir,
                 prefix,
                 new_sigma,
-                map_label=("Charge-flipping solution map" if candidate.source == "superflip" else "Structure prediction map"),
+                map_label=("Charge-flipping solution map" if candidate.source == "superflip" else "SharpED-enhanced electron-density map"),
                 explicit_threshold=True,
             )
         except Exception as exc:
@@ -17701,7 +17710,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         try:
             self.log(f"Run {cfg.run_id or 'legacy'} started", level="STEP")
             # (Addendum 3.16.15 §2) identify the actually-running build in
-            # every execution log; the title bar stays uncluttered.
+            # every calculation log; the title bar stays uncluttered.
             from phase_studio.build_identity import build_line
             self.log("  " + build_line(), level="DETAIL")
             mode = normalize_input_source_mode(cfg.input_source_mode)
@@ -17830,7 +17839,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             if cfg.run_edma_superflip:
                 edma_summary.append(f"Charge-flipping solution {float(cfg.plimit_superflip):.2f} σ")
             if cfg.run_edma_deblurred and not use_superflip_xplor_modelfile:
-                edma_summary.append(f"Structure prediction {float(cfg.plimit_deblur):.2f} σ")
+                edma_summary.append(f"Initial atomic model {float(cfg.plimit_deblur):.2f} σ")
             if edma_summary:
                 self.log("EDMA: " + " · ".join(edma_summary), level="INFO")
             feedback_enabled = bool(
@@ -18131,7 +18140,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self._emit_cycle_progress(
             cycle, state.cfg.cycles, progress_stages, "Finalizing cycle",
             # (Addendum 3.16.25 §7) no "completed" detail word: the run
-            # status panel states completion once ("Phasing complete · N
+            # status panel states completion once ("Run complete · N
             # rounds"); this line keeps only the round/stage identity.
             detail="", complete=True,
         )
@@ -18193,22 +18202,22 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         stop_event: Optional[threading.Event] = None,
     ) -> Path:
         """Run EDMA with captured configuration and an explicit map role.
-        `map_label` names the map in the log (e.g. the Structure prediction
-        map); `explicit_threshold` (guided Autosolve's user-chosen value)
+        `map_label` names the map in the log (e.g. the SharpED-enhanced
+        electron-density map); `explicit_threshold` (guided Autosolve's user-chosen value)
         always uses `plimit` exactly, never the automatic selection."""
         self._run_event_context.run_id = str(state.run_id)
         cfg = state.cfg
         if not explicit_threshold and str(getattr(cfg, "edma_threshold_mode", "manual")).lower() == "auto":
             return self._run_auto_threshold_edma_stage(state, input_map, output_dir, prefix)
         model = state.sharped_models_by_map.get(str(Path(input_map).resolve()), "")
-        family = "Structure prediction" if model else "Charge-flipping solution"
+        family = "Initial atomic model" if model else "Charge-flipping solution"
         self.log(
             f"{family} · EDMA started · {float(plimit):.2f} σ",
             level="INFO", subsystem="EDMA",
         )
         self.log(
             "[EDMA] "
-            f"Run {state.run_id or 'legacy'} · Source {'Structure prediction' if model else 'Charge-flipping solution'} · "
+            f"Run {state.run_id or 'legacy'} · Source {'Initial atomic model' if model else 'Charge-flipping solution'} · "
             f"SharpED model {model or 'n/a'} · Map "
             + describe_xplor_artifact(input_map)
             + f" · Threshold {float(plimit):.2f} sigma",
@@ -18986,7 +18995,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             checkpoint.validation_completed = True
             self._emit_cycle_progress(cyc, cfg.cycles, progress_stages, "Finalizing cycle", detail="calculating metrics")
             self.log(
-                f"Structure prediction · EDMA complete · {len(parse_cif_atoms(deblur_edma_cif)):,} sites detected · "
+                f"Initial atomic model · EDMA complete · {len(parse_cif_atoms(deblur_edma_cif)):,} sites detected · "
                 f"{float(cfg.plimit_deblur):.2f} σ"
                 + (f" · RMSD {float(deblur_metric):.3f} Å" if deblur_metric is not None else ""),
                 level="SUCCESS", subsystem="EDMA",

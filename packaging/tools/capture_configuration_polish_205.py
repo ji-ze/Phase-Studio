@@ -15,7 +15,7 @@ os.environ['PHASE_STUDIO_STARTUP_PROBE']='1'
 os.environ.pop('SHARPED_API_TOKEN',None)
 from PySide6.QtCore import QSettings,QRect,QPoint,Qt
 from PySide6.QtGui import QScreen
-from PySide6.QtWidgets import QApplication,QDialog,QToolTip
+from PySide6.QtWidgets import QApplication,QDialog,QToolTip,QLabel
 from PySide6.QtTest import QTest
 from phase_studio import jana_superflip as js
 from phase_studio.credentials import CredentialStore
@@ -90,18 +90,21 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         assert w.sharped_body.isHidden()
         if factor==1:snap('02-automatic-model',w)
         w.cycles.setValue(1);stable()
-        assert w.model.currentText()==peak and w.model_recommendation.text()=='Automatically selected'
+        assert w.model.currentText()==peak and w.model_recommendation.text()=='Auto-selected'
         assert w.restore_automatic_model_button.isHidden() or w.manual_model_row.isHidden()
         if factor==1:snap('03-one-cycle-peak-a',w)
         w.cycles.setValue(3);stable()
-        assert w.model.currentText()==seed and w.model_recommendation.text()=='Automatically selected'
+        assert w.model.currentText()==seed and w.model_recommendation.text()=='Auto-selected'
         # (Addendum 3.16.25 §2) the inline round-explanation row is removed;
         # its wording lives in the Number of rounds tooltip.
         assert 'one round = one superflip' in w.cycles.toolTip().lower()
-        # (Addendum 3.16.25 §9) the approved single validation sentence; the
-        # old artifacts wording was removed with the redundant variants.
-        assert 'validate the predicted structure' in w.warning_text.text().lower() \
-            and 'crystallographic refinement' in w.warning_text.text().lower()
+        # (Addendum 3.16.27 §8) the permanent generic validation warning is
+        # removed from the wizard: a mandatory Result Selection follows and
+        # keeps the warning at final selection. No visible wizard label may
+        # carry the validation sentence anymore.
+        assert not hasattr(w, 'warning_text')
+        wiz_text = ' '.join(lb.text() for lb in w.dialog.findChildren(QLabel)).lower()
+        assert 'validate the' not in wiz_text and 'validation required' not in wiz_text
         if factor==1:snap('04-three-cycle-seed',w)
         if factor==1.25:snap('09-configuration-dpi-125',w)
         if factor==1.5:snap('10-configuration-dpi-150',w)
@@ -131,7 +134,11 @@ with tempfile.TemporaryDirectory() as tmp,patch.object(QScreen,'availableGeometr
         w.cycles.setValue(1);assert w.model.currentIndex()==-1 and w.model_policy_error
         w.restore_automatic_model_button.click();stable()
         assert w.model.currentText()==peak and not w.model_user_picked['value'] and not w.model_policy_error
-        assert w.model_status.text().endswith('Controlled offline catalogue')
+        # (Addendum 3.16.27 §3) "Controlled offline catalogue" is no longer
+        # part of the production wizard interface; the mock-catalogue test
+        # mode is identifiable from the test evidence itself, so the visible
+        # status line must not carry the marker.
+        assert 'offline catalogue' not in w.model_status.text().lower()
         # Missing automatic policy cannot silently use the server default.
         state['models'].remove(peak);w.refresh_models_button.click();pump()
         assert w.model.currentIndex()==-1 and peak in w.model_policy_error

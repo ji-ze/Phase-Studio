@@ -226,7 +226,7 @@ class SingleStructureViewerWindow(QDialog):
             self.remove_atoms_button=action(secondary_controls, "- atoms", lambda: self._change(lambda: adjust_threshold(False)))
         secondary_controls.addStretch(1)
         if set_mode is not None:
-            action(secondary_controls, "Complete molecules", lambda: self._change(lambda: set_mode("molecule")))
+            action(secondary_controls, "Complete connected groups", lambda: self._change(lambda: set_mode("molecule")))
             action(secondary_controls, "Full cell", lambda: self._change(lambda: set_mode("cell")))
         secondary_controls.addSpacing(8)
         self.fullscreen_button = action(primary_controls, "Enter fullscreen", self.toggle_fullscreen)

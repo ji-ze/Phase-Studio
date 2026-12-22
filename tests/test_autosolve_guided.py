@@ -1,5 +1,5 @@
 """Phase Studio 2.0.1 guided Autosolve: shared phase search, first Predicted
-structure, initial Predicted-model tuning, model-seeded five-cycle
+structure, initial Initial-model tuning, model-seeded five-cycle
 refinement, Final Review, strict-improvement extension, handoff and
 measured-data correction.
 
@@ -390,7 +390,7 @@ def main():
         return False
 
     def session(option="A", jana=True):
-        """Shared search -> first prediction -> initial Predicted-model tuning."""
+        """Shared search -> first prediction -> initial Initial-model tuning."""
         f = Fakes()
         search_scores(f)
         w, st = build(option, jana=jana)
@@ -447,7 +447,7 @@ def main():
     # =====================================================================
     # 2. Threshold policy: 1.0 / 1.0 defaults, 0.1-3.0, variable step.
     # =====================================================================
-    check("defaults: Charge-flipping solution 1.0 sigma, Structure prediction 1.0 sigma",
+    check("defaults: Charge-flipping solution 1.0 sigma, Initial atomic model 1.0 sigma",
           guided.OBSERVED_THRESHOLD_SIGMA == 1.0 and guided.PREDICTED_THRESHOLD_SIGMA == 1.0)
     down, value = [1.2], 1.2
     while (nxt := guided.stepped_threshold(value, True)) is not None:
@@ -476,7 +476,7 @@ def main():
         win._run_pipeline_cycles(state)
         win.results = list(state.all_results)
         driver._drain()
-        check("during the search there is no Structure prediction (phase-boost output is not one)",
+        check("during the search there is no Initial atomic model (phase-boost output is not one)",
               win.autosolve_display_panel("predicted") is None and win.autosolve_predicted_candidates() == [])
         search_requests = list(fakes.requests)
         search_edma = list(fakes.edma)
@@ -514,10 +514,10 @@ def main():
           len(pred_edma) == 1 and pred_edma[0]["multiplier"] == 1.0)
     check("log: '[SharpED] Model: UNIVERSAL' before the prediction",
           f"[SharpED] Model: {PROGRESSIVE}" in driver.logs)
-    check("log: the prediction's EDMA is labelled as the Structure prediction map, not a Superflip map",
-          any(line.strip().startswith("[EDMA] Structure prediction map · threshold 1 σ") for line in driver.logs)
+    check("log: the prediction's EDMA is labelled as the SharpED-enhanced electron-density map, not a Superflip map",
+          any(line.strip().startswith("[EDMA] SharpED-enhanced electron-density map · threshold 1 σ") for line in driver.logs)
           and not any(line.startswith("[EDMA] Superflip map") and "prediction" in line for line in driver.logs))
-    check("after the first prediction: INITIAL Predicted-model tuning, not the Final Review",
+    check("after the first prediction: INITIAL Initial-model tuning, not the Final Review",
           win._autosolve_stage == "tuning" and str(win._run_status).upper() == "REVIEW")
     task = win._autosolve_task
     check("tuning: no scientific work runs (no worker, no task, queue empty)",
@@ -539,7 +539,7 @@ def main():
           win.autosolve_pass_panel("observed") is False and win.autosolve_pass_panel("predicted") is False)
     check("tuning: no measured-data correction yet", win.autosolve_request_correction("intensity") is False)
 
-    # + atoms / - atoms on the Structure prediction: EDMA only, same map.
+    # + atoms / - atoms on the Initial atomic model: EDMA only, same map.
     edma_log_start = len(driver.logs)
     with Patches(fakes):
         for add_atoms, expected in ((True, 0.8), (True, 0.7), (False, 0.8), (True, 0.7)):
@@ -562,22 +562,22 @@ def main():
             check(f"{label}: activity cleared afterwards (no stale progress)", win.current_cycle_detail.text() == "Review")
         driver._drain()
     threshold_logs = driver.logs[edma_log_start:]
-    check("threshold EDMA log names the Structure prediction map (never 'Superflip map')",
-          any(line.strip().startswith("[EDMA] Structure prediction map · threshold 0.7 σ") for line in threshold_logs)
+    check("threshold EDMA log names the SharpED-enhanced electron-density map (never 'Superflip map')",
+          any(line.strip().startswith("[EDMA] SharpED-enhanced electron-density map · threshold 0.7 σ") for line in threshold_logs)
           and not any(line.strip().startswith("[EDMA] Superflip map") for line in threshold_logs))
     check("tuning: Charge-flipping solution threshold untouched (1.0 sigma)", win.autosolve_panels["observed"].threshold_sigma == 1.0)
 
     # =====================================================================
-    # 4. Refine 3 cycles from the tuned Structure prediction (0.7 sigma).
+    # 4. Refine 3 cycles from the tuned Initial atomic model (0.7 sigma).
     # =====================================================================
     seed_identity = identity(Path(win.autosolve_panels["predicted"].current_cif))
     n_sf, n_req, n_edma = fakes.counts()
     started = refine(win, driver, fakes, "predicted", flat_block(6))
     inputs = {p.parent.name: p for p in fakes.superflip_inputs}
-    check("Refine starts refinement from the Structure prediction", started)
+    check("Refine starts refinement from the Initial atomic model", started)
     check("refinement: exactly 3 cycles before the improvement decision", driver.blocks[-1] == (6, 8))
     model6, ident6 = superflip_model(inputs["cycle_006"])
-    check("seed: cycle 6's generated current_modelfile.cif is the tuned 0.7-sigma Structure prediction",
+    check("seed: cycle 6's generated current_modelfile.cif is the tuned 0.7-sigma Initial atomic model",
           model6 is not None and model6.name == "current_modelfile.cif" and ident6 == seed_identity
           and seed_identity == ("sharped", 4, peaks_for(0.7)))
     check("seed: NOT cycle 5's default-threshold SharpED structure", ident6 != ("sharped", 5, peaks_for(1.0)))
@@ -594,8 +594,8 @@ def main():
           len(block_db) == 3 and all(e["multiplier"] == 0.7 for e in block_db))
     block_sf = [e for e in fakes.edma[n_edma:] if e["kind"] == "sf"]
     check("refinement: Observed-data EDMA stays at 1.0 sigma", len(block_sf) == 3 and all(e["multiplier"] == 1.0 for e in block_sf))
-    check("log: '[Refinement seed] Structure prediction · Round 4 · EDMA 0.7 σ' for the first cycle",
-          any(line.startswith("[Refinement seed] Structure prediction · Round 4 · EDMA 0.70 σ") for line in driver.logs))
+    check("log: '[Refinement seed] Initial atomic model · Round 4 · EDMA 0.7 σ' for the first cycle",
+          any(line.startswith("[Refinement seed] Initial atomic model · Round 4 · EDMA 0.70 σ") for line in driver.logs))
     check("log: the first refinement cycle does NOT claim its model came 'from cycle 5'",
           not any("[Cycle 6] Next-cycle model" in line for line in driver.logs))
     check("log: later cycles keep the usual previous-cycle description",
@@ -622,7 +622,7 @@ def main():
     seed_win, seed_state, seed_driver, seed_fakes = session("A")
     with Patches(seed_fakes):
         tuned = tune(seed_win, seed_driver, "predicted", 0.6)
-    check("seed display: Structure prediction tunable to 0.6 sigma", tuned)
+    check("seed display: Initial atomic model tunable to 0.6 sigma", tuned)
     seed_panel_before = seed_win.autosolve_panels["predicted"]
     seed_identity_before = identity(Path(seed_panel_before.current_cif))
     check("seed display: before refinement starts, no seed-display state yet",
@@ -638,7 +638,7 @@ def main():
           and seed_win.autosolve_panels["predicted"].threshold_sigma == 0.6
           and identity(Path(seed_win.autosolve_panels["predicted"].current_cif)) == seed_identity_before)
     check("seed display: the seed note names the tuned 0.6-sigma structure, not a default threshold",
-          seed_win.autosolve_refinement["seed_note"] == f"Structure prediction · Round 4 · EDMA {guided.format_sigma(0.6)}")
+          seed_win.autosolve_refinement["seed_note"] == f"Initial atomic model · Round 4 · EDMA {guided.format_sigma(0.6)}")
 
     # Cycle 7's score (0.20) genuinely beats the pre-refinement best (cycle
     # 4, 0.28), so the post-block "best" is a real new candidate, not just
@@ -704,7 +704,7 @@ def main():
         check("Observed selector: no Superflip/SharpED rerun", f.counts()[:2] == before[:2])
         w.autosolve_handoff_state = "idle"
         handoffs.clear()
-        check("Final Review: Structure prediction can be passed", w.autosolve_pass_panel("predicted"))
+        check("Final Review: Initial atomic model can be passed", w.autosolve_pass_panel("predicted"))
         pred = w.autosolve_panels["predicted"]
         result = w._autosolve_result_for_panel(pred)
         check("Predicted selector: SharpED source, canonical progressive map, current threshold, exact model",
@@ -811,7 +811,7 @@ def main():
     correction_models = [model for file, model in f.requests[n_req:] if file.startswith("cycle_")]
     check("correction: the phase search continues with 'UNIVERSAL'",
           correction_models and all(model == PHASE_BOOST for model in correction_models))
-    check("correction: afterwards a new Structure prediction is tuned (tuning stage again)", w._autosolve_stage == "tuning")
+    check("correction: afterwards a new Initial atomic model is tuned (tuning stage again)", w._autosolve_stage == "tuning")
     check("correction: the ORIGINAL measured reflection file is untouched", guided.file_sha256(original) == original_hash)
     provenance = json.loads((Path(st.cfg.work_dir) / "autosolve_result_provenance.json").read_text(encoding="utf-8"))
     entry = next((e for e in provenance["entries"] if e.get("action") == "measured_data_correction"), None)
@@ -841,25 +841,25 @@ def main():
     app.processEvents()
     captions = [t.get_text() for t in aw._panel_captions]
     # 2.0.8 (Addendum 3.15.13): single-viewer execution -- only the
-    # Structure prediction panel exists; the Charge-flipping-solution panel
+    # Initial atomic model panel exists; the Charge-flipping-solution panel
     # is gone, so its caption and best-cycle line are gone with it.
-    check("window tuning: single 'Structure prediction' panel titled, 'Best · Round 4' on it",
-          "Charge-flipping solution" not in captions and "Structure prediction" in captions
+    check("window tuning: single 'Initial atomic model' panel titled, 'Best · Round 4' on it",
+          "Charge-flipping solution" not in captions and "Initial atomic model" in captions
           and captions.count("Best · Round 4") == 1)
     check("window tuning: no Charge-flipping-solution actions column exists (single-viewer execution)",
           "observed" not in aw.review_columns)
-    check("window tuning: Structure prediction shows exactly '+ atoms', '- atoms', 'Refine 3 cycles'",
+    check("window tuning: Initial atomic model shows exactly '+ atoms', '- atoms', 'Refine 3 cycles'",
           texts(aw, "predicted") == ["+ atoms", "- atoms", "Refine 3 cycles"])
     check("window tuning: early Pass to Jana2020 is available for completed results",
           len(visible_pass_buttons(aw)) == 1 and aw.pass_now_button.isEnabled())
-    check("window tuning: headline 'Predicted-model tuning'", "Predicted-model tuning" in aw.status_headline.text())
+    check("window tuning: headline 'Initial-model tuning'", "Initial-model tuning" in aw.status_headline.text())
     check("window tuning: bottom progress row shows 'Review', no stale SharpED/Stage text",
           w.current_cycle_detail.text() == "Review" and w.current_cycle_stage_counter.text() == "")
     check("window tuning (item 25): the idle cycle-loop progress bars are collapsed, not sitting "
           "at their last completed value", not w.run_status_panel.isVisible())
     check("window tuning: no measured-data correction offered yet", not aw.correction_row_widget.isVisibleTo(aw))
     w.autosolve_panels["predicted"].busy_sigma = 0.7
-    w.autosolve_activity = "Structure prediction · EDMA 0.70 σ · recalculating structure"
+    w.autosolve_activity = "Initial atomic model · EDMA 0.70 σ · recalculating structure"
     aw._refresh_tick()
     check("window busy: one consistent busy state (all Predicted actions disabled) + status text",
           not any(aw.review_columns["predicted"][k].isEnabled() for k in ("add", "remove", "recalc"))
@@ -872,7 +872,7 @@ def main():
 
     w._autosolve_stage = "refinement"
     w.autosolve_refinement = {"role": "predicted", "cycle": 4, "threshold_sigma": 0.7, "block": 1, "block_start": 6,
-                              "seed_note": "Structure prediction · Round 4 · EDMA 0.70 σ"}
+                              "seed_note": "Initial atomic model · Round 4 · EDMA 0.70 σ"}
     w._cycle_progress_state = appmod.CycleProgressState(cycle_index=6, cycle_total=8, stage_name="Superflip", stage_index=1, stage_total=5)
     w._set_run_status("Running")
     aw = AutosolveWindow(w, "A")
@@ -896,7 +896,7 @@ def main():
     aw._refresh_tick()
     app.processEvents()
     # 2.0.8: single-viewer execution -- Final Review actions exist only on
-    # the Structure prediction panel.
+    # the Initial atomic model panel.
     for role in ("predicted",):
         check(f"window Final Review ({role}): '+ atoms', '- atoms', 'Recalculate', 'Pass to Jana2020'",
               texts(aw, role) == ["+ atoms", "- atoms", "Recalculate", "Pass to Jana2020"])
@@ -939,7 +939,7 @@ def main():
         for name in ("formula", "detail", "threshold", "actions", "status", "warning")
         if cols[role][name].isVisibleTo(aw)
     )
-    check("window Final Review: all result metadata and validation notes end above Execution Log",
+    check("window Final Review: all result metadata and validation notes end above Calculation log",
           metadata_bottom <= y_of(aw.log_section_widget))
     check("window Final Review: 'Correct suspect intensities' offered", aw.correction_buttons["intensity"].isVisible())
     shown = []
@@ -980,7 +980,7 @@ def main():
           and len(visible_pass_buttons(aw)) == 1 and aw.pass_now_button.isEnabled())
     w._autosolve_stage = "predicting"
     aw._refresh_tick()
-    check("window prediction: 'Generating predicted structure…'", "Generating predicted structure…" in aw.status_headline.text())
+    check("window prediction: 'Generating initial atomic model…'", "Generating initial atomic model…" in aw.status_headline.text())
     aw.close()
 
     failures = [name for name, ok in results_log if not ok]

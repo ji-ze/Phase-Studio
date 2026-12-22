@@ -123,7 +123,7 @@ def build_error_report(
     category = "internal"
     title = "Unexpected Phase Studio error"
     summary = "The current operation could not be completed."
-    guidance = "Review the Execution Log and copy the technical details if you need to report the problem."
+    guidance = "Review the Calculation log and copy the technical details if you need to report the problem."
 
     from urllib.error import HTTPError, URLError
     remote_error = isinstance(error, (HTTPError, URLError)) or type(error).__module__ == 'phase_studio.sharped_server_client'
@@ -156,7 +156,7 @@ def build_error_report(
         category = "cancelled"
         title = "Operation stopped"
         summary = "The current operation was stopped at your request."
-        guidance = "You can review the preserved output in the Execution Log or start another run."
+        guidance = "You can review the preserved output in the Calculation log or start another run."
         severity = "warning"
     elif (
         "superflip executable" in lower
@@ -261,7 +261,7 @@ def build_error_report(
             category = "superflip_output"
             title = "Superflip output was not created"
             summary = "Superflip finished without producing the expected output file."
-            guidance = "Review the final Superflip log lines in the technical details and Execution Log."
+            guidance = "Review the final Superflip log lines in the technical details and Calculation log."
         else:
             category = "superflip_runtime"
             title = "Superflip did not complete successfully"
@@ -355,7 +355,7 @@ def build_error_report(
         category = "structure_viewer"
         title = "Structure preview unavailable"
         summary = "Phase Studio could not load one structure preview."
-        guidance = "The workflow can continue; review the structure file and technical details in the Execution Log."
+        guidance = "The workflow can continue; review the structure file and technical details in the Calculation log."
     elif "metadata" in lower:
         resolved_subsystem = "Crystal metadata"
         category = "metadata"

@@ -4,7 +4,7 @@ refinement pass: structures dominate the window, bonded-structure rendering
 (not a scatter of dots), enlarged atoms, simplified mouse controls
 (left-drag rotate, right-drag pan, wheel zoom, double-click reset),
 auto-rotation pause/resume with a short idle delay, a compact one/two-line
-status headline (not seven boxed fields), a compact Execution Log, and a
+status headline (not seven boxed fields), a compact Calculation log, and a
 shallow bottom progress strip.
 
 Plain Python test (no pytest dependency); run with
@@ -148,7 +148,7 @@ def main():
     coords_far = np.array([[0.0, 0.0, 0.0], [6.0, 0.0, 0.0]])
     check("compute_bonds: atoms 6 A apart are not bonded", compute_bonds([c_atom, o_atom_far], coords_far) == [])
 
-    from phase_studio.autosolve_window import MAX_BOND_LENGTH_ANGSTROM
+    from phase_studio.autosolve_window import MAX_BOND_LENGTH_ANGSTROM, MAX_MOLECULE_ATOMS
     over_cap_distance = MAX_BOND_LENGTH_ANGSTROM + 0.1
     coords_cap = np.array([[0.0, 0.0, 0.0], [over_cap_distance, 0.0, 0.0]])
     check(
@@ -191,10 +191,10 @@ def main():
     win.close()
 
     # =====================================================================
-    # View mode toggle: Complete molecules (default) vs Full cell. One
+    # View mode toggle: Complete connected groups (default) vs Full cell. One
     # shared mode for every panel; Full cell NEVER computes bonds (root
     # cause of the earlier all-to-all bug was bonding across the whole,
-    # already symmetry-expanded unit cell); Complete molecules bonds a
+    # already symmetry-expanded unit cell); Complete connected groups bonds a
     # LOCAL, chemically-grown fragment only.
     # =====================================================================
     bonded_cif_local = (
@@ -207,13 +207,13 @@ def main():
         "O1 O 0.1770 0.100 0.100\n"
     )
     win, backend = make_window("A")
-    check("default view mode is Complete molecules", win.view_mode == "molecule")
+    check("default view mode is Complete connected groups", win.view_mode == "molecule")
     backend.results = [make_result(1, 0.7, 0.7)]
     backend.results[0].superflip_edma_cif.write_text(bonded_cif_local, encoding="utf-8")
     backend.results[0].deblur_edma_cif.write_text(bonded_cif_local, encoding="utf-8")
     win._rendered_once = False
     win._refresh_tick()
-    check("Complete molecules: bond artists exist for a bonded structure", len(win._bond_artists) >= 1)
+    check("Complete connected groups: bond artists exist for a bonded structure", len(win._bond_artists) >= 1)
     molecule_atom_counts = [len(a.atom_coordinates) for a in win._structure_depth_artists]
 
     win.full_cell_view_button.setChecked(True)
@@ -226,7 +226,7 @@ def main():
     )
 
     win.molecule_view_button.setChecked(True)
-    check("switching back to Complete molecules restores bonds", win.view_mode == "molecule" and len(win._bond_artists) >= 1)
+    check("switching back to Complete connected groups restores bonds", win.view_mode == "molecule" and len(win._bond_artists) >= 1)
     win.close()
 
     # =====================================================================
@@ -607,12 +607,12 @@ def main():
     win.close()
 
     # =====================================================================
-    # Reused, not duplicated: the Execution Log and progress bars are the
+    # Reused, not duplicated: the Calculation log and progress bars are the
     # SAME widget objects the backend's own update methods already write to,
     # kept compact rather than dominating the window.
     # =====================================================================
     win, backend = make_window("A")
-    check("Execution Log is the backend's own QTextEdit, reparented (not a second log)", win.isAncestorOf(backend.log_text))
+    check("Calculation log is the backend's own QTextEdit, reparented (not a second log)", win.isAncestorOf(backend.log_text))
     check("the log is capped to a compact default height", backend.log_text.maximumHeight() <= 140)
     compact_log_height = backend.log_text.maximumHeight()
     win.log_expand_button.click()
@@ -783,10 +783,10 @@ def main():
         win.molecule_view_button.objectName() == "viewModeSegmentLeft"
         and win.full_cell_view_button.objectName() == "viewModeSegmentRight",
     )
-    check("Complete molecules starts as the checked (active) segment", win.molecule_view_button.isChecked())
+    check("Complete connected groups starts as the checked (active) segment", win.molecule_view_button.isChecked())
     check("Full cell starts unchecked", not win.full_cell_view_button.isChecked())
     win.full_cell_view_button.setChecked(True)
-    check("checking Full cell unchecks Complete molecules (exclusive segment group)", not win.molecule_view_button.isChecked())
+    check("checking Full cell unchecks Complete connected groups (exclusive segment group)", not win.molecule_view_button.isChecked())
     win.close()
 
     # =====================================================================
@@ -930,7 +930,7 @@ def main():
     win.close()
 
     # =====================================================================
-    # Complete molecules: completed asymmetric fragments only; isolated
+    # Complete connected groups: completed asymmetric fragments only; isolated
     # peaks never control the camera; one copy per molecule; sane bonds.
     # =====================================================================
     from phase_studio.autosolve_window import (
@@ -1013,7 +1013,7 @@ def main():
 
     # =====================================================================
     # Representation independence (2.0.1 correction pass): a real MOF case
-    # (ID00003630_VE047) showed "Complete molecules" giving WILDLY different
+    # (ID00003630_VE047) showed "Complete connected groups" giving WILDLY different
     # results for Charge-flipping solution (Superflip) vs Model prediction (SharpED)
     # -- 236 atoms from a 72-atom asymmetric unit for one, ~64 for the
     # other, from the SAME algorithm. Root cause: the breadth-first growth
@@ -1023,14 +1023,14 @@ def main():
     # included seed. For a periodically bonded network, the same seed was
     # pulled in through different operations and translations before growth
     # exhausted the ±1-cell search neighborhood -- exactly what made
-    # "Complete molecules" look like a full-cell expansion. The fix first
+    # "Complete connected groups" look like a full-cell expansion. The fix first
     # realizes every independent ASU site at most once, choosing its nearest
     # bonded symmetry/translation image. A bounded second pass then admits
     # one genuinely required non-identity mate per site for small molecules
     # on special positions, while periodic frameworks stay bounded.
     #
     # CASE A/B/C: chemically identical structures, represented differently.
-    # For "Complete molecules", all three must produce the SAME displayed
+    # For "Complete connected groups", all three must produce the SAME displayed
     # molecular content after normalization -- the display must not depend
     # on whether the source happens to be asymmetric-unit-only, already
     # P1-expanded, or symmetry-generated.
@@ -1101,12 +1101,12 @@ def main():
 
     for label, view in (("CASE A (non-P1, AU-only)", view_a), ("CASE B (P1-expanded)", view_b), ("CASE C (symmetry-generated P1)", view_c)):
         elements = sorted(appmod.clean_element_symbol(a.element) for a in view.atoms)
-        check(f"{label}: Complete molecules gives the complete O-C-C-O dimer (4 atoms), not more",
+        check(f"{label}: Complete connected groups gives the complete O-C-C-O dimer (4 atoms), not more",
               elements == ["C", "C", "O", "O"])
         check(f"{label}: exactly 3 bonds, 1 connected component", len(view.bonds) == 3 and component_count(view) == 1)
         check(f"{label}: no exact/near-coincident duplicate atoms", duplicate_pairs(view) == 0)
 
-    check("representation independence: CASE A/B/C give the SAME atom count for Complete molecules",
+    check("representation independence: CASE A/B/C give the SAME atom count for Complete connected groups",
           len(view_a.atoms) == len(view_b.atoms) == len(view_c.atoms) == 4)
 
     # Full cell: all three representations of the SAME physical structure
@@ -1121,10 +1121,10 @@ def main():
     check(f"no-double-expansion: Full cell gives the SAME atom count (4) for AU-only, P1-expanded and "
           f"symmetry-generated input alike: {full_cell_counts}", full_cell_counts == [4, 4, 4])
 
-    # Switching Complete molecules -> Full cell -> Complete molecules must
+    # Switching Complete connected groups -> Full cell -> Complete connected groups must
     # be deterministic and reversible (item 14).
     view_a_again = build_complete_molecule_view(appmod.parse_cif_atoms(case_a_cif), a_cell, a_sg)
-    check("Complete molecules is deterministic across repeated calls (same CIF, same result)",
+    check("Complete connected groups is deterministic across repeated calls (same CIF, same result)",
           len(view_a_again.atoms) == len(view_a.atoms)
           and sorted(appmod.clean_element_symbol(a.element) for a in view_a_again.atoms) == sorted(appmod.clean_element_symbol(a.element) for a in view_a.atoms))
 
@@ -1159,21 +1159,27 @@ def main():
     # is within bonding distance of BOTH A1's own image (offset 0, its
     # starting seed) and A1's periodic image one cell translation away
     # (offset -1, the SAME symmetry operation -- identity, the only op in
-    # P1 -- reused at a DIFFERENT lattice translation). This is the exact
-    # shape of the real MOF defect: growth must stop after one bonded pair,
-    # not re-admit A1 a second time via its own periodic image and keep
-    # walking outward forever. Confirmed to actually discriminate the fix:
-    # the pre-fix algorithm gives 6 atoms/5 bonds (runaway growth) on this
-    # fixture; the fix gives 2 atoms/1 bond.
+    # P1 -- reused at a DIFFERENT lattice translation). This was the exact
+    # shape of the real MOF defect (unbounded runaway growth + duplicate
+    # re-admission). Commit 3345a50 changed the intended semantics for
+    # METAL-ANION pairs (Na-Cl here): they bond at the crystallographic
+    # first-coordination-sphere cutoff (3.2 A), so this genuine 1-D polymer
+    # now grows as a bonded chain -- the correct "Complete connected groups"
+    # rendering of a periodic framework. The invariants that still must
+    # hold: growth stays bounded well under MAX_MOLECULE_ATOMS, stays a
+    # connected chain (atoms == bonds + 1), and admits no duplicate/
+    # near-coincident atom. Verified against 3345a50 and the live PbSO4
+    # run_0011 geometry (85 drawn bonds).
     # =====================================================================
     chain_rows = [("A1", "Na", 0.0, 0.0, 0.0), ("B1", "Cl", 0.5, 0.0, 0.0)]
     chain_cif = model("periodic_chain.cif", cif_text((5.0, 12.0, 12.0), "P 1", chain_rows))
     chain_cell, chain_sg, _ = appmod.parse_cif_cell_and_sg(chain_cif)
     chain_atoms = appmod.parse_cif_atoms(chain_cif)
     view_chain = build_complete_molecule_view(chain_atoms, chain_cell, chain_sg)
-    check("periodic chain: growth stops at one bonded pair, not the whole infinite chain "
+    check("periodic chain: bounded duplicate-free bonded-chain growth of the 1-D polymer "
           f"(got {len(view_chain.atoms)} atoms, {len(view_chain.bonds)} bonds)",
-          len(view_chain.atoms) == 2 and len(view_chain.bonds) == 1)
+          2 <= len(view_chain.atoms) < MAX_MOLECULE_ATOMS
+          and len(view_chain.atoms) == len(view_chain.bonds) + 1)
     check("periodic chain: no exact/near-coincident duplicate atoms", duplicate_pairs(view_chain) == 0)
 
     # =====================================================================
@@ -1188,7 +1194,7 @@ def main():
         real_cell, real_sg, _ = appmod.parse_cif_cell_and_sg(real_observed_cif)
         real_atoms = appmod.parse_cif_atoms(real_observed_cif)
         real_view = build_complete_molecule_view(real_atoms, real_cell, real_sg)
-        check(f"real MOF case: Complete molecules no longer looks like a full-cell expansion "
+        check(f"real MOF case: Complete connected groups no longer looks like a full-cell expansion "
               f"({len(real_view.atoms)} atoms from a {len(real_atoms)}-atom asymmetric unit, "
               f"full cell would be {len(appmod.expand_atoms_by_symmetry(real_atoms, real_sg))})",
               len(real_view.atoms) < 0.5 * len(appmod.expand_atoms_by_symmetry(real_atoms, real_sg)))
@@ -1278,7 +1284,7 @@ def main():
             inside_all = inside_all and inside
         check(f"Full cell panel {axis_index + 1}: the whole unit-cell frame stays in view at every rotation", inside_all)
     full_cell_counts = [len(a.atom_coordinates) for a in win._structure_depth_artists]
-    check("Full cell and Complete molecules differ (cell shows every symmetry-expanded peak)", full_cell_counts[0] > 4)
+    check("Full cell and Complete connected groups differ (cell shows every symmetry-expanded peak)", full_cell_counts[0] > 4)
     win.close()
     check(
         "the Complete-molecules view is cached per file (mode switches do not regrow it)",
@@ -1318,7 +1324,7 @@ def main():
         )
 
     # 2.0.8: the camera-refit contract is driven through the rendered
-    # Structure prediction panel (the observed panel no longer renders).
+    # Initial atomic model panel (the observed panel no longer renders).
     def predicted_panel_for(cycle: int, cif_path):
         return guided.ReviewPanel(
             role=guided.ROLE_PREDICTED, cycle=cycle, map_path=map_file(f"refit{cycle}.xplor"),
@@ -1352,7 +1358,7 @@ def main():
     win.close()
 
     # =====================================================================
-    # Execution Log: whole rows only. Auto-scrolled to the newest message,
+    # Calculation log: whole rows only. Auto-scrolled to the newest message,
     # no row may be half-visible at the top; 3-6 visible rows.
     # =====================================================================
     win, backend = make_window("A")

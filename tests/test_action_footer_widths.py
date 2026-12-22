@@ -87,7 +87,7 @@ for context, launch_mode in (("standalone", "standalone"), ("jana", "full_config
 # never clipped.
 from phase_studio.autosolve_window import AutosolveWindow
 from PySide6.QtWidgets import QToolButton
-AUTOSOLVE_TEXTS = {"Cancel", "Fit", "Reset view", "Auto rotate: On", "Complete molecules", "Full cell"}
+AUTOSOLVE_TEXTS = {"Cancel", "Fit", "Reset view", "Auto rotate: On", "Complete connected groups", "Full cell"}
 backend, results = build_window(appmod, launch_mode="autosolve", cycles=3)
 backend.results = results
 aw = AutosolveWindow(backend, "A")

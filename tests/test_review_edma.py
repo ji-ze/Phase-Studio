@@ -221,8 +221,8 @@ def main():
         gui_review_logs = [message for message, kwargs in review_logs if kwargs.get("level") != "DETAIL"]
         detailed_review_logs = [message for message, kwargs in review_logs if kwargs.get("level") == "DETAIL"]
         check("review EDMA GUI logging is concise start/completion progress",
-              any("Structure prediction · EDMA recalculation started · 0.40" in message for message in gui_review_logs)
-              and any("Structure prediction · EDMA updated · 1 detected sites · 0.40" in message for message in gui_review_logs))
+              any("Initial atomic model · EDMA recalculation started · 0.40" in message for message in gui_review_logs)
+              and any("Initial atomic model · EDMA updated · 1 detected sites · 0.40" in message for message in gui_review_logs))
         check("review EDMA diagnostics prove request/candidate/map/paths/hash/duration",
               any(all(token in message for token in (
                   "Review EDMA request", candidate.candidate_id, f"source map SHA-256 {candidate.map_sha256}",

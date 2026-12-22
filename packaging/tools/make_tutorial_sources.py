@@ -79,7 +79,7 @@ page("1 · Download the Windows application","""Open the [verified v2.0.2 releas
 Use a compatible Windows x64 machine (Windows 10 1903 or newer, or Windows 11). Check the release's own requirements and filename. This guide's updated 2.0.3 screens are source previews, not a claim that this download contains those changes.
 
 Do not download an obsolete separate Jana installer for this standalone exercise. If Windows raises a security warning, verify the official repository, release and file integrity first. Use a provider-published SHA-256/signature where available; calculating your own hash alone does not establish authenticity. The current public release API lists only the EXE, not a separate checksum asset. Its published asset SHA-256 is `139886f97ccc743ab360fd48a0d36ae43697523763d660d7c567afa6c6dee55e`. In PowerShell run `Get-FileHash .\\PhaseStudio-2.0.2-x64.exe -Algorithm SHA256` and compare all digits before launch. Do not bypass warnings blindly.""",WEB+"github-assets.png",crop="github-assets",caption="Live public v2.0.2 release page. The guide’s source UI version is 2.0.3."),
-page("2 · Launch and recognise the main window","""Launch the downloaded EXE from a trusted location. The main window contains **Basic** and **Advanced** configuration, the run actions, progress/metrics, structure viewers and Execution Log.
+page("2 · Launch and recognise the main window","""Launch the downloaded EXE from a trusted location. The main window contains **Basic** and **Advanced** configuration, the run actions, progress/metrics, structure viewers and Calculation log.
 
 Opening Phase Studio does not start a calculation. Start with **Basic → Input**. **Run phasing** starts a configured workflow; **Continue run** is for a compatible interrupted run with saved state. Leave continuation and advanced settings alone for your first exercise.
 
@@ -115,7 +115,7 @@ For a fast synthetic exercise, set **Advanced → Superflip → Maximum iteratio
 Click **Run phasing**. This produces a candidate map/model; completion is not a guarantee of a chemically correct six-site solution. For a combined run, enable Run SharpED, connect your account and read the Complete Guide first.""",S+"standalone-workflow.png",crop="configuration"),
 page("10 · Watch the calculation","""The run status shows overall workflow progress and the current operation. Superflip may perform several internal iterations/trials inside one Phase Studio cycle. Completed structures can appear before all work is finished.
 
-Use **Execution Log**, **Expand log** and **Open log** for diagnostics. **Stop after current cycle** requests a graceful stop; **Stop immediately** cancels active work. A completed candidate remains distinct from a partially running stage.
+Use **Calculation log**, **Expand log** and **Open log** for diagnostics. **Stop after current cycle** requests a graceful stop; **Stop immediately** cancels active work. A completed candidate remains distinct from a partially running stage.
 
 The image comes from an actual local Superflip/EDMA calculation on the public synthetic file, with no SharpED request.""",S+"local-run-active.png",landscape=True,caption="Genuine local calculation; any personal diagnostic paths are explicitly redacted."),
 page("11 · Inspect and save the result","""Review the **Charge-flipping solution** and its EDMA model. Rotate/pan/zoom, and use Fit to inspect the full displayed structure. A lower EDMA threshold can reveal more sites, but noise peaks do not become chemically correct atoms merely because they are visible.
@@ -136,7 +136,7 @@ page("Common problems · access and diagnostics","""**Missing key:** open Accoun
 
 **Account permission denied:** a key and a reachable catalogue do not prove inference entitlement. Check the provider's current access conditions. **Service unavailable/network error:** retry later or check the connection; these errors are not evidence that the scientific input is wrong.
 
-Detailed logs belong to the selected project/run directory; the normal Execution Log is a compact summary. Jana integration writes project-local diagnostics, not `C:/Jana2020/SUPERFLIP`. Open log reveals the active file. Review/redact credentials, local usernames and unpublished data before sharing it.""",S+"service-unavailable.png"),
+Detailed logs belong to the selected project/run directory; the normal Calculation log is a compact summary. Jana integration writes project-local diagnostics, not `C:/Jana2020/SUPERFLIP`. Open log reveals the active file. Review/redact credentials, local usernames and unpublished data before sharing it.""",S+"service-unavailable.png"),
 page("Useful links and attribution",LINKS+"\n\n[Getting Started with Jana2020](PhaseStudio_FirstUse_Jana2020.pdf) · [Complete workflow and settings guide](PhaseStudio_Superflip_SharpED_Complete_Guide.pdf)")]
 
 jana=[
@@ -231,7 +231,7 @@ page("Edition, evidence and limitations",VERSION),
 page("The workflow in one page",ROLES+"\n\nOne normal cycle runs charge flipping, produces a scientific map, processes it with SharpED when enabled, and extracts structures with EDMA according to selected options. A later cycle can receive a completed map/model seed and optionally derived reflections. These are separate mechanisms: map/model seeding is not the same as altering measured reflection input.",W+"execution-completed.png",landscape=True,caption="Actual GUI; combined processing state and scores are illustrative fixtures."),
 page("1 · Verify input and optional models","""Read Input Summary and expand optional files only when needed. The incoming .inflip supplies the Jana context; standalone external HKL requires validated manual/reference metadata.
 
-Input composition is the Superflip search composition. EDMA ASU composition is calculated from the selected candidate; it is not a relabelled search composition.
+Input composition is the Superflip search composition. EDMA asymmetric-unit composition is calculated from the selected candidate; it is not a relabelled search composition.
 
 A **Reference model** is evaluation/metadata context; **Initial model (cycle 1)** supplies a deliberate seed. An initial model may change cycle 1 from random phases. Later-cycle provenance identifies the actual reused source; cycle number alone cannot prove which seed was used.""",J+"wizard-input.png",crop="wizard-summary"),
 page("2 · View data before phasing","""View data reports how rows/columns, uncertainties, phases and symmetry-unique reflections were interpreted. Check the selected layout and samples, not only a green status.
@@ -328,13 +328,13 @@ page("20 · Read execution progress","""**Charge-flipping solution** is the Supe
 
 Overall progress counts the outer workflow budget; current-operation progress identifies active stages. Superflip repeat progress is an internal trial counter. Server processing may have an indeterminate interval when no meaningful percentage is available.
 
-Completed structures can appear during other work. Concurrent labels describe active operations, not a claim that every stage starts simultaneously. Use **Execution Log**, **Expand log** and **Open log** for current messages and project-local details.""",W+"execution-concurrent.png",landscape=True),
+Completed structures can appear during other work. Concurrent labels describe active operations, not a claim that every stage starts simultaneously. Use **Calculation log**, **Expand log** and **Open log** for current messages and project-local details.""",W+"execution-concurrent.png",landscape=True),
 page("21 · Rotate, pan, zoom and Fit","""Drag with the left mouse button to rotate. Middle/right drag or Shift+left drag pans. The mouse wheel zooms the pointed panel. **Fit** reframes displayed content without changing orientation; **Reset view** restores the default camera. F and R are their keyboard shortcuts, and Space toggles Auto rotate where supported.
 
 **Auto rotate** animates the camera, not atomic coordinates. Turn it off for careful comparison. **Fullscreen** opens the selected structure in a detached viewer retaining its current orientation; it does not create a new candidate.
 
 Each result panel preserves its own camera during ordinary redraw. A different candidate/representation can warrant an automatic fit. Camera transformations never modify fractional coordinates, occupancy, symmetry or exported models.""",W+"viewer-complete-molecules.png",landscape=True),
-page("22 · Complete molecules versus Full cell","""**Complete molecules** assembles compact periodic fragments from the selected density-derived sites for viewing. Atoms may cross unit-cell boundaries so the connected fragment can be inspected. It does not prove that a disconnected peak cloud is a chemically valid molecule; finite framework fragments have their own display policy.
+page("22 · Complete connected groups versus Full cell","""**Complete connected groups** assembles compact periodic fragments from the selected density-derived sites for viewing. Atoms may cross unit-cell boundaries so the connected fragment can be inspected. It does not prove that a disconnected peak cloud is a chemically valid molecule; finite framework fragments have their own display policy.
 
 **Full cell** shows the symmetry-expanded cell representation and unit-cell frame. Repeated/symmetry-related images are display atoms, not additional independent EDMA detections.
 

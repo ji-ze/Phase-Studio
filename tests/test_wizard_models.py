@@ -150,13 +150,13 @@ def main():
           wizard.model.currentText() == "PEAK A (model prediction)")
     check("one-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected")
+          "Auto-selected")
     wizard.cycles.setValue(5)
     check("returning to multiple cycles restores its recommendation while unlocked",
           wizard.model.currentText() == "SEED (cyclic CF)")
     check("multi-cycle helper describes automatic selection without duplicating the model",
           wizard.model_recommendation.text() ==
-          "Automatically selected")
+          "Auto-selected")
     check(
         "Refresh models stays available as an explicit manual control",
         wizard.refresh_models_button.isEnabled(),

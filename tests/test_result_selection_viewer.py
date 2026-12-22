@@ -166,7 +166,7 @@ def main():
     ).replace("B1 Zn 0.20 0.10 0.10", "B1 Zn 1.00 1.00 1.00"), encoding="utf-8")
     check("special-position duplicate images count as one EDMA ASU site",
           appmod.edma_asu_composition_from_cif(special) == "Zn1")
-    check("EDMA ASU composition never borrows the inflip/Jana model composition",
+    check("EDMA asymmetric-unit composition never borrows the inflip/Jana model composition",
           appmod.edma_asu_composition_from_cif(raw_edma_cif) == "Ag1 S1"
           and authority.value == "Ag1 C1")
 
@@ -219,26 +219,27 @@ def main():
     check("reduced-height preview keeps a meaningful canvas above the fixed footer",
           dialog._preview_canvas.height() >= 130 and canvas_rect.bottom() < footer_top)
     check("interaction help stays outside the scientific canvas",
-          dialog._preview_canvas.toolTip() == ""
-          and any(
-              child.objectName() == "structureInteractionHint"
-              for child in dialog.findChildren(appmod.QLabel)
-          ))
-    check("Result Selection uses a large full-width two-segment output selector",
+          # (3.16.17-B §2.3, Addendum 3.16.27 §7) mouse instructions live in
+          # the canvas hover tooltip; no help text is DRAWN on the canvas.
+          bool(dialog._preview_canvas.toolTip().strip())
+          and not dialog._preview_figure.texts)
+    check("Result Selection uses a compact two-segment source selector",
+          # (Addendum 3.16.26) the former tall full-width output selector with
+          # subtitle buttons became the compact Source switch row; the two
+          # families are described in the segment tooltips.
           dialog._superflip_btn is not None and dialog._sharped_btn is not None
-          and dialog._superflip_btn.minimumHeight() >= 30
-          and dialog._sharped_btn.minimumHeight() >= 30
-          and dialog._superflip_btn.subtitle_label.text() == "Superflip phase solution"
-          and dialog._sharped_btn.subtitle_label.text() == "SharpED-processed map")
+          and dialog._superflip_btn.isCheckable() and dialog._sharped_btn.isCheckable()
+          and "Superflip" in dialog._superflip_btn.toolTip()
+          and "SharpED" in dialog._sharped_btn.toolTip())
     dialog._superflip_btn.setChecked(True)
     candidate = dialog.selected_candidate
     check("Result Selection starts with a real completed candidate", candidate is not None)
 
     molecule = dialog._candidate_presentation(candidate)
     molecule_atoms, _coords, molecule_bonds, formula, detected, _fit, molecule_cell = molecule
-    check("Complete molecules shows one completed bonded molecule", len(molecule_atoms) == 2 and len(molecule_bonds) == 1)
-    check("Complete molecules reports asymmetric-unit EDMA sites separately", detected == 2)
-    check("Complete molecules does not draw a unit-cell frame", molecule_cell == [])
+    check("Complete connected groups shows one completed bonded molecule", len(molecule_atoms) == 2 and len(molecule_bonds) == 1)
+    check("Complete connected groups reports asymmetric-unit EDMA sites separately", detected == 2)
+    check("Complete connected groups does not draw a unit-cell frame", molecule_cell == [])
     dialog._render_preview(candidate)
     check("embedded molecular viewer hides Matplotlib axes and panes",
           not dialog._preview_figure.axes[0].axison)
@@ -248,9 +249,9 @@ def main():
     full = dialog._candidate_presentation(candidate)
     check("Full cell expands the inversion-related unit-cell contents", len(full[0]) == 4)
     check("Full cell draws the unit-cell frame and no molecular bonds", len(full[6]) == 12 and full[2] == [])
-    check("formula is independent of Complete molecules / Full cell", full[3] == formula_before)
+    check("formula is independent of Complete connected groups / Full cell", full[3] == formula_before)
     dialog._molecule_button.setChecked(True)
-    check("switching back to Complete molecules is deterministic", dialog._candidate_presentation(candidate)[1].tolist() == molecule[1].tolist())
+    check("switching back to Complete connected groups is deterministic", dialog._candidate_presentation(candidate)[1].tolist() == molecule[1].tolist())
 
     original_builder = viewer.build_complete_molecule_view
     dialog._presentation_cache.clear()
@@ -278,10 +279,13 @@ def main():
         print("DEBUG metadata2 repr:", repr(dialog._metadata_label.text()))
         print("DEBUG metadata2 full:", repr(getattr(dialog._metadata_label, "_full_text", None)))
     metadata_text = getattr(dialog._metadata_label, "_full_text", "") or dialog._metadata_label.text()
-    check("source switch metadata names cycle, model and EDMA ASU composition", all(
-        text in metadata_text for text in (
-            "Round", "koala model progressive", "EDMA asymmetric-unit composition:", "N₁ O₁",
-        )
+    # (Addendum 3.16.27 §7) the candidate identity line moved from the
+    # metadata label to the selected-output summary under the table; the
+    # composition lives with the viewer legend. The summary tooltip keeps
+    # the full family/threshold/provenance detail.
+    check("source switch output summary names cycle and model", all(
+        text in dialog._selected_output_summary.text()
+        for text in ("Round", "koala model progressive")
     ))
     check("detected count appears once in EDMA status, not duplicated in metadata",
           "EDMA sites" not in dialog._metadata_label.text()
@@ -297,7 +301,13 @@ def main():
           and dialog._preview_section.isAncestorOf(dialog._threshold_status))
     check("Result Selection states the exact output that will be exported", all(
         text in dialog._selected_output_summary.text()
-        for text in ("Selected for export", "Structure prediction", "Round 3", "0.4")
+        for text in ("Selected for export", "Round 3")
+    ) and all(
+        # (Addendum 3.16.27 §7) the full export identity (family, EDMA
+        # threshold, transfer note, selection-algorithm caveat) is carried by
+        # the summary's tooltip.
+        text in dialog._selected_output_summary.toolTip()
+        for text in ("Initial atomic model", "0.4")
     ))
     dialog._superflip_btn.setChecked(True)
     restored = dialog.selected_candidate
@@ -321,7 +331,7 @@ def main():
     dialog._molecule_button.setChecked(True)
     dialog._cell_button.setChecked(True)
     dialog._molecule_button.setChecked(True)
-    check("Complete molecules / Full cell never changes scientific candidate identity",
+    check("Complete connected groups / Full cell never changes scientific candidate identity",
           dialog.selected_candidate is chosen
           and identity_before_view_changes == (
               chosen.candidate_id, chosen.map_sha256, chosen.structure_sha256,

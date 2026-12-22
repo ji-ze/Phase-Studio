@@ -688,7 +688,7 @@ class SplitDistributionTests(unittest.TestCase):
                 # semantics (counts are per unit cell, never per formula or
                 # per asymmetric unit); normalize that literal too.
                 normalize_label = lambda value: (
-                    value.replace("Model prediction", "Structure prediction")
+                    value.replace("Model prediction", "Initial atomic model")
                     .replace(
                         "syntax with counts per unit cell (never per formula or per asymmetric unit), for example",
                         "syntax, for example",

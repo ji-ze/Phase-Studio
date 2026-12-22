@@ -84,7 +84,6 @@ def probe(scale):
                 assert 340 <= w.model.width() <= 420
                 assert box(w.refresh_models_button).left() > box(w.model).right()
                 assert abs(box(w.refresh_models_button).center().y() - box(w.model).center().y()) <= 3
-                assert box(w.warning_text).bottom() < box(w.primary_button).top()
                 if not expanded: assert w.scroll_area.verticalScrollBar().maximum() == 0
                 assert w.scroll_area.horizontalScrollBar().maximum() == 0
                 assert box(w.processing_heading).top()>box(w.inflip_info).bottom()
@@ -92,14 +91,17 @@ def probe(scale):
                 gap = box(w.inflip_info).top() - box(w.context_banner).bottom()
                 from phase_studio.ui_style import PHASE_STUDIO_SPACING
                 assert PHASE_STUDIO_SPACING['heading_gap'] <= gap <= 24, (gap, height, expanded)
-                # (Addendum 3.16.20 §2) the Scientific validation block moved
-                # from the page body into the FIXED footer (always reachable,
-                # never clipped by the button bar): it must sit fully above
-                # the buttons and inside the dialog at every tested height.
-                assert box(w.validation_group).bottom() < box(w.primary_button).top()
-                assert box(w.validation_group).bottom() <= w.dialog.height() - 40
+                # (Addendum 3.16.27 §8) the general scientific-validation
+                # block was REMOVED from the wizard footer: the workflow
+                # always continues through the mandatory Result Selection,
+                # which owns the warning. The readiness line is only
+                # laid out while visible (a hidden QLabel keeps stale
+                # geometry), so the position requirement applies to the
+                # visible state; the visible state itself is asserted after
+                # the refused preflight below.
+                assert (not w.run_validation_label.isVisibleTo(w.dialog)
+                        or box(w.run_validation_label).bottom() < box(w.primary_button).top())
                 assert w.primary_button.isVisible() and not w.back_button.isVisibleTo(w.dialog)
-                assert w.warning_text.height() >= w.warning_text.heightForWidth(w.warning_text.width())
                 assert w.dialog.devicePixelRatioF() == float(scale)
         w.sharped_toggle.setChecked(False)
         for value, help_text, model in (
@@ -141,6 +143,16 @@ def probe(scale):
         assert w.stack.currentWidget() is w.page2
         assert w._check_run_validity() is None, w._check_run_validity()
         assert preflight == [{'needs_sharped': True}], repr(preflight)
+        # (Addendum 3.16.27 §8) exercise the footer readiness line in its
+        # real raised state: a not-yet-loaded model catalogue (the honest
+        # async-catalogue state on a fresh open) fails run gating, the
+        # handler surfaces the readiness line, and it must sit fully above
+        # the button row.
+        w.model_cache["loaded"] = False
+        w.primary_button.click()
+        assert w.run_validation_label.isVisibleTo(w.dialog)
+        assert box(w.run_validation_label).bottom() < box(w.primary_button).top()
+        w.model_cache["loaded"] = True
         w.cycles.setValue(3)
         w.primary_button.click()
         assert w.stack.currentWidget() is w.page2
