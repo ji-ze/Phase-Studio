@@ -127,8 +127,13 @@ with tempfile.TemporaryDirectory() as temporary, patch.object(QScreen, 'availabl
         assert w.model.currentIndex() == 2 and w.model_user_picked['value']
         capture('04-manual-override', w.dialog)
         w.restore_automatic_model_button.click()
-        # (Addendum 3.16.13 §3) honest single-line provenance wording
-        assert 'Controlled offline catalogue' in w.model_status.text()
+        # (Addendum 3.16.27 §3) the offline-catalogue fixture must stay out
+        # of the normal production interface -- the status line names the
+        # count only, never the fixture origin. The origin remains uniquely
+        # identifiable for test evidence via the catalogue provenance record
+        # and diagnostics, never presented as a live online run.
+        assert 'Controlled offline catalogue' not in w.model_status.text()
+        assert w.model_catalog['provenance'] == 'offline'
         capture('05-offline-catalogue-fixture', w.dialog)
         response['provenance'] = 'live';w.refresh_models_button.click();pump(w)
         # (Addendum 3.16.25 §2) a clean live catalogue line is permanently
