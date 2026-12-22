@@ -132,6 +132,30 @@ def main():
     win._set_overall_progress_value(1)
     check("after a reset, a new run starts from its own progress", bar.value() == 1)
 
+    # (Addendum 3.16.27 §6) a completed run collapses its finished bars...
+    win._set_completed_progress_compact(True)
+    check("completed run hides the finished overall bar", win.progress_bar.isHidden())
+    check("completed run hides the finished stage bar", win.current_cycle_progress.isHidden())
+    check("completed run hides the per-operation header row",
+          win.current_cycle_label.isHidden() and win.current_cycle_stage_counter.isHidden())
+    check("...and the one-line summary stays visible", not win.run_status_panel.isHidden())
+    win._set_completed_progress_compact(False)
+    check("a new stage event restores the bars", not win.progress_bar.isHidden() and not win.current_cycle_progress.isHidden())
+
+    # ...and a short log no longer keeps a tall pane.
+    win.log_text.clear()
+    win._append_execution_log("Only line", level="INFO", subsystem="Workflow")
+    win._adapt_log_height_to_content()
+    short_sizes = win.result_splitter.sizes()
+    win._append_execution_log("Second", level="INFO", subsystem="Workflow")
+    win._append_execution_log("Third", level="INFO", subsystem="Workflow")
+    win._append_execution_log("Fourth", level="INFO", subsystem="Workflow")
+    win._append_execution_log("Fifth", level="INFO", subsystem="Workflow")
+    win._adapt_log_height_to_content()
+    long_sizes = win.result_splitter.sizes()
+    check("a one-line log pane is smaller than the five-line pane", short_sizes[2] < long_sizes[2])
+    check("the log pane never grows past the standard collapsed height", long_sizes[2] <= 140)
+
     # Stage-local work of unknown duration stays indeterminate.
     busy = appmod.CycleProgressState(
         cycle_index=1, cycle_total=5, stage_name="SharpED", stage_index=2, stage_total=4, busy=True,

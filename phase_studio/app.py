@@ -10561,6 +10561,10 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.progress_bar.setFormat("Idle")
         self.progress_bar.setToolTip("Cycle-level progress indicator for the iterative workflow.")
         run_status_layout.addWidget(self.progress_bar)
+        # (Addendum 3.16.27 §6) the header row keeps its plain layout; a
+        # completed run hides the row's own members (see
+        # _set_completed_progress_compact) so the panel geometry is
+        # unchanged while a run is live.
         current_cycle_header = QHBoxLayout()
         current_cycle_label = QLabel("Current operation")
         current_cycle_label.setObjectName("progressSectionLabel")
@@ -10570,6 +10574,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         current_cycle_header.addWidget(current_cycle_label)
         current_cycle_header.addStretch(1)
         current_cycle_header.addWidget(self.current_cycle_stage_counter)
+        self.current_cycle_label = current_cycle_label
         run_status_layout.addLayout(current_cycle_header)
         self.current_cycle_detail = QLabel("")
         self.current_cycle_detail.setObjectName("currentCycleDetail")
@@ -10893,6 +10898,19 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.structure_view_group.setExclusive(True)
         self.structure_view_group.addButton(self.structure_molecule_view_button)
         self.structure_view_group.addButton(self.structure_full_cell_view_button)
+        # (Addendum 3.16.27 §6) unify the Run Overview viewer controls with
+        # Result Selection: the same representation group carries the
+        # stateful Auto rotate toggle (space toggles through the camera
+        # controller), same order and same styling as the selection viewer.
+        self.structure_auto_rotate_button = QToolButton()
+        self.structure_auto_rotate_button.setObjectName("metricsViewToggle")
+        self.structure_auto_rotate_button.setCheckable(True)
+        self.structure_auto_rotate_button.setChecked(True)
+        self.structure_auto_rotate_button.setText("Auto rotate: On")
+        self.structure_auto_rotate_button.setCursor(Qt.PointingHandCursor)
+        self.structure_auto_rotate_button.setToolTip(
+            "Rotate the view continuously. Space toggles; any drag pauses it.")
+        self.structure_auto_rotate_button.toggled.connect(self._set_structure_auto_rotate)
         self.structure_molecule_view_button.setChecked(True)
         self.structure_molecule_view_button.toggled.connect(
             lambda checked: checked and self._set_classic_structure_view_mode("molecule")
@@ -10902,8 +10920,16 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
         controls.addWidget(self.structure_molecule_view_button)
         controls.addWidget(self.structure_full_cell_view_button)
+        controls.addWidget(self.structure_auto_rotate_button)
         from phase_studio.structure_camera import camera_settings_button
         controls.addWidget(camera_settings_button(self))
+        # (Addendum 3.16.27 §6) the shared rotation timer mirrors the Result
+        # Selection viewer; the camera controller's event filter pauses it
+        # while the window is hidden or deactivated.
+        self._auto_rotate_enabled = True
+        self._rotate_timer = QTimer(self)
+        self._rotate_timer.timeout.connect(self._structure_auto_rotate_tick)
+        self._rotate_timer.start(60)
         self._classic_detached_viewers = {}
         self.structure_fullscreen_buttons = {}
         # (Addendum 3.16.20 §5) the viewer control strip and the review
@@ -11013,6 +11039,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             fit=self._fit_classic_structure_view,
             reset=self._reset_classic_structure_view,
             orientation_changed=self._classic_camera_orientation_changed,
+            toggle_auto_rotate=lambda: self.structure_auto_rotate_button.toggle(),
         )
         structure_layout.addWidget(self.structure_canvas, 1)
         from phase_studio.viewer_metadata import PanelMetadataLabel
@@ -11455,7 +11482,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.execution_log_expand_button = QToolButton()
         self.execution_log_expand_button.setObjectName("diagnosticTextAction")
         self.execution_log_expand_button.setText("Expand log")
-        self.execution_log_expand_button.setToolTip("Show more execution and provenance messages.")
+        self.execution_log_expand_button.setToolTip("Show more calculation and provenance messages.")
         self.execution_log_expand_button.clicked.connect(self._toggle_execution_log)
         log_actions.addWidget(self.execution_log_expand_button)
         self.execution_log_open_button = QToolButton()
@@ -11474,7 +11501,7 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         self.log_text = QTextEdit()
         self.log_text.setObjectName("executionLog")
         self.log_text.setReadOnly(True)
-        self.log_text.setPlaceholderText("Execution events and diagnostic messages will appear here.")
+        self.log_text.setPlaceholderText("Calculation events and diagnostic messages will appear here.")
         self.log_text.setLineWrapMode(QTextEdit.NoWrap)
         # (Addendum 3.16.23 §2, Astra batch 2) reduced from 100 so the log
         # heading and its first lines stay inside a standard 880 px window.
@@ -13317,6 +13344,12 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         )
 
     def closeEvent(self, event) -> None:  # type: ignore[override]
+        # (Addendum 3.16.27 §6) stop the structure auto-rotate timer before
+        # Qt teardown: a timer tick during window destruction crashed the
+        # offscreen test exit (segfault after the last test passed).
+        rotate_timer = getattr(self, "_rotate_timer", None)
+        if rotate_timer is not None:
+            rotate_timer.stop()
         if getattr(self, "_jana_handoff_in_progress", False):
             event.ignore()
             self._set_overall_progress_text("Jana2020 transfer is still running…")
@@ -13396,9 +13429,16 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
 
     def clear_log_plot(self) -> None:
         self.review_edma_executor.cancel_all()
+        # (Addendum 3.16.27 §6) clearing the run restores the progress rows
+        # collapsed at completion.
+        if getattr(self, "_completed_progress_compact", False):
+            self._set_completed_progress_compact(False)
         self.log_text.clear()
         self.log_text.horizontalScrollBar().setValue(0)
         self._last_log_record = None
+        # (Addendum 3.16.27 §6) the cleared log returns to its compact,
+        # content-sized pane.
+        self._adapt_log_height_to_content()
         self.results.clear()
         self.feedback_reports.clear()
         self._update_feedback_availability()
@@ -13643,7 +13683,39 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         if was_following:
             scroll_bar.setValue(scroll_bar.maximum())
         self._last_log_record = record
+        self._adapt_log_height_to_content()
         return True
+
+    def _adapt_log_height_to_content(self) -> None:
+        """(Addendum 3.16.27 §6) a log holding a single line must not keep
+        a disproportionately tall pane: while collapsed, the pane follows the
+        actual line count (heading + action row + content), and the freed
+        space goes to the structure viewer. Expanded keeps the user's chosen
+        large pane; the full log always stays available through Expand log
+        and Open log."""
+        lines = max(1, self.log_text.document().lineCount())
+        line_h = self.log_text.fontMetrics().lineSpacing()
+        content_h = int(line_h * lines) + 10
+        if self.execution_log_expanded or lines > 4:
+            self.log_text.setMinimumHeight(80)
+            if getattr(self, "_log_pane_short", False):
+                self._log_pane_short = False
+                sizes = self.result_splitter.sizes()
+                if len(sizes) == 3 and sizes[2] < 120:
+                    self._set_execution_log_expanded(False)
+            return
+        self._log_pane_short = True
+        self.log_text.setMinimumHeight(max(20, content_h))
+        pane = 70 + content_h
+        sizes = self.result_splitter.sizes()
+        if len(sizes) == 3 and sizes[2] > pane:
+            total = sum(sizes)
+            remaining = max(380, total - pane)
+            self.result_splitter.setSizes([
+                max(120, int(remaining * 0.27)),
+                max(260, int(remaining * 0.73)),
+                pane,
+            ])
 
     # Compatibility/configuration notices that describe a STABLE property of
     # the current executable or settings, so they say exactly the same thing on
@@ -13795,6 +13867,16 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
             stage_names=tuple(str(stage) for stage in stages),
         ))
 
+    def _set_completed_progress_compact(self, compact: bool) -> None:
+        """(Addendum 3.16.27 §6) once the whole workflow is complete, the
+        finished progress bars and their per-operation header give their
+        space back to the viewer and log; the single 'Run complete · N
+        rounds' summary line stays. Any new stage event restores them."""
+        self._completed_progress_compact = bool(compact)
+        for widget in (self.progress_bar, self.current_cycle_progress,
+                      self.current_cycle_label, self.current_cycle_stage_counter):
+            widget.setVisible(not compact)
+
     def _apply_cycle_progress_state(self, state: CycleProgressState) -> None:
         # (Addendum 3.16.20 §6) drop STALE stage events: a worker thread
         # (e.g. Superflip's native-output reader) can enqueue its last
@@ -13824,6 +13906,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                     self._sharped_display_phases[state.cycle_index] = label
                     break
         self._cycle_progress_state = state
+        if not state.complete and getattr(self, "_completed_progress_compact", False):
+            # A new run (or manual restart) brings the progress rows back.
+            self._set_completed_progress_compact(False)
         if state.complete:
             self._set_overall_progress_value(state.cycle_index)
         stage_total = max(1, int(state.stage_total))
@@ -14811,6 +14896,9 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
                         else max(1, self.progress_bar.maximum())
                     )
                     self._set_overall_progress_text(f"Run complete · {max(1, total_rounds)} rounds")
+                    # (Addendum 3.16.27 §6) a finished run's completed bars
+                    # collapse; the one-line summary stays.
+                    self._set_completed_progress_compact(True)
                     if self._cycle_progress_state is None:
                         self._set_cycle_detail("")
                         self.current_cycle_stage_counter.setText("")
@@ -16910,6 +16998,29 @@ class IterativeSuperflipPipelineQtGUI(QMainWindow):
         # panels that do have content.
         ax = getattr(event, "inaxes", None)
         self._structure_view_drag_source = ax if ax in self._structure_interactive_axes else None
+
+    def _set_structure_auto_rotate(self, enabled: bool) -> None:
+        """(Addendum 3.16.27 §6) stateful Auto-rotate toggle for the Run
+        Overview viewer, mirroring the Result Selection wording and
+        behaviour. The camera controller's space binding routes here."""
+        self._auto_rotate_enabled = bool(enabled)
+        self.structure_auto_rotate_button.setText(
+            "Auto rotate: On" if self._auto_rotate_enabled else "Auto rotate: Off")
+        if self._auto_rotate_enabled:
+            self._rotate_timer.start(60)
+        else:
+            self._rotate_timer.stop()
+
+    def _structure_auto_rotate_tick(self) -> None:
+        if (not self._auto_rotate_enabled
+                or not self._structure_interactive_axes
+                or not self._classic_camera.allow_auto_rotation()):
+            return
+        self.structure_azim = (float(self.structure_azim) + 0.4) % 360.0
+        for axis in self._structure_interactive_axes:
+            axis.view_init(elev=self.structure_elev, azim=self.structure_azim, roll=getattr(axis, "roll", 0))
+        self._update_structure_depth_cue(self.structure_elev, self.structure_azim)
+        self.structure_canvas.draw_idle()
 
     def _classic_camera_orientation_changed(self, elev: float, azim: float, _source_axis) -> None:
         self.structure_elev, self.structure_azim = float(elev), float(azim)
