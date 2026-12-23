@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable, Optional
 from PySide6.QtCore import Qt, QSize, QRect, QPoint, QTimer
 from PySide6.QtGui import QPixmap, QPainter, QColor, QPen, QIcon, QGuiApplication, QFont, QFontDatabase, QFontInfo
-from PySide6.QtWidgets import QWidget, QApplication, QDialog, QHBoxLayout, QVBoxLayout, QLabel, QSizePolicy
+from PySide6.QtWidgets import QWidget, QApplication, QDialog, QHBoxLayout, QVBoxLayout, QLabel, QSizePolicy, QFrame
 from phase_studio.version import VERSION as __version__
 from phase_studio.version import display_version
 
@@ -729,6 +729,32 @@ def create_phase_studio_brand_header() -> QWidget:
     return brand_header
 
 
+def create_info_panel(title: Optional[str] = None) -> QFrame:
+    """Light-blue information panel with a navy panel heading -- the visual
+    language of the Jana Wizard's RUN SETTINGS / powder panels (see
+    jana_superflip.py): #eef4fc background, #c9dcf2 border, 6px radius, the
+    same panel heading style and the same content margins. (Addendum 3.16.29
+    §1/§2) owned dialogs reuse this instead of a second parallel style set.
+    The stylesheet is self-contained so the panel renders identically inside
+    any owner dialog without changing the owner's global sheet."""
+    panel = QFrame()
+    panel.setObjectName("dialogInfoPanel")
+    panel.setStyleSheet(
+        "QFrame#dialogInfoPanel { background-color:#eef4fc;"
+        " border:1px solid #c9dcf2; border-radius:6px; }"
+        " QFrame#dialogInfoPanel QLabel, QFrame#dialogInfoPanel .QWidget {"
+        " background:transparent; }"
+    )
+    layout = QVBoxLayout(panel)
+    layout.setContentsMargins(12, 8, 12, 10)
+    layout.setSpacing(6)
+    if title:
+        heading = QLabel(title)
+        heading.setStyleSheet('color:#173c6d; font-weight:700; letter-spacing:0.4px;')
+        layout.addWidget(heading)
+    return panel
+
+
 def create_phase_studio_context_banner(title: str, subtitle: str, badge: Optional[QWidget] = None, *, wrap_subtitle: bool = False) -> QWidget:
     """A compact navy context banner using the same visual language as the
     main window's "RUN OVERVIEW" banner (#dashboardHeader/#dashboardTitle/
@@ -743,20 +769,25 @@ def create_phase_studio_context_banner(title: str, subtitle: str, badge: Optiona
     banner_text.setSpacing(0)
     banner_title = QLabel(title)
     banner_title.setObjectName("dashboardTitle")
-    banner_subtitle = QLabel(subtitle)
-    banner_subtitle.setObjectName("dashboardSubtitle")
-    banner_subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-    # (Addendum 3.16.23 §3) a long subtitle must not pin the banner's
-    # minimum width: the floor stays low for narrow windows.
-    banner_subtitle.setMinimumWidth(0)
-    if wrap_subtitle:
-        # Opt-in only: word-wrap engages Qt's height-for-width chain, which
-        # changes how layouts distribute vertical space. Callers whose
-        # chrome relies on a fixed banner height (the Jana2020 Wizard fits
-        # its scroll area to the exact chrome height) must keep the default.
-        banner_subtitle.setWordWrap(True)
-    banner_text.addWidget(banner_title)
-    banner_text.addWidget(banner_subtitle)
+    # (Addendum 3.16.29 §7) an empty subtitle adds no dead label line --
+    # banners without a subtitle keep the same geometry as titled ones.
+    if subtitle:
+        banner_subtitle = QLabel(subtitle)
+        banner_subtitle.setObjectName("dashboardSubtitle")
+        banner_subtitle.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        # (Addendum 3.16.23 §3) a long subtitle must not pin the banner's
+        # minimum width: the floor stays low for narrow windows.
+        banner_subtitle.setMinimumWidth(0)
+        if wrap_subtitle:
+            # Opt-in only: word-wrap engages Qt's height-for-width chain, which
+            # changes how layouts distribute vertical space. Callers whose
+            # chrome relies on a fixed banner height (the Jana2020 Wizard fits
+            # its scroll area to the exact chrome height) must keep the default.
+            banner_subtitle.setWordWrap(True)
+        banner_text.addWidget(banner_title)
+        banner_text.addWidget(banner_subtitle)
+    else:
+        banner_text.addWidget(banner_title)
     banner_layout.addLayout(banner_text, 1)
     if badge is not None:
         banner_layout.addWidget(badge)

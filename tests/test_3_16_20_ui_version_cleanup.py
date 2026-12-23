@@ -64,12 +64,13 @@ def check():
         pass
     notice = UpdateNotice(None, release=None, mode='standalone', failed=False,
                          latest_stable=Release((2, 0, 6)))
-    assert notice.title.text() == 'Phase Studio is up to date'
+    assert notice.title.text() == 'No updates available'
     message = notice.message.text()
-    assert 'newer than the latest published release' in message
-    assert 'Installed version: 2.0.8.' in message
-    assert 'Latest stable release: 2.0.6.' in message
+    assert 'newer than the latest stable release' in message
+    assert 'Installed version: 2.0.8' in notice.versions.text()
+    assert 'Latest stable release: 2.0.6' in notice.versions.text()
     assert_clean(message, 'update notice')
+    assert_clean(notice.versions.text(), 'update notice versions')
     notice.close()
 
     print('OK: UI version cleanup suite passed')

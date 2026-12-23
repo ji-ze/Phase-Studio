@@ -69,7 +69,9 @@ def run(directory):
             assert dialog.tabs.currentIndex() == 0 and dialog.stack.currentIndex() == 0
             geometry = dialog.geometry()
             assert viewport.contains(dialog.frameGeometry())
-            assert 440 <= dialog.height() <= 470 or viewport.height() < 480
+            # Natural height now includes the integrated citation selector
+            # (Addendum 3.16.29 §6); tab switches must not change geometry.
+            assert 530 <= dialog.height() <= 600 or viewport.height() < 600
             check_fonts(dialog)
             profile = dict(profile=prefix, geometry=geometry.getRect(), dpr=dialog.devicePixelRatioF(),
                            body_font=font_info(dialog.findChild(QLabel, 'aboutBody')),

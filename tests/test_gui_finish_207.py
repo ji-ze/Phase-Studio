@@ -114,21 +114,32 @@ def test_short_about_scroll_and_exclusive_keyboard_selection(window):
 def test_citation_selection_copy_links_and_export(window, tmp_path, monkeypatch):
     from PySide6.QtCore import Qt, QUrl
     from PySide6.QtGui import QDesktopServices
-    from PySide6.QtWidgets import QApplication, QFileDialog
-    from phase_studio.citation_ui import CitationDialog
-    viewer = CitationDialog(window)
+    from PySide6.QtWidgets import QApplication, QFileDialog, QLabel
+    from phase_studio.citation_ui import CitationSelector
+    # (Addendum 3.16.29 §6) the selector with checkboxes, preview and export
+    # lives directly in the How to cite tab; the old intermediate dialog is
+    # gone and no verification wording is exposed in the UI.
+    viewer = CitationSelector(window)
     viewer.show()
     _application.processEvents()
+    assert viewer.list.rowCount() == 4
+    assert [viewer.list.item(row, 2).text() for row in range(4)] == \
+        ['Software', 'Journal article', 'Journal article', 'Software']
+    visible = ' '.join(viewer.list.item(row, column).text()
+                       for row in range(4) for column in (1, 2))
+    visible += ' ' + viewer.findChild(QLabel).text() + ' ' + viewer.preview.text()
+    for banned in ('development', 'verified', 'Provisional', 'asserted', 'no publication'):
+        assert banned.lower() not in visible.lower()
     assert not viewer.copy_selected.isEnabled()
-    viewer.list.setCurrentRow(2)
+    viewer.list.setCurrentCell(2, 1)
     viewer.copy_button.click()
     assert QApplication.clipboard().text() == viewer.references[2].citation
     opened = []
     monkeypatch.setattr(QDesktopServices, 'openUrl', lambda url: opened.append(url))
     viewer.source_button.click()
     assert opened == [QUrl('https://doi.org/10.1107/S0021889812016068')]
-    viewer.list.item(1).setCheckState(Qt.Checked)
-    viewer.list.item(3).setCheckState(Qt.Checked)
+    viewer.list.item(1, 0).setCheckState(Qt.Checked)
+    viewer.list.item(3, 0).setCheckState(Qt.Checked)
     viewer.copy_selected.click()
     assert QApplication.clipboard().text() == '\n\n'.join(r.citation for r in (viewer.references[1], viewer.references[3]))
     target = tmp_path/'references.bib'
@@ -137,8 +148,10 @@ def test_citation_selection_copy_links_and_export(window, tmp_path, monkeypatch)
     exported = target.read_text(encoding='utf8')
     assert '@article{Superflip2007' in exported and '@misc{SharpED' in exported
     assert 'EDMA2012' not in exported and 'PhaseStudio' not in exported
-    viewer.search.setText('Prathapa')
-    assert not viewer.list.item(2).isHidden() and viewer.list.item(1).isHidden()
+    # The preview always follows the currently displayed record, independent
+    # of the checkboxes selected for bulk export.
+    viewer.list.setCurrentCell(0, 1)
+    assert viewer.references[0].name in viewer.preview.text()
     viewer.close()
 
 

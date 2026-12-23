@@ -12,7 +12,8 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QDialog,
 
 from phase_studio import version
 from phase_studio.legal_content import legal_directory, source_text, citation_text
-from phase_studio.ui_branding import (activate_owned_dialog, create_phase_studio_brand_header,
+from phase_studio.ui_branding import (activate_owned_dialog, create_info_panel,
+                                     create_phase_studio_brand_header,
                                      create_phase_studio_context_banner,
                                      fit_dialog_to_available_screen, standard_ui_font)
 
@@ -48,10 +49,7 @@ def _style(dialog):
     # Only the compact navigation layout requires local semantic selectors.
     extra = """
     QWidget#phaseStudioAbout, QWidget#phaseStudioDocument { background:#ffffff; }
-    QWidget#brandHeader, QLabel#brandTitle, QLabel#brandSubtitle, QLabel#brandLogo { background:#ffffff; }
-    QWidget#brandHeader { border-bottom:1px solid @border@; }
     QLabel#aboutDescription, QLabel#documentSource { color:@secondary@; font-size:9pt; }
-    QLabel#versionBadge { background:transparent; color:@secondary@; font-weight:400; padding:0; }
     QLabel#buildIdentity { background:transparent; color:@secondary@; font-weight:400; padding:0 0 2px 0; font-size:8pt; }
     QTabBar#aboutTabs { background:#ffffff; }
     QTabBar#aboutTabs::tab { background:#ffffff; color:@secondary@; border:0; border-bottom:1px solid @border@; padding:8px 10px; font-size:9.5pt; }
@@ -59,7 +57,6 @@ def _style(dialog):
     QTabBar#aboutTabs::tab:selected { color:@navy@; border-bottom:3px solid @accent@; font-weight:700; }
     QScrollArea#aboutContent { border:0; background:#ffffff; }
     QWidget#aboutPage { background:#ffffff; }
-    QLabel#aboutSectionTitle { color:@navy@; font-size:11pt; font-weight:700; border-bottom:1px solid @border@; padding-bottom:5px; }
     QLabel#aboutBody { color:#14204a; font-size:10pt; }
     QWidget#aboutFooter { border-top:1px solid @border@; background:#ffffff; }
     QLabel#documentTitle { color:@navy@; font-size:12pt; font-weight:600; }
@@ -129,25 +126,49 @@ class DocumentDialog(QDialog):
         _style(self)
         self.setWindowTitle('Third-party licenses' if third_party else _document_title(Path(name)))
         self.setWindowModality(Qt.WindowModal)
+        # (Addendum 3.16.29 §5) the document viewer carries the same visual
+        # identity as the Jana Wizard and the About dialog: shared brand
+        # header, then the navy context banner directly below it (flush,
+        # edge-to-edge, like the main windows), then the document body.
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(16, 12, 16, 12)
-        layout.setSpacing(8)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        header = create_phase_studio_brand_header()
+        header.layout().setContentsMargins(12, 5, 12, 5)
+        badge = header.findChild(QLabel, 'versionBadge')
+        badge.setText(version.display_version(version.VERSION))
+        badge.setStyleSheet('color:#7183a6; background:transparent; font-size:8pt; padding:2px 4px;')
+        layout.addWidget(header)
+        banner_title = ('THIRD-PARTY LICENSES' if third_party else
+                        'CONTACTS AND CREDITS' if contacts else
+                        _document_title(Path(name)).upper())
+        layout.addWidget(create_phase_studio_context_banner(banner_title, ''))
+        body = QWidget()
+        layout.addWidget(body, 1)
+        inner = QVBoxLayout(body)
+        inner.setContentsMargins(14, 8, 14, 10)
+        inner.setSpacing(8)
         title_row = QHBoxLayout()
         self.title_label = QLabel()
         self.title_label.setObjectName('documentTitle')
         self.title_label.setWordWrap(True)
         title_row.addWidget(self.title_label, 1)
+        # (Addendum 3.16.29 §5) the title-row toggles stay compact buttons at
+        # the row's right edge -- they must never stretch across the document
+        # width when the in-body title hides (Maximum size policy + stretch).
         self.original_layout = QPushButton('Original formatting')
         self.original_layout.setObjectName('documentLayoutButton')
         self.original_layout.setCheckable(True)
+        self.original_layout.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.original_layout.setToolTip('Show original line breaks. Copy original always copies the complete original source.')
         title_row.addWidget(self.original_layout)
         self.original_authors = QPushButton('Original AUTHORS.md')
         self.original_authors.setCheckable(True)
+        self.original_authors.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
         self.original_authors.setVisible(self.contacts)
         self.original_authors.toggled.connect(self.render_document)
         title_row.addWidget(self.original_authors)
-        layout.addLayout(title_row)
+        inner.addLayout(title_row)
         self.paths = [legal_directory() / name]
         self.allowed_paths = [self.paths[0].resolve()]
         self.selector = QComboBox()
@@ -169,17 +190,17 @@ class DocumentDialog(QDialog):
                             self.selector.addItem(_document_title(path))
                             self.selector.setItemData(self.selector.count() - 1,
                                 path.relative_to(legal_directory()).as_posix(), Qt.ToolTipRole)
-            layout.addWidget(self.selector)
+            inner.addWidget(self.selector)
         self.source_label = QLabel()
         self.source_label.setObjectName('documentSource')
         self.source_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         self.source_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-        layout.addWidget(self.source_label)
+        inner.addWidget(self.source_label)
         self.browser = LegalBrowser()
         self.browser.setAccessibleName('Original license document')
         self.browser.setFont(standard_ui_font(10.5))
         self.browser.document().setDefaultFont(standard_ui_font(10.5))
-        layout.addWidget(self.browser, 1)
+        inner.addWidget(self.browser, 1)
         search_row = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText('Find in document')
@@ -189,7 +210,7 @@ class DocumentDialog(QDialog):
         find.clicked.connect(self.find_next)
         self.search.returnPressed.connect(self.find_next)
         search_row.addWidget(find)
-        layout.addLayout(search_row)
+        inner.addLayout(search_row)
         tools = QHBoxLayout()
         self.copy_button = QPushButton('Copy original')
         self.copy_button.clicked.connect(lambda: QApplication.clipboard().setText(self.raw_text))
@@ -201,11 +222,11 @@ class DocumentDialog(QDialog):
         self.close_button = QPushButton('Close')
         self.close_button.clicked.connect(self.reject)
         tools.addWidget(self.close_button)
-        layout.addLayout(tools)
+        inner.addLayout(tools)
         self.selector.currentIndexChanged.connect(self.load_document)
         self.original_layout.toggled.connect(self.render_document)
         self.load_document()
-        self.resize(680, 560)
+        self.resize(680, 640)
 
     def _trusted(self):
         return (self.path is not None and self.path.resolve() == self.allowed_path
@@ -331,7 +352,7 @@ class DocumentDialog(QDialog):
 
     def showEvent(self, event):
         super().showEvent(event)
-        fit_dialog_to_available_screen(self, QSize(680, 560))
+        fit_dialog_to_available_screen(self, QSize(680, 640))
         # The common helper's large-dialog minimum is inappropriate here.
         self.setMinimumSize(min(420, self.width()), min(300, self.height()))
         self._update_source_label()
@@ -344,7 +365,7 @@ class DocumentDialog(QDialog):
             return
         chrome = self.height() - self.browser.height()
         height = int(self.browser.document().size().height()) + chrome + 24
-        fit_dialog_to_available_screen(self, QSize(680, min(560, max(340, height))))
+        fit_dialog_to_available_screen(self, QSize(680, min(640, max(340, height))))
         self.setMinimumSize(min(420, self.width()), min(280, self.height()))
 
 
@@ -364,22 +385,20 @@ class AboutDialog(QDialog):
         _style(self)
         self.setWindowTitle('About Phase Studio')
         self.setWindowModality(Qt.WindowModal)
+        # (Addendum 3.16.29 §1/§2) the Jana Wizard's chrome is the binding
+        # visual reference: shared full-size brand header, then the navy
+        # context banner flush below it (edge-to-edge like the main windows),
+        # then the tabbed body inside page margins.
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(14, 10, 14, 10)
-        layout.setSpacing(8)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         header = create_phase_studio_brand_header()
-        header.layout().setContentsMargins(0, 0, 0, 0)
-        logo = header.findChild(QLabel, 'brandLogo')
-        logo.setPixmap(logo.pixmap().scaled(36, 36, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        logo.setFixedSize(36, 36)
-        title = header.findChild(QLabel, 'brandTitle')
-        title.setStyleSheet(title.styleSheet() + 'font-size: 15pt;')
-        header.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        header.layout().setContentsMargins(12, 5, 12, 5)
         badge = header.findChild(QLabel, 'versionBadge')
         # Explicit argument: display_version's default binds at import time;
         # reading version.VERSION here keeps dynamic/patched versions honest.
         badge.setText(version.display_version(version.VERSION))
-        badge.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        badge.setStyleSheet('color:#7183a6; background:transparent; font-size:8pt; padding:2px 4px;')
         self.version_label = badge
         layout.addWidget(header)
         # (Addendum 3.16.20) Build identity (commit, build date, packaging
@@ -398,17 +417,21 @@ class AboutDialog(QDialog):
         self.build_details.setAccessibleName('Build diagnostics')
         self.build_label = self.build_details
         profile = 'Jana2020 integration' if jana else 'Standalone application'
-        # (Addendum 3.16.20 §10) the same navy context banner as the other
-        # Phase Studio surfaces: ABOUT PHASE STUDIO title with the profile
-        # as its subtitle. It replaces the separate description label, so
-        # the profile text appears exactly once.
+        # (Addendum 3.16.29 §2) the banner keeps the exact geometry and
+        # header continuity of the main windows; the subtitle is the
+        # application description (the profile stays available in the tooltip).
         banner = create_phase_studio_context_banner(
             'ABOUT PHASE STUDIO',
-            'Crystallographic structure solution and electron-density processing. · ' + profile)
+            'Crystal structure solution and electron-density map enhancement')
         banner.setToolTip(profile)
         banner.setAccessibleName('About Phase Studio')
         self.mode_label = banner
         layout.addWidget(banner)
+        body = QWidget()
+        layout.addWidget(body, 1)
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(14, 8, 14, 10)
+        body_layout.setSpacing(8)
         self.tabs = QTabBar()
         self.tabs.setObjectName('aboutTabs')
         self.tabs.setAccessibleName('About sections')
@@ -418,32 +441,75 @@ class AboutDialog(QDialog):
         self.tabs.setDrawBase(False)
         for name in ('Authors && contacts', 'License', 'Third-party licenses', 'How to cite'):
             self.tabs.addTab(name)
-        layout.addWidget(self.tabs)
+        body_layout.addWidget(self.tabs)
         self.stack = QStackedWidget()
         self.stack.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.stack.setMinimumHeight(76)
-        layout.addWidget(self.stack, 1)
-        self._page('Phase Studio authorship', '<p><b>Jiří Zelenka — author and developer</b><br>'
-                   'Institute of Physics of the Czech Academy of Sciences<br>'
-                   '<a href="mailto:zelenka@fzu.cz">zelenka@fzu.cz</a></p>'
-                   '<p><b>SharpED development team</b><br>'
-                   'Jiří Zelenka, Jan Rohlíček, Monika Kučeráková and Zdeněk Buk.</p>',
-                   [('Contacts and credits', lambda: self.open_document('AUTHORS.md', contacts=True))])
+        body_layout.addWidget(self.stack, 1)
+        # (Addendum 3.16.29 §3) two clear sections keep Phase Studio
+        # authorship separate from the SharpED development team, with the
+        # real authorship, order, diacritics, affiliation and contact from the
+        # authoritative project records (AUTHORS.md stays the full source).
+        authors = QWidget()
+        authors_layout = QVBoxLayout(authors)
+        authors_layout.setContentsMargins(0, 0, 0, 0)
+        authors_layout.setSpacing(10)
+        sections = QHBoxLayout()
+        sections.setSpacing(10)
+        phase_panel = create_info_panel('PHASE STUDIO')
+        phase_body = self._body_label(
+            '<p><b>Jiří Zelenka</b><br>Author and developer<br>'
+            'Institute of Physics of the Czech Academy of Sciences<br>'
+            '<a href="mailto:zelenka@fzu.cz">zelenka@fzu.cz</a></p>')
+        phase_panel.layout().addWidget(phase_body)
+        sections.addWidget(phase_panel, 1)
+        sharped_panel = create_info_panel('SHARPED DEVELOPMENT TEAM')
+        sharped_body = self._body_label(
+            '<p>Jiří Zelenka<br>Jan Rohlíček<br>Monika Kučeráková<br>Zdeněk Buk</p>')
+        sharped_panel.layout().addWidget(sharped_body)
+        sections.addWidget(sharped_panel, 1)
+        authors_layout.addLayout(sections)
+        note = self._body_label(
+            '<p>SharpED is a separate scientific project. Complete contacts, acknowledgements '
+            'and collaboration details remain available.</p>')
+        note.setObjectName('aboutDescription')
+        authors_layout.addWidget(note)
+        self._page(authors,
+                   [('Contacts and credits', lambda: self.open_document('AUTHORS.md', contacts=True))],
+                   center=True)
+        # (Addendum 3.16.29 §4) compact information panel in the Wizard
+        # style; the exact copyright line and the unchanged license text.
         copyright_line = next((line for line in source_text('LICENSE').splitlines() if line.startswith('Copyright')), '').replace('(c)', '©')
-        self._page('MIT License', '<p>' + escape(copyright_line) + '</p>'
-                   '<p>Permits use, modification and distribution under the terms of the license.</p>',
-                   [('Read full license', lambda: self.open_document('LICENSE'))])
-        self._page('Third-party components',
-                   '<p>Bundled dependencies retain their own licenses. Complete original notices are available locally.</p>',
-                   [('Browse licenses', lambda: self.open_document('THIRD_PARTY_NOTICES.md', third_party=True))])
+        license_panel = create_info_panel('MIT LICENSE')
+        license_body = self._body_label(
+            '<p>' + escape(copyright_line) + '</p>'
+            '<p>Permits use, modification and distribution under the terms of the license.</p>')
+        license_panel.layout().addWidget(license_body)
+        self._page(license_panel, [('View full license', lambda: self.open_document('LICENSE'))],
+                   center=True)
+        # (Addendum 3.16.29 §5) a brief overview of the actually distributed
+        # component categories; complete original notices stay one click away.
+        third_party_panel = create_info_panel('BUNDLED COMPONENTS')
+        third_party_body = self._body_label(
+            "<p>Phase Studio's MIT license applies to its own source. Bundled components keep "
+            'their own licenses: the Python runtime, the Qt framework (PySide6), scientific '
+            'libraries (NumPy, Matplotlib, Gemmi), fonts, packaging and system runtimes.</p>'
+            '<p>Complete original notices, full license texts and upstream sources are available locally.</p>')
+        third_party_panel.layout().addWidget(third_party_body)
+        self._page(third_party_panel,
+                   [('Browse licenses', lambda: self.open_document('THIRD_PARTY_NOTICES.md', third_party=True))],
+                   center=True)
         # (Addendum 3.16.20 §11) user-facing citation carries the clean
         # display version, derived from the CURRENT runtime VERSION (the
         # explicit argument keeps patched/dynamic versions in effect --
         # display_version's default binds at import time).
         self.citation = citation_text(version.display_version(version.VERSION))
-        self._page('How to cite', '<p>Cite the components actually used: Phase Studio, Superflip, EDMA or SharpED.</p>',
-                   [('Copy citation', lambda: QApplication.clipboard().setText(self.citation)),
-                    ('View citations', self.open_citations)])
+        # (Addendum 3.16.29 §6) the citation selection and preview are
+        # integrated directly into the How to cite tab; no intermediate
+        # dialog step remains.
+        from .citation_ui import CitationSelector
+        self.citation_selector = CitationSelector(self)
+        self._page(self.citation_selector)
         self.tabs.currentChanged.connect(self.stack.setCurrentIndex)
         # Collapsible build diagnostics: the full technical identity
         # (runtime version, commit, build timestamp, packaging variant,
@@ -475,25 +541,13 @@ class AboutDialog(QDialog):
         self.close_button.setMinimumWidth(72)
         self.close_button.clicked.connect(self.reject)
         footer.addWidget(self.close_button)
-        layout.addWidget(footer_widget)
-        layout.addWidget(self.build_details)
+        body_layout.addWidget(footer_widget)
+        body_layout.addWidget(self.build_details)
         self.viewer = None
-        self.citations_viewer = None
-        self.resize(760, 450)
+        self.resize(760, 560)
 
-    def _page(self, title, text, actions):
-        scroll = _ContentPanel()
-        scroll.setObjectName('aboutContent')
-        scroll.setWidgetResizable(True)
-        body = QWidget()
-        body.setObjectName('aboutPage')
-        page_layout = QVBoxLayout(body)
-        page_layout.setContentsMargins(14, 12, 14, 12)
-        page_layout.setSpacing(10)
-        page_layout.setAlignment(Qt.AlignTop)
-        heading = QLabel(title)
-        heading.setObjectName('aboutSectionTitle')
-        page_layout.addWidget(heading)
+    def _body_label(self, text):
+        """Body label with the shared About typography and link handling."""
         label = QLabel('<style>p { margin:0 0 5px 0; }</style>' + text)
         label.setObjectName('aboutBody')
         label.setWordWrap(True)
@@ -501,14 +555,35 @@ class AboutDialog(QDialog):
         label.setFocusPolicy(Qt.StrongFocus)
         label.linkActivated.connect(lambda link: QDesktopServices.openUrl(QUrl(link))
             if QUrl(link).scheme().lower() in ('https', 'mailto') else None)
-        page_layout.addWidget(label)
+        return label
+
+    def _page(self, content, actions=(), center=False):
+        scroll = _ContentPanel()
+        scroll.setObjectName('aboutContent')
+        scroll.setWidgetResizable(True)
+        body = QWidget()
+        body.setObjectName('aboutPage')
+        page_layout = QVBoxLayout(body)
+        page_layout.setContentsMargins(0, 2, 0, 0)
+        page_layout.setSpacing(10)
+        if center:
+            # Compact pages center vertically when the tab area is taller than
+            # the content, so the extra space reads as symmetric margins
+            # instead of leftover room; the stretches collapse when small.
+            page_layout.addStretch(1)
+        page_layout.addWidget(content)
         row = QHBoxLayout()
         for title, action in actions:
             button = QPushButton(title)
             button.clicked.connect(action)
             row.addWidget(button)
         row.addStretch(1)
-        page_layout.addLayout(row)
+        if actions:
+            page_layout.addLayout(row)
+        if center:
+            page_layout.addStretch(1)
+        else:
+            page_layout.setAlignment(Qt.AlignTop)
         scroll.setWidget(body)
         self.stack.addWidget(scroll)
 
@@ -528,23 +603,6 @@ class AboutDialog(QDialog):
         self.viewer.open()
         return self.viewer
 
-    def open_citations(self):
-        from .citation_ui import CitationDialog
-        if self.citations_viewer is not None and self.citations_viewer.isVisible():
-            activate_owned_dialog(self.citations_viewer)
-            return self.citations_viewer
-        previous = QApplication.focusWidget()
-        if self.citations_viewer is not None:
-            self.citations_viewer.deleteLater()
-        self.citations_viewer = CitationDialog(self)
-        def finished(_result):
-            if self.isVisible():
-                activate_owned_dialog(self)
-                _restore_focus(previous)
-        self.citations_viewer.finished.connect(finished)
-        self.citations_viewer.open()
-        return self.citations_viewer
-
     def _toggle_build_details(self, checked):
         """Expand/collapse the About build-diagnostics row."""
         self.build_details.setVisible(checked)
@@ -555,7 +613,7 @@ class AboutDialog(QDialog):
 
     def _fit(self):
         self.layout().activate()
-        fit_dialog_to_available_screen(self, QSize(760, 440))
+        fit_dialog_to_available_screen(self, QSize(760, 560))
         self.setMinimumSize(min(430, self.width()), min(330, self.height()))
 
     def showEvent(self, event):

@@ -216,6 +216,36 @@ QPushButton:disabled {
     background-color: #f5f7fa;
     border-color: #cbd7ea;
 }
+/* (Addendum 3.16.29 §8) dropdown menus share the application palette:
+   compact rows, readable hover, clean separators and a proper check
+   column for toggle items. No header inside the menu itself. */
+QMenu {
+    background-color: #ffffff;
+    border: 1px solid #cbd7ea;
+    padding: 4px 0;
+}
+QMenu::item {
+    color: #14204a;
+    padding: 6px 26px 6px 14px;
+    font-size: 10pt;
+}
+QMenu::item:selected {
+    background-color: #eaf2ff;
+    color: #001170;
+}
+QMenu::item:disabled {
+    color: #7183a6;
+}
+QMenu::separator {
+    height: 1px;
+    background: #e3eaf5;
+    margin: 4px 8px;
+}
+QMenu::indicator {
+    width: 16px;
+    height: 16px;
+    margin-left: 6px;
+}
 QLineEdit:disabled, QTextEdit:disabled, QPlainTextEdit:disabled,
 QSpinBox:disabled, QDoubleSpinBox:disabled, QComboBox:disabled {
     /* A disabled control must still be READABLE: the Map feedback page shows

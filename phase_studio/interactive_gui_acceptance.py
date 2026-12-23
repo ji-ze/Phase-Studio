@@ -583,7 +583,7 @@ def run(directory):
                 assert len(urls)==count+1
                 assert dialog.raw_bytes==raw
                 record('Legal','Open original','PASS','Original local document handed to OS URL boundary; external viewer not launched')
-            dialog_action('About',text_button(about,'Read full license'),'License|MIT',legal,'legal-reader')
+            dialog_action('About',text_button(about,'View full license'),'License|MIT',legal,'legal-reader')
             click_about_tab(2)
             def dependencies(dialog):
                 fields(dialog,'Third-party documents')
@@ -599,31 +599,32 @@ def run(directory):
             click(text_button(about,'Copy citation'))
             assert qt.clipboard().text()==about.citation
             record('About','Copy citation','PASS','Full citation copied')
-            def citations(dialog):
-                listing=dialog.findChild(QListWidget)
-                assert listing is not None and listing.count()>0
-                rect=listing.visualItemRect(listing.item(0))
-                QTest.mouseClick(listing.viewport(),Qt.LeftButton,pos=rect.center())
-                assert listing.currentRow()==0
-                click(dialog.copy_button)
-                assert qt.clipboard().text().strip()
-                record('Citations','Copy citation','PASS','Citation selected in the visible list and copied')
-                # "Copy checked" and "Export BibTeX" stay disabled until the
-                # user checks the components actually used; exercise that
-                # real state transition instead of clicking them cold.
-                assert not dialog.copy_selected.isEnabled()
-                QTest.mouseClick(listing.viewport(),Qt.LeftButton,pos=QPoint(rect.left()+8,rect.center().y()))
-                wait(dialog.copy_selected.isEnabled)
-                assert listing.item(0).checkState()==Qt.Checked
-                click(dialog.copy_selected)
-                assert qt.clipboard().text().strip()
-                record('Citations','Copy checked','PASS','Checked citation copied after the user checked a component')
-                exported=out/'citations.bib'
-                with patch.object(QFileDialog,'getSaveFileName',return_value=(str(exported),'BibTeX (*.bib)')):
-                    click(dialog.export_button)
-                wait(lambda: exported.is_file() and exported.stat().st_size>0)
-                record('Citations','Export BibTeX','PASS','Click created a BibTeX file in the isolated fixture')
-            dialog_action('About',text_button(about,'View citations'),'How to cite|Citation',citations,'citations')
+            click_about_tab(3)
+            # (Addendum 3.16.29 §6) citation selection and preview are
+            # integrated directly into the How to cite tab; the intermediate
+            # citation dialog step is gone.
+            selector = about.citation_selector
+            snap('citations', about)
+            selector.list.setCurrentCell(2, 1)
+            assert 'EDMA' in selector.preview.text()
+            assert 'Journal article' in selector.preview.text()
+            click(selector.copy_button)
+            assert qt.clipboard().text() == selector.references[2].citation
+            record('Citations', 'Copy citation', 'PASS', 'Citation selected in the visible list and copied')
+            # "Copy checked" and "Export BibTeX" stay disabled until the
+            # user checks the components actually used; exercise that
+            # real state transition instead of clicking them cold.
+            assert not selector.copy_selected.isEnabled()
+            selector.list.item(1, 0).setCheckState(Qt.Checked)
+            wait(selector.copy_selected.isEnabled)
+            click(selector.copy_selected)
+            assert qt.clipboard().text() == selector.references[1].citation
+            record('Citations', 'Copy checked', 'PASS', 'Checked citation copied after the user checked a component')
+            exported = out/'citations.bib'
+            with patch.object(QFileDialog, 'getSaveFileName', return_value=(str(exported), 'BibTeX (*.bib)')):
+                click(selector.export_button)
+            wait(lambda: exported.is_file() and exported.stat().st_size > 0)
+            record('Citations', 'Export BibTeX', 'PASS', 'Click created a BibTeX file in the isolated fixture')
             # (Addendum 3.16.23 §1) Diagnostics: technical build identity stays
             # opt-in and complete.
             click(about.diagnostics_button)
@@ -704,7 +705,11 @@ def run(directory):
                     record('Results','Auto rotate','PASS','Rotation toggled and restored')
                     click(selector._fit_button)
                     record('Results','Fit','PASS','Visible canvas fit request accepted; preview remains visible')
-                    dialog_action('Results',selector._fullscreen_button,'Structure|Charge|Cycle',capture='structure-fullscreen')
+                    # (Addendum 3.16.27 terminology, applied by 3ca7db6) the
+                    # detached viewer titles itself by panel family:
+                    # Reference / Superflip (charge-flipping solution) /
+                    # SharpED (Initial atomic model) -- match the real UI.
+                    dialog_action('Results',selector._fullscreen_button,'Initial atomic model|Charge-flipping solution|Reference|Superflip|SharpED|Structure',capture='structure-fullscreen')
                     assert selector._fullscreen_button.isVisible()
                     record('Results','Fullscreen restoration','PASS','Detached viewer returned to its original parent')
                 scroll_check(selector,'Results')

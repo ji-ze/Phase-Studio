@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (QApplication, QDialog, QVBoxLayout, QHBoxLayout, 
 from .update_checker import (Release, VERSION, RELEASES_URL, CHECK_INTERVAL, parse_version, numeric_version,
                              is_newer, fetch_latest_release, fetch_release_check, CheckResult,
                              RETRY_INTERVAL, validated_release_url)
+from .ui_branding import (create_info_panel, create_phase_studio_brand_header,
+                          create_phase_studio_context_banner)
 from .version import display_version  # central user-facing version authority
 
 
@@ -134,33 +136,55 @@ class UpdateNotice(QDialog):
         self.release = release
         self.update_mode = mode
         self.browser = browser or QDesktopServices.openUrl
+        # (Addendum 3.16.29 §7) the update notice carries the shared
+        # application identity -- brand header, version badge and navy banner
+        # -- with the actual state as the banner subtitle. The check logic,
+        # signatures and update channel are unchanged.
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 16, 20, 16)
-        layout.setSpacing(12)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        header = create_phase_studio_brand_header()
+        header.layout().setContentsMargins(12, 5, 12, 5)
+        badge = header.findChild(QLabel, 'versionBadge')
+        badge.setText(display_version())
+        badge.setStyleSheet('color:#7183a6; background:transparent; font-size:8pt; padding:2px 4px;')
+        layout.addWidget(header)
         installed = numeric_version(VERSION)
         ahead = bool(latest_stable and installed and latest_stable.version < installed)
-        title = QLabel('A new Phase Studio version is available' if release else 'Unable to check for updates' if failed else 'Phase Studio is up to date')
-        self.title = title
-        title.setWordWrap(True)
-        title.setStyleSheet('font-weight:600; color:#001170; border-bottom:2px solid #36b5ed; padding-bottom:8px;')
-        layout.addWidget(title)
+        status = ('A new version is available' if release
+                  else 'Unable to check for updates' if failed
+                  else 'No updates available')
+        banner = create_phase_studio_context_banner('PHASE STUDIO UPDATES', status)
+        self.title = banner.findChild(QLabel, 'dashboardSubtitle')
+        layout.addWidget(banner)
+        body = QWidget()
+        layout.addWidget(body, 1)
+        inner = QVBoxLayout(body)
+        inner.setContentsMargins(14, 8, 14, 10)
+        inner.setSpacing(8)
         display = display_version()
-        version_lines = (f'Installed version: {display}.\nLatest stable release: {latest_stable.label}.'
-                         if latest_stable else f'Installed version: {display}.')
         message = (f'Phase Studio {release.label} is available. You are using version {display}.' if release
                    else 'GitHub is temporarily unavailable. Please try again later.' if failed and error in {'service','rate-limit'}
                    else 'GitHub returned incomplete release information. Please try again later.' if failed and error.startswith('metadata')
                    else 'Check your internet connection and try again.' if failed
-                   else f'The installed version is newer than the latest published release.\n{version_lines}' if ahead
-                   else f'{version_lines}\nNo newer stable release is available.')
+                   else 'Your installed version is newer than the latest stable release.' if ahead
+                   else 'Phase Studio is up to date.')
         self.message = QLabel(message)
         self.message.setTextFormat(Qt.PlainText)
         self.message.setWordWrap(True)
-        layout.addWidget(self.message)
+        inner.addWidget(self.message)
+        # Compact light-blue panel with the two version facts (§7).
+        versions_panel = create_info_panel()
+        self.versions = QLabel(f'Installed version: {display}'
+                               + (f'\nLatest stable release: {latest_stable.label}' if latest_stable else ''))
+        self.versions.setTextFormat(Qt.PlainText)
+        self.versions.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        versions_panel.layout().addWidget(self.versions)
+        inner.addWidget(versions_panel)
         if release and mode == 'jana':
             clarification = QLabel('The Jana2020 integration package updates Phase Studio only. Direct Jana sessions must be closed and reopened from Jana2020; scientific handoff files are not replaced.')
             clarification.setWordWrap(True)
-            layout.addWidget(clarification)
+            inner.addWidget(clarification)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         self.later_button = QPushButton('Later' if release else 'Close')
@@ -185,8 +209,8 @@ class UpdateNotice(QDialog):
             buttons.addWidget(self.update_button)
             if reason:
                 installation_note=QLabel(reason);installation_note.setWordWrap(True)
-                layout.addWidget(installation_note)
-        layout.addLayout(buttons)
+                inner.addWidget(installation_note)
+        inner.addLayout(buttons)
         self._fit()
         QTimer.singleShot(0, self, self._fit)
 
@@ -196,7 +220,7 @@ class UpdateNotice(QDialog):
         layout.invalidate()
         layout.activate()
         from .ui_branding import apply_safe_dialog_geometry
-        apply_safe_dialog_geometry(self, 500, max(140, layout.sizeHint().height(), layout.totalHeightForWidth(500)))
+        apply_safe_dialog_geometry(self, 520, max(140, layout.sizeHint().height(), layout.totalHeightForWidth(520)))
 
     def _open_release(self):
         self.browser(QUrl(validated_release_url(self.release.url,version=self.release.version)))
@@ -436,7 +460,7 @@ def add_update_controls(layout, window):
     row.addWidget(check)
     row.addStretch(1)
     layout.addLayout(row)
-    enabled = QCheckBox('Notify me when new versions are available')
+    enabled = QCheckBox('Notify me about updates')
     enabled.setChecked(service.state.enabled())
     enabled.toggled.connect(service.set_enabled)
     service.enabled_changed.connect(enabled.setChecked)
@@ -472,7 +496,7 @@ def wizard_update_menu(window, *, mode='jana', automatic=True):
     presentation=_CheckingState(check)
     presentation.apply(service.busy)
     service.busy_changed.connect(presentation.apply)
-    enabled = QAction('Notify me when new versions are available', menu)
+    enabled = QAction('Notify me about updates', menu)
     enabled.setCheckable(True)
     enabled.setChecked(service.state.enabled())
     enabled.toggled.connect(service.set_enabled)

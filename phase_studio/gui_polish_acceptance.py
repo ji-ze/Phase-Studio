@@ -70,10 +70,10 @@ def run(directory):
             about.resize(original_size)
             for name in ('LICENSE','THIRD_PARTY_NOTICES.md','AUTHORS.md','CITATION.cff'):
                 viewer=about.open_document(name,third_party=name=='THIRD_PARTY_NOTICES.md',contacts=name=='AUTHORS.md');snap('reader-'+name.replace('.','-'),viewer);viewer.close();settle()
-            citations=about.open_citations();snap('citations-phase-studio',citations)
+            about.tabs.setCurrentIndex(3);settle();snap('citations-phase-studio',about)
             for i,name in enumerate(('phase-studio','superflip','edma','sharped')):
-                citations.list.setCurrentRow(i);snap('citations-'+name,citations)
-            citations.close();about.close()
+                about.citation_selector.list.setCurrentCell(i,1);settle();snap('citations-'+name,about)
+            about.close()
             notice=update_ui.UpdateNotice(main,latest_stable=__import__('phase_studio.update_checker',fromlist=['Release']).Release((2,0,6)));notice.show();snap('update',notice);notice.close()
             request=a.build_hkl_analysis_request_from_inflip(local,work_dir=local.parent);load=d.cached_load_result(request);analysis=d.cached_analysis(request)
             view=hu.validation_dialog(main,load);view.show();snap('view-data',view);view.close()

@@ -89,7 +89,10 @@ except Exception:
 datas = []
 datas += [(str(project_dir / "phase_studio" / "assets"), "phase_studio/assets")]
 datas += legal_datas(project_dir)
-if globals().get('developer_build',False):
+if globals().get('developer_build',False) and globals().get('updater_build',True):
+    # (Addendum 3.16.29 §11) updater_build=False omits the bundled updater
+    # helper for deliverables that ship without in-app self-update (target
+    # size ~65 MB). Default True keeps the production bundle unchanged.
     from update_resources import updater_datas
     datas += updater_datas(project_dir,'jana2020-onedir',release_version)
 try:
