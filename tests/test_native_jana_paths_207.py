@@ -37,7 +37,7 @@ def test_full_handoff_preserves_native_density_and_model_in_unicode_directory(tm
         superflip_exe=SF,edma_exe=EDMA,work_dir=project/'run',cycles=2)
     cfg.work_dir.mkdir()
     a.perform_jana_handoff(cfg,result,candidate,lambda _:None)
-    assert a.file_sha256(project/'job_tmp.m40')==candidate.jana_model_sha256
+    assert a.jana_ready_m40_matches_source(project/'job_tmp.m40',Path(candidate.jana_model_path))
     assert a.file_sha256(project/'job-deb.xplor')==candidate.map_sha256
     a.validate_converted_density(selected,project/'job-ready.xplor')
     a.validate_jana_density_pair(project/'job-ready.xplor',project/'job.m81',project/'job.m80')

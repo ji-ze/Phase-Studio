@@ -69,7 +69,7 @@ def run(directory):
                 messages=[];a.perform_jana_handoff(cfg,result,candidate,messages.append)
                 assert all(a.file_sha256(p)==digest for p,digest in before.items())
                 project=Path(cfg.jana_inflip).parent
-                assert a.file_sha256(project/'measurement_Superflip_tmp.m40')==candidate.jana_model_sha256
+                assert a.jana_ready_m40_matches_source(project/'measurement_Superflip_tmp.m40',Path(candidate.jana_model_path))
                 assert a.file_sha256(project/'measurement_Superflip.m50')==before[paths[-1]]
                 alignment=next(filesystem_path(cfg.work_dir/'jana_handoff').glob('*/density_alignment.json'))
                 data=json.loads(alignment.read_text(encoding='utf8'))

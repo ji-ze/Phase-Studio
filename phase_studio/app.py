@@ -5751,6 +5751,157 @@ def _m40_model_count(path: Path) -> int:
         raise RuntimeError(f"Jana2020 model artifact is not readable: {path}") from exc
 
 
+# Jana2020 handoff m40 ADP conversion (Addendum 3.16.27 / 3.16.26 C1).
+#
+# EDMA's writem40 writes the atom continuation line as "(peak density,
+# integrated charge)", e.g. Zn1 "  19.9021   2.0478".  Jana2020's
+# "Accept last solution" maps the first number of that continuation to
+# Uiso, so a byte-exact copy of the EDMA file gives the imported model
+# Uiso values of several A^2 (B up to ~1600 A^2).  Measured on w1_Zn
+# (2026-12-22): Jana's refinement module then aborts silently -- no
+# R-factors, Zn.m81 renamed to Zn.cn81, Zn.m80 collapsed to a stub --
+# while the same positions with the same handed m81/m80 and
+# Uiso = 0.037995 A^2 (B = 3.0 A^2) refine immediately (zero-cycle
+# R(obs) 32.95 %).  The handoff therefore publishes a Jana-ready m40.
+_JANA_READY_STARTING_B_SQ_ANGSTROM = 3.0
+_JANA_READY_STARTING_UISO = _JANA_READY_STARTING_B_SQ_ANGSTROM / (8.0 * math.pi ** 2)
+_M40_ATOM_LINE_RE = re.compile(r"^([A-Za-z][A-Za-z0-9]*)\s+(\d+)\s+(\d+)\s+(.+)$")
+_M40_FLOAT_RE = re.compile(r"-?\d+\.\d+")
+
+
+def _m40_atom_identity_line(body: str) -> Optional[re.Match]:
+    """Match a Jana/EDMA m40 atom line (label, ityp, iad, sof, x, y, z).
+
+    EDMA pads the numeric block to fixed width, so the sof and x columns
+    can collide without a separating space (e.g. ``1.000000-0.001663``);
+    the four floats are therefore re-extracted from the tail.
+    """
+    match = _M40_ATOM_LINE_RE.match(body)
+    if match is None:
+        return None
+    if len(_M40_FLOAT_RE.findall(match.group(4))) != 4:
+        return None
+    return match
+
+
+def convert_edma_m40_density_to_jana_adp(text: str) -> str:
+    """Rewrite EDMA (density, charge) m40 continuations as Jana ADP lines.
+
+    Atom identity lines (label, ityp, iad, sof, x, y, z), the header and
+    everything after the dash separator are preserved byte-exact.  Only
+    the continuation line after each atom is rewritten to the Jana ADP
+    convention ``Uiso 0 0 0 0 0`` with the documented starting value
+    Uiso = B / (8*pi^2), B = 3.0 A^2.  A continuation that already carries
+    a sane Uiso (0 < Uiso < 1 A^2) is left untouched, so the conversion is
+    idempotent and also repairs a density that Jana's accept already
+    copied into the Uiso slot.
+    """
+    lines = text.splitlines(keepends=True)
+    out: List[str] = []
+    pending_atom = False
+    converted = 0
+    for line in lines:
+        body = line.rstrip("\r\n")
+        ending = line[len(body):]
+        if body.startswith("--"):
+            pending_atom = False
+            out.append(line)
+            continue
+        if _m40_atom_identity_line(body) is not None:
+            pending_atom = True
+            out.append(line)
+            continue
+        if pending_atom and body.strip():
+            fields = [f for f in body.split() if "." in f]
+            try:
+                numbers = [float(f) for f in fields]
+            except ValueError:
+                numbers = []
+            if numbers and 0.0 < numbers[0] < 1.0 and len(numbers) >= 6:
+                pending_atom = False  # already Jana-conformant ADP
+                out.append(line)
+                continue
+            if not numbers:
+                raise RuntimeError(
+                    "Jana2020 handoff m40 has an unreadable atom continuation line."
+                )
+            out.append(
+                " %.6f 0.000000 0.000000 0.000000 0.000000 0.000000%s"
+                % (_JANA_READY_STARTING_UISO, ending)
+            )
+            converted += 1
+            pending_atom = False
+            continue
+        pending_atom = False
+        out.append(line)
+    if converted == 0 and " %.6f " % _JANA_READY_STARTING_UISO not in "".join(out):
+        raise RuntimeError(
+            "Jana2020 handoff m40 conversion found no EDMA atom continuation lines."
+        )
+    return "".join(out)
+
+
+def _m40_atom_identity_lines(text: str) -> List[str]:
+    return [
+        line
+        for line in text.splitlines()
+        if _m40_atom_identity_line(line) is not None
+    ]
+
+
+def jana_ready_m40_matches_source(published: Path, source: Path) -> bool:
+    """True when a published Jana-ready m40 carries the selected EDMA model.
+
+    The published file must declare the same site count, keep every atom
+    identity line byte-exact and give every atom a sane starting Uiso.
+    """
+    try:
+        published_text = Path(published).read_text(
+            encoding=text_encoding(), errors="replace",
+        )
+        source_text = Path(source).read_text(
+            encoding=text_encoding(), errors="replace",
+        )
+    except OSError:
+        return False
+    if published_text.splitlines()[0] != source_text.splitlines()[0]:
+        return False
+    if _m40_atom_identity_lines(published_text) != _m40_atom_identity_lines(source_text):
+        return False
+    pending_atom = False
+    for line in published_text.splitlines():
+        if line.startswith("--"):
+            pending_atom = False
+            continue
+        if _m40_atom_identity_line(line) is not None:
+            pending_atom = True
+            continue
+        if pending_atom and line.strip():
+            numbers = [float(f) for f in line.split() if "." in f]
+            if not numbers or not (0.0 < numbers[0] < 1.0):
+                return False
+            pending_atom = False
+    return True
+
+
+def write_jana_ready_edma_m40(source: Path, target: Path) -> Path:
+    """Publish the selected EDMA writem40 model in Jana-ready ADP form."""
+    source = Path(source)
+    target = Path(target)
+    if not source.is_file():
+        raise RuntimeError(f"Jana2020 handoff model source was not found: {source}")
+    with open(source, "r", encoding=text_encoding(), errors="replace", newline="") as handle:
+        text = handle.read()
+    converted = convert_edma_m40_density_to_jana_adp(text)
+    with open(target, "w", encoding=text_encoding(), newline="") as handle:
+        handle.write(converted)
+    if not jana_ready_m40_matches_source(target, source):
+        raise RuntimeError(
+            "Jana2020 staged m40 does not preserve the selected EDMA model."
+        )
+    return target
+
+
 def _jana_conversion_lines(
     original_lines: Sequence[str], base_name: str, model_name: str,
     output_m81: str, output_m80: str, output_xplor: str,
@@ -6029,6 +6180,8 @@ def _return_phase_studio_result_staged(
         family_name = "model-prediction"
     source_map = filesystem_path(Path(candidate.map_path).resolve())
     source_structure = filesystem_path(Path(candidate.structure_path).resolve()) if candidate.structure_path else None
+    source_m40: Optional[Path] = None
+    staged_m40_hash = ""
     run_ids = {
         str(value).strip() for value in (cfg.run_id, result.run_id, candidate.run_id)
         if str(value).strip()
@@ -6249,14 +6402,24 @@ def _return_phase_studio_result_staged(
         assert target_edma_m40 is not None
         assert source_structure is not None
         assert staged_structure is not None
+        assert source_m40 is not None  # bound by the edma_enabled guard above
         publication.append((staged_structure, target_structure))
         snapshot_artifacts.append(("exact selected EDMA CIF", source_structure, target_structure))
         staged_m40 = calc_dir / 'published_model.m40'
-        copy_protocol_file(source_m40, staged_m40)
-        if file_sha256(staged_m40) != source_m40_hash or _m40_model_count(staged_m40) != source_m40_sites:
+        write_jana_ready_edma_m40(source_m40, staged_m40)
+        if (
+            _m40_model_count(staged_m40) != source_m40_sites
+            or not jana_ready_m40_matches_source(staged_m40, source_m40)
+        ):
             raise RuntimeError("Jana2020 staged m40 does not match the selected EDMA candidate.")
+        log(
+            "  EDMA m40 ADP conversion: (density, charge) continuations rewritten to "
+            f"Jana ADP Uiso {_JANA_READY_STARTING_UISO:.6f} A^2 (B = "
+            f"{_JANA_READY_STARTING_B_SQ_ANGSTROM:.1f} A^2); atom identity lines unchanged"
+        )
+        staged_m40_hash = file_sha256(staged_m40)
         publication.append((staged_m40, target_edma_m40))
-        snapshot_artifacts.append(("exact selected EDMA writem40 input", source_m40, target_edma_m40))
+        snapshot_artifacts.append(("selected EDMA writem40 (Jana ADP converted)", source_m40, target_edma_m40))
     snapshot_artifacts.append(("density frame validation", calc_dir / "density_alignment.json", calc_dir / "density_alignment.json"))
     # Python filesystem IO accepts the extended namespace; the legacy native
     # converter sees only short relative filenames inside its private directory.
@@ -6295,8 +6458,13 @@ def _return_phase_studio_result_staged(
                     "but the live writem40 artifact is empty."
                 )
             _require_current_protocol_file(edma_m40_path, "selected-model writem40")
-            if file_sha256(edma_m40_path) != source_m40_hash:
-                raise RuntimeError("Jana2020 live writem40 does not match the selected EDMA candidate.")
+            assert source_m40 is not None and staged_m40_hash  # bound when candidate.edma_enabled
+            if file_sha256(edma_m40_path) != staged_m40_hash:
+                raise RuntimeError("Jana2020 live writem40 does not match the staged Jana-ready model.")
+            if not jana_ready_m40_matches_source(edma_m40_path, source_m40):
+                raise RuntimeError(
+                    "Jana2020 live writem40 does not preserve the selected EDMA model."
+                )
             log(f"Jana2020 model input for Jana import: {edma_m40_path}")
             log(f"Jana2020 post-import model pathname: {target_m40}")
         published_m50 = filesystem_path(target_m50)

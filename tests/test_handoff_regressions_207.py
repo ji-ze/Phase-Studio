@@ -93,7 +93,7 @@ def test_native_completed_handoff_with_long_staging(tmp_path,source,cycles,stopp
     assert (project/'measurement_Superflip.m81').is_file()
     assert (project/'measurement_Superflip.m80').is_file()
     assert a.file_sha256(project/'measurement_Superflip.m50')==protected[context]
-    assert a.file_sha256(project/'measurement_Superflip_tmp.m40')==candidate.jana_model_sha256
+    assert a.jana_ready_m40_matches_source(project/'measurement_Superflip_tmp.m40',Path(candidate.jana_model_path))
     assert all(a.file_sha256(p)==digest for p,digest in protected.items())
     alignment=next(filesystem_path(cfg.work_dir/'jana_handoff').glob('*/density_alignment.json'))
     import json
@@ -135,7 +135,7 @@ def test_native_log_path_crossing_windows_limit(tmp_path,root_length):
     cfg=replace(cfg,work_dir=work)
     a.perform_jana_handoff(cfg,result,candidate,lambda _s:None)
     assert filesystem_path(work/'jana2020_return_map.log').stat().st_size>0
-    assert a.file_sha256(Path(cfg.jana_inflip).parent/'measurement_Superflip_tmp.m40')==candidate.jana_model_sha256
+    assert a.jana_ready_m40_matches_source(Path(cfg.jana_inflip).parent/'measurement_Superflip_tmp.m40',Path(candidate.jana_model_path))
 
 
 @pytest.mark.skipif(not os.environ.get('PHASE_STUDIO_NATIVE_SUPERFLIP'),reason='opt-in installed native Superflip/EDMA')
@@ -151,7 +151,7 @@ def test_native_unicode_and_long_final_project_paths(tmp_path):
     a.perform_jana_handoff(cfg,result,candidate,lambda _s:None)
     for suffix in ['m50','m80','m81']:
         assert (project/('measurement_Superflip.'+suffix)).stat().st_size>0
-    assert a.file_sha256(project/'measurement_Superflip_tmp.m40')==candidate.jana_model_sha256
+    assert a.jana_ready_m40_matches_source(project/'measurement_Superflip_tmp.m40',Path(candidate.jana_model_path))
     assert a.file_sha256(project/'measurement_Superflip.m50')==a.file_sha256(original/'measurement.m50')
 
 

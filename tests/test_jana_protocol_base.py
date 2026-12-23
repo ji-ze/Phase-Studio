@@ -157,7 +157,7 @@ def test_native_handoff_publishes_parent_relative_protocol_paths(tmp_path):
     a.perform_jana_handoff(cfg, result, candidate, messages.append)
     # Model and density pair land where Jana reads them (parent-relative).
     assert (project / 'w7_case_Superflip_tmp.m40').is_file()
-    assert a.file_sha256(project / 'w7_case_Superflip_tmp.m40') == candidate.jana_model_sha256
+    assert a.jana_ready_m40_matches_source(project / 'w7_case_Superflip_tmp.m40', Path(candidate.jana_model_path))
     assert (project / 'w7_case_Superflip.m81').is_file()
     assert (project / 'w7_case_Superflip.m80').is_file()
     # No duplicated nested project directory is created anywhere.

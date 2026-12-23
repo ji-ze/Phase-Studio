@@ -76,7 +76,14 @@ def build_wizard(app, powder):
         w.input_reflections = loaded.reflections
         w.hkl_load_result = loaded
     else:
-        w.hkl_load_result = None
+        # (2.0.8 current code) the reflection-filter policy validation reads
+        # hkl_load_result.data_mode whenever input readiness is Validated, so
+        # the mono fixture must load its reflections exactly like powder.
+        loaded = a.build_hkl_load_result(
+            a.build_hkl_analysis_request_from_inflip(src, work_dir=src.parent))
+        assert loaded.format_verified, "fixture mono load not verified"
+        w.input_reflections = loaded.reflections
+        w.hkl_load_result = loaded
     w._ensure_models_loaded = lambda **kw: None
     w._ensure_workflow_requirements = lambda **kw: True
     w.model.clear()
